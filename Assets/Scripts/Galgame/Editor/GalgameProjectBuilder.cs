@@ -13,8 +13,10 @@ namespace GalgameFramework.Editor
         private const string ConfigPath = "Assets/Resources/Galgame/Config/DefaultGalgameConfig.asset";
         private const string StarterScenePath = "Assets/Scenes/GalgameStarter.unity";
         private const string XiafengScenePath = "Assets/Scenes/XiafengMemory.unity";
+        private const string XiafengDirectorScenePath = "Assets/Scenes/XiafengDirectorCut.unity";
         private const string DemoScriptPath = "Assets/Resources/Galgame/Scripts/demo.txt";
         private const string XiafengScriptPath = "Assets/Resources/Galgame/Scripts/xiafeng_full.txt";
+        private const string XiafengDirectorScriptPath = "Assets/Resources/Galgame/Scripts/xiafeng_director_cut.txt";
 
         [MenuItem("Galgame/Create Starter Scene")]
         public static void CreateStarterScene()
@@ -25,7 +27,13 @@ namespace GalgameFramework.Editor
         [MenuItem("Galgame/Create Xiafeng Full Scene")]
         public static void CreateXiafengFullScene()
         {
-            CreateGalgameScene(XiafengScenePath, "Galgame/Scripts/xiafeng_full", XiafengScriptPath);
+            CreateGalgameScene(XiafengScenePath, "Galgame/Scripts/xiafeng_director_cut", XiafengDirectorScriptPath);
+        }
+
+        [MenuItem("Galgame/Create Xiafeng Director Cut Scene")]
+        public static void CreateXiafengDirectorCutScene()
+        {
+            CreateGalgameScene(XiafengDirectorScenePath, "Galgame/Scripts/xiafeng_director_cut", XiafengDirectorScriptPath);
         }
 
         private static void CreateGalgameScene(string scenePath, string scriptResourcePath, string scriptAssetPath)
@@ -39,6 +47,7 @@ namespace GalgameFramework.Editor
             CreateMainCamera();
             var canvas = CreateCanvas();
             var stageView = CreateStage(canvas.transform);
+            var statusView = CreateStatus(canvas.transform);
             var dialogueView = CreateDialogue(canvas.transform, config);
             var choiceView = CreateChoices(canvas.transform, config);
             var inputView = CreateInput(canvas.transform, config);
@@ -52,6 +61,7 @@ namespace GalgameFramework.Editor
             controller.scriptResourcePath = scriptResourcePath;
             controller.scriptText = AssetDatabase.LoadAssetAtPath<TextAsset>(scriptAssetPath);
             controller.stageView = stageView;
+            controller.statusView = statusView;
             controller.dialogueView = dialogueView;
             controller.choiceView = choiceView;
             controller.inputView = inputView;
@@ -212,6 +222,39 @@ namespace GalgameFramework.Editor
             image.raycastTarget = true;
             rect.gameObject.SetActive(false);
             return image;
+        }
+
+        private static GalgameStatusView CreateStatus(Transform parent)
+        {
+            var root = CreateRect("StatusPanel", parent);
+            root.anchorMin = new Vector2(0f, 1f);
+            root.anchorMax = new Vector2(0f, 1f);
+            root.pivot = new Vector2(0f, 1f);
+            root.anchoredPosition = new Vector2(24f, -24f);
+            root.sizeDelta = new Vector2(760f, 96f);
+
+            var image = root.gameObject.AddComponent<Image>();
+            image.color = new Color(0f, 0f, 0f, 0.42f);
+            image.raycastTarget = false;
+
+            var objective = CreateText("Objective", root, 24, FontStyle.Bold, TextAnchor.MiddleLeft);
+            objective.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+            objective.rectTransform.anchorMax = new Vector2(1f, 1f);
+            objective.rectTransform.offsetMin = new Vector2(24f, 0f);
+            objective.rectTransform.offsetMax = new Vector2(-24f, -8f);
+            objective.text = string.Empty;
+
+            var progress = CreateText("Progress", root, 22, FontStyle.Normal, TextAnchor.MiddleLeft);
+            progress.rectTransform.anchorMin = new Vector2(0f, 0f);
+            progress.rectTransform.anchorMax = new Vector2(1f, 0.5f);
+            progress.rectTransform.offsetMin = new Vector2(24f, 8f);
+            progress.rectTransform.offsetMax = new Vector2(-24f, 0f);
+            progress.text = string.Empty;
+
+            var view = root.gameObject.AddComponent<GalgameStatusView>();
+            view.objectiveText = objective;
+            view.progressText = progress;
+            return view;
         }
 
         private static GalgameDialogueView CreateDialogue(Transform parent, GalgameConfig config)

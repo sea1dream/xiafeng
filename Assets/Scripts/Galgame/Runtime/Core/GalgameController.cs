@@ -15,6 +15,7 @@ namespace GalgameFramework
         public GalgameDialogueView dialogueView;
         public GalgameChoiceView choiceView;
         public GalgameInputView inputView;
+        public GalgameStatusView statusView;
         public GalgameStageView stageView;
         public GalgameQuickMenuView quickMenuView;
 
@@ -62,6 +63,10 @@ namespace GalgameFramework
             currentIndex = ResolveStartIndex(script);
             SetDialogueAdvanceEnabled(true);
             SetModalInputBlockerActive(false, null);
+            if (statusView != null)
+            {
+                statusView.Clear();
+            }
 
             if (stageView != null)
             {
@@ -108,6 +113,10 @@ namespace GalgameFramework
             currentIndex = Mathf.Clamp(data.commandIndex, 0, Mathf.Max(0, script.Count - 1));
             SetDialogueAdvanceEnabled(true);
             SetModalInputBlockerActive(false, null);
+            if (statusView != null)
+            {
+                statusView.Clear();
+            }
 
             if (stageView != null)
             {
@@ -264,6 +273,22 @@ namespace GalgameFramework
                             inputView.ShowInput(command.text, HandleInputSubmitted);
                         }
                         return;
+
+                    case NovelCommandType.Objective:
+                        if (statusView != null)
+                        {
+                            statusView.SetObjective(command.text);
+                        }
+                        currentIndex++;
+                        break;
+
+                    case NovelCommandType.Progress:
+                        if (statusView != null)
+                        {
+                            statusView.SetProgress(command.text);
+                        }
+                        currentIndex++;
+                        break;
 
                     case NovelCommandType.Wait:
                         StartWait(command.duration);
@@ -557,6 +582,11 @@ namespace GalgameFramework
             if (inputView == null)
             {
                 inputView = FindObjectOfType<GalgameInputView>();
+            }
+
+            if (statusView == null)
+            {
+                statusView = FindObjectOfType<GalgameStatusView>();
             }
 
             if (stageView == null)

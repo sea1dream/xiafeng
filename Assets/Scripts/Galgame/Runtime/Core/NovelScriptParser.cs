@@ -200,6 +200,24 @@ namespace GalgameFramework
                     AddInput(tokens, lineNumber, commands);
                     break;
 
+                case "objective":
+                    AddIfEnough(tokens, 2, () => commands.Add(new NovelCommand
+                    {
+                        type = NovelCommandType.Objective,
+                        lineNumber = lineNumber,
+                        text = tokens[1]
+                    }));
+                    break;
+
+                case "progress":
+                    AddIfEnough(tokens, 2, () => commands.Add(new NovelCommand
+                    {
+                        type = NovelCommandType.Progress,
+                        lineNumber = lineNumber,
+                        text = tokens[1]
+                    }));
+                    break;
+
                 case "wait":
                     commands.Add(new NovelCommand
                     {

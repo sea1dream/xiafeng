@@ -20,6 +20,8 @@ namespace GalgameFramework
         SetVariable,
         IfJump,
         Input,
+        Objective,
+        Progress,
         Wait,
         End
     }

@@ -8,6 +8,7 @@
 - campus_day / campus_night = 校园日夜氛围
 - clue_board = 线索界面
 - library_chat = 图书馆/对话氛围替代
+- library_shelves = 新素材，图书馆书架与桌面，用于第二章书架归位和契约线索前置
 - memory_space = 记忆空间/地下室/序章黑场替代
 - corridor = 走廊公告栏拼图
 - blackboard / blackboard_code = 黑板与数字线索
@@ -20,6 +21,7 @@
 
 CG：
 - save_image = 存档图
+- memory_contract_full = 新素材，完整记忆契约CG，用于契约揭露和终局
 - memory_text / memory_text_large = 记忆文字示意图
 - ui_click_hint = 界面点击示意图
 
