@@ -9,6 +9,7 @@ namespace GalgameFramework
     {
         public Text speakerText;
         public Text bodyText;
+        public RectTransform speakerPortraitRoot;
         public Image speakerPortraitImage;
         public Button advanceButton;
 
@@ -32,6 +33,7 @@ namespace GalgameFramework
 
         public void ShowLine(string speaker, string text, float lettersPerSecond)
         {
+            EnsureVisualSetup();
             gameObject.SetActive(true);
             fullText = text ?? string.Empty;
 
@@ -57,6 +59,7 @@ namespace GalgameFramework
 
         public void CompleteTyping()
         {
+            ApplyFonts();
             if (typingCoroutine != null)
             {
                 StopCoroutine(typingCoroutine);
@@ -81,7 +84,7 @@ namespace GalgameFramework
         public void SetSpeakerPortrait(Sprite portrait)
         {
             EnsureVisualSetup();
-            if (speakerPortraitImage == null)
+            if (speakerPortraitRoot == null || speakerPortraitImage == null)
             {
                 return;
             }
@@ -89,12 +92,14 @@ namespace GalgameFramework
             var hasPortrait = portrait != null;
             speakerPortraitImage.sprite = portrait;
             speakerPortraitImage.color = hasPortrait ? Color.white : Color.clear;
+            speakerPortraitRoot.gameObject.SetActive(hasPortrait);
             speakerPortraitImage.gameObject.SetActive(hasPortrait);
             ApplyDialogueTextLayout(hasPortrait);
         }
 
         private IEnumerator TypeText(float lettersPerSecond)
         {
+            ApplyFonts();
             IsTyping = true;
             if (bodyText != null)
             {
@@ -141,39 +146,75 @@ namespace GalgameFramework
 
         private void EnsureSpeakerPortrait()
         {
-            if (speakerPortraitImage != null)
-            {
-                return;
-            }
-
             var existing = transform.Find("SpeakerPortrait");
-            if (existing != null && existing.TryGetComponent(out speakerPortraitImage))
+            if (speakerPortraitRoot == null)
             {
-                return;
+                if (existing != null)
+                {
+                    speakerPortraitRoot = existing.GetComponent<RectTransform>();
+                }
+
+                if (speakerPortraitRoot == null)
+                {
+                    var portraitObject = new GameObject("SpeakerPortrait", typeof(RectTransform), typeof(RectMask2D));
+                    portraitObject.transform.SetParent(transform, false);
+                    portraitObject.transform.SetAsFirstSibling();
+                    speakerPortraitRoot = portraitObject.GetComponent<RectTransform>();
+                }
             }
 
-            var portraitObject = new GameObject("SpeakerPortrait", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            portraitObject.transform.SetParent(transform, false);
-            portraitObject.transform.SetAsFirstSibling();
+            speakerPortraitRoot.SetAsFirstSibling();
+            speakerPortraitRoot.anchorMin = new Vector2(0f, 0f);
+            speakerPortraitRoot.anchorMax = new Vector2(0f, 0f);
+            speakerPortraitRoot.pivot = new Vector2(0f, 0f);
+            speakerPortraitRoot.anchoredPosition = new Vector2(24f, 0f);
+            speakerPortraitRoot.sizeDelta = new Vector2(230f, 230f);
 
-            var rect = portraitObject.GetComponent<RectTransform>();
-            rect.anchorMin = new Vector2(0f, 0f);
-            rect.anchorMax = new Vector2(0f, 0f);
-            rect.pivot = new Vector2(0f, 0f);
-            rect.anchoredPosition = new Vector2(36f, 10f);
-            rect.sizeDelta = new Vector2(190f, 210f);
+            if (speakerPortraitRoot.GetComponent<RectMask2D>() == null)
+            {
+                speakerPortraitRoot.gameObject.AddComponent<RectMask2D>();
+            }
 
-            speakerPortraitImage = portraitObject.GetComponent<Image>();
+            var rootImage = speakerPortraitRoot.GetComponent<Image>();
+            if (rootImage != null)
+            {
+                rootImage.enabled = false;
+            }
+
+            var imageTransform = speakerPortraitRoot.Find("PortraitImage");
+            if (speakerPortraitImage == null || speakerPortraitImage.transform == speakerPortraitRoot)
+            {
+                if (imageTransform == null)
+                {
+                    var imageObject = new GameObject("PortraitImage", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                    imageObject.transform.SetParent(speakerPortraitRoot, false);
+                    imageTransform = imageObject.transform;
+                }
+
+                speakerPortraitImage = imageTransform.GetComponent<Image>();
+                if (speakerPortraitImage == null)
+                {
+                    speakerPortraitImage = imageTransform.gameObject.AddComponent<Image>();
+                }
+            }
+
+            var imageRect = speakerPortraitImage.rectTransform;
+            imageRect.anchorMin = new Vector2(0.5f, 0f);
+            imageRect.anchorMax = new Vector2(0.5f, 0f);
+            imageRect.pivot = new Vector2(0.5f, 0f);
+            imageRect.anchoredPosition = new Vector2(0f, -190f);
+            imageRect.sizeDelta = new Vector2(360f, 560f);
             speakerPortraitImage.preserveAspect = true;
             speakerPortraitImage.raycastTarget = false;
             speakerPortraitImage.color = Color.clear;
+            speakerPortraitRoot.gameObject.SetActive(false);
             speakerPortraitImage.gameObject.SetActive(false);
         }
 
         private void ApplyFonts()
         {
             GalgameFontUtility.Apply(speakerText, GalgameFontRole.Heavy, 1.15f);
-            GalgameFontUtility.Apply(bodyText, GalgameFontRole.Regular, 1.2f);
+            GalgameFontUtility.Apply(bodyText, GalgameFontRole.Bold, 1.2f);
         }
 
         private void ApplyDialogueTextLayout(bool hasPortrait)

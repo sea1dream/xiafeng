@@ -109,6 +109,7 @@ namespace GalgameFramework.Editor
             EnsureFolder("Assets/Resources/Galgame/Config");
             EnsureFolder("Assets/Resources/Galgame/Scripts");
             EnsureFolder("Assets/Resources/Galgame/UI");
+            EnsureFolder("Assets/Resources/Galgame/Fonts");
             EnsureFolder("Assets/Scenes");
         }
 
@@ -279,10 +280,18 @@ namespace GalgameFramework.Editor
             portrait.anchorMin = new Vector2(0f, 0f);
             portrait.anchorMax = new Vector2(0f, 0f);
             portrait.pivot = new Vector2(0f, 0f);
-            portrait.anchoredPosition = new Vector2(36f, 10f);
-            portrait.sizeDelta = new Vector2(190f, 210f);
+            portrait.anchoredPosition = new Vector2(24f, 0f);
+            portrait.sizeDelta = new Vector2(230f, 230f);
+            portrait.gameObject.AddComponent<RectMask2D>();
 
-            var portraitImage = portrait.gameObject.AddComponent<Image>();
+            var portraitImageRect = CreateRect("PortraitImage", portrait);
+            portraitImageRect.anchorMin = new Vector2(0.5f, 0f);
+            portraitImageRect.anchorMax = new Vector2(0.5f, 0f);
+            portraitImageRect.pivot = new Vector2(0.5f, 0f);
+            portraitImageRect.anchoredPosition = new Vector2(0f, -190f);
+            portraitImageRect.sizeDelta = new Vector2(360f, 560f);
+
+            var portraitImage = portraitImageRect.gameObject.AddComponent<Image>();
             portraitImage.color = Color.clear;
             portraitImage.preserveAspect = true;
             portraitImage.raycastTarget = false;
@@ -304,6 +313,7 @@ namespace GalgameFramework.Editor
             var view = panel.gameObject.AddComponent<GalgameDialogueView>();
             view.speakerText = speaker;
             view.bodyText = body;
+            view.speakerPortraitRoot = portrait;
             view.speakerPortraitImage = portraitImage;
             view.advanceButton = button;
             return view;
@@ -576,7 +586,7 @@ namespace GalgameFramework.Editor
         {
             var rect = CreateRect(name, parent);
             var text = rect.gameObject.AddComponent<Text>();
-            text.font = GalgameFontUtility.GetFont(fontRole);
+            text.font = LoadFontForRole(fontRole);
             text.fontSize = fontSize;
             text.fontStyle = FontStyle.Normal;
             text.alignment = anchor;
@@ -586,6 +596,22 @@ namespace GalgameFramework.Editor
             text.lineSpacing = 1.2f;
             text.raycastTarget = false;
             return text;
+        }
+
+        private static Font LoadFontForRole(GalgameFontRole role)
+        {
+            var path = "Assets/Resources/Galgame/Fonts/dialogue_regular.otf";
+            if (role == GalgameFontRole.Bold)
+            {
+                path = "Assets/Resources/Galgame/Fonts/dialogue_bold.otf";
+            }
+            else if (role == GalgameFontRole.Heavy)
+            {
+                path = "Assets/Resources/Galgame/Fonts/dialogue_heavy.otf";
+            }
+
+            var font = AssetDatabase.LoadAssetAtPath<Font>(path);
+            return font != null ? font : GalgameFontUtility.GetFont(role);
         }
 
         private static RectTransform CreateRect(string name, Transform parent)
