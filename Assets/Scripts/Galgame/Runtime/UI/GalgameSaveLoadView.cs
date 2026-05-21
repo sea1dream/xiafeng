@@ -220,13 +220,13 @@ namespace GalgameFramework
 
         private static void PositionSlotText(Text text)
         {
-            text.fontSize = 16;
+            text.fontSize = 14;
             text.alignment = TextAnchor.MiddleCenter;
             text.color = new Color(0.36f, 0.2f, 0.14f, 1f);
             text.rectTransform.anchorMin = new Vector2(0f, 0f);
             text.rectTransform.anchorMax = new Vector2(1f, 0.34f);
             text.rectTransform.offsetMin = new Vector2(8f, 2f);
-            text.rectTransform.offsetMax = new Vector2(-8f, -2f);
+            text.rectTransform.offsetMax = new Vector2(-8f, -10f);
         }
 
         public void RefreshSlots()
