@@ -442,6 +442,7 @@ namespace GalgameFramework.Editor
                 new Vector2(330f, 150f)
             };
             var buttons = new Button[positions.Length];
+            var thumbnails = new Image[positions.Length];
             var labels = new Text[positions.Length];
 
             for (var i = 0; i < positions.Length; i++)
@@ -453,17 +454,34 @@ namespace GalgameFramework.Editor
                 rect.pivot = new Vector2(0.5f, 0.5f);
                 rect.anchoredPosition = positions[i];
                 rect.sizeDelta = sizes[i];
+                rect.localEulerAngles = new Vector3(0f, 0f, -5f);
 
                 var image = button.GetComponent<Image>();
-                image.color = new Color(1f, 0.92f, 0.78f, 0.2f);
+                image.color = new Color(1f, 0.92f, 0.78f, 0.08f);
+
+                var thumbnailRect = CreateRect("Thumbnail", rect);
+                thumbnailRect.anchorMin = new Vector2(0f, 0.34f);
+                thumbnailRect.anchorMax = new Vector2(1f, 1f);
+                thumbnailRect.offsetMin = new Vector2(10f, 6f);
+                thumbnailRect.offsetMax = new Vector2(-10f, -8f);
+
+                var thumbnail = thumbnailRect.gameObject.AddComponent<Image>();
+                thumbnail.color = new Color(1f, 0.96f, 0.86f, 0.16f);
+                thumbnail.preserveAspect = true;
+                thumbnail.raycastTarget = false;
 
                 var label = button.GetComponentInChildren<Text>();
-                label.fontSize = 24;
+                label.fontSize = 16;
                 label.alignment = TextAnchor.MiddleCenter;
                 label.color = new Color(0.36f, 0.2f, 0.14f, 1f);
                 label.text = $"存档 {i + 1}\n空存档";
+                label.rectTransform.anchorMin = new Vector2(0f, 0f);
+                label.rectTransform.anchorMax = new Vector2(1f, 0.34f);
+                label.rectTransform.offsetMin = new Vector2(8f, 2f);
+                label.rectTransform.offsetMax = new Vector2(-8f, -2f);
 
                 buttons[i] = button;
+                thumbnails[i] = thumbnail;
                 labels[i] = label;
             }
 
@@ -474,6 +492,7 @@ namespace GalgameFramework.Editor
             view.hintText = hint;
             view.closeButton = close;
             view.slotButtons = buttons;
+            view.slotThumbnailImages = thumbnails;
             view.slotTexts = labels;
             view.backgroundResourcePath = "Galgame/UI/save_screen";
             root.gameObject.SetActive(false);

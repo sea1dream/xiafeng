@@ -30,6 +30,7 @@ namespace GalgameFramework
         private bool waitingForChoice;
         private bool waitingForInput;
         private Coroutine waitCoroutine;
+        private Coroutine saveCoroutine;
         private Image modalInputBlocker;
         private readonly GalgameRuntimeState state = new GalgameRuntimeState();
 
@@ -99,7 +100,12 @@ namespace GalgameFramework
                 return;
             }
 
-            saveService.Save(slot, CreateSaveData());
+            if (saveCoroutine != null)
+            {
+                StopCoroutine(saveCoroutine);
+            }
+
+            saveCoroutine = StartCoroutine(SaveToSlotRoutine(slot, CreateSaveData()));
         }
 
         public void LoadFromSlot(int slot)
@@ -181,6 +187,13 @@ namespace GalgameFramework
             return saveService.TryLoad(slot, out var data) && !string.IsNullOrWhiteSpace(data.savedAt)
                 ? data.savedAt
                 : "已有存档";
+        }
+
+        public Texture2D LoadSaveSlotThumbnail(int slot)
+        {
+            return saveService != null && saveService.TryLoadThumbnail(slot, out var thumbnail)
+                ? thumbnail
+                : null;
         }
 
         private void RunUntilInput()
@@ -604,6 +617,42 @@ namespace GalgameFramework
             return data;
         }
 
+        private IEnumerator SaveToSlotRoutine(int slot, GalgameSaveData data)
+        {
+            var savePanel = saveLoadView != null ? saveLoadView.root : null;
+            var restoreSavePanel = savePanel != null && savePanel.activeSelf;
+            if (restoreSavePanel)
+            {
+                savePanel.SetActive(false);
+            }
+
+            yield return new WaitForEndOfFrame();
+
+            var thumbnail = ScreenCapture.CaptureScreenshotAsTexture();
+            if (restoreSavePanel)
+            {
+                savePanel.SetActive(true);
+                savePanel.transform.SetAsLastSibling();
+            }
+
+            if (saveService != null)
+            {
+                saveService.Save(slot, data, thumbnail);
+            }
+
+            if (thumbnail != null)
+            {
+                Destroy(thumbnail);
+            }
+
+            if (saveLoadView != null)
+            {
+                saveLoadView.RefreshSlots();
+            }
+
+            saveCoroutine = null;
+        }
+
         private void EnsureReferences()
         {
             if (config == null)
@@ -766,23 +815,43 @@ namespace GalgameFramework
                 new Vector2(330f, 150f)
             };
             var buttons = new Button[positions.Length];
+            var thumbnails = new Image[positions.Length];
             var labels = new Text[positions.Length];
 
             for (var i = 0; i < positions.Length; i++)
             {
-                var button = CreateRuntimeButton($"SaveSlot{i + 1}", rootRect, $"存档 {i + 1}\n空存档", 24);
+                var button = CreateRuntimeButton($"SaveSlot{i + 1}", rootRect, $"存档 {i + 1}\n空存档", 16);
                 var rect = button.GetComponent<RectTransform>();
                 rect.anchorMin = new Vector2(0.5f, 0.5f);
                 rect.anchorMax = new Vector2(0.5f, 0.5f);
                 rect.pivot = new Vector2(0.5f, 0.5f);
                 rect.anchoredPosition = positions[i];
                 rect.sizeDelta = sizes[i];
-                button.GetComponent<Image>().color = new Color(1f, 0.92f, 0.78f, 0.2f);
+                rect.localEulerAngles = new Vector3(0f, 0f, -5f);
+                button.GetComponent<Image>().color = new Color(1f, 0.92f, 0.78f, 0.08f);
+
+                var thumbnailObject = new GameObject("Thumbnail", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                thumbnailObject.transform.SetParent(rect, false);
+                var thumbnailRect = thumbnailObject.GetComponent<RectTransform>();
+                thumbnailRect.anchorMin = new Vector2(0f, 0.34f);
+                thumbnailRect.anchorMax = new Vector2(1f, 1f);
+                thumbnailRect.offsetMin = new Vector2(10f, 6f);
+                thumbnailRect.offsetMax = new Vector2(-10f, -8f);
+
+                var thumbnail = thumbnailObject.GetComponent<Image>();
+                thumbnail.color = new Color(1f, 0.96f, 0.86f, 0.16f);
+                thumbnail.preserveAspect = true;
+                thumbnail.raycastTarget = false;
 
                 var label = button.GetComponentInChildren<Text>();
                 label.color = new Color(0.36f, 0.2f, 0.14f, 1f);
+                label.rectTransform.anchorMin = new Vector2(0f, 0f);
+                label.rectTransform.anchorMax = new Vector2(1f, 0.34f);
+                label.rectTransform.offsetMin = new Vector2(8f, 2f);
+                label.rectTransform.offsetMax = new Vector2(-8f, -2f);
                 labels[i] = label;
                 buttons[i] = button;
+                thumbnails[i] = thumbnail;
             }
 
             saveLoadView = rootObject.AddComponent<GalgameSaveLoadView>();
@@ -792,6 +861,7 @@ namespace GalgameFramework
             saveLoadView.hintText = hint;
             saveLoadView.closeButton = close;
             saveLoadView.slotButtons = buttons;
+            saveLoadView.slotThumbnailImages = thumbnails;
             saveLoadView.slotTexts = labels;
             saveLoadView.backgroundResourcePath = "Galgame/UI/save_screen";
             saveLoadView.Bind(this);
