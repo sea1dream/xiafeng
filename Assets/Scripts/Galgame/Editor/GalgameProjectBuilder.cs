@@ -1,0 +1,402 @@
+using GalgameFramework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace GalgameFramework.Editor
+{
+    public static class GalgameProjectBuilder
+    {
+        private const string ConfigPath = "Assets/Resources/Galgame/Config/DefaultGalgameConfig.asset";
+        private const string StarterScenePath = "Assets/Scenes/GalgameStarter.unity";
+        private const string XiafengScenePath = "Assets/Scenes/XiafengMemory.unity";
+        private const string DemoScriptPath = "Assets/Resources/Galgame/Scripts/demo.txt";
+        private const string XiafengScriptPath = "Assets/Resources/Galgame/Scripts/xiafeng_full.txt";
+
+        [MenuItem("Galgame/Create Starter Scene")]
+        public static void CreateStarterScene()
+        {
+            CreateGalgameScene(StarterScenePath, "Galgame/Scripts/demo", DemoScriptPath);
+        }
+
+        [MenuItem("Galgame/Create Xiafeng Full Scene")]
+        public static void CreateXiafengFullScene()
+        {
+            CreateGalgameScene(XiafengScenePath, "Galgame/Scripts/xiafeng_full", XiafengScriptPath);
+        }
+
+        private static void CreateGalgameScene(string scenePath, string scriptResourcePath, string scriptAssetPath)
+        {
+            EnsureFolders();
+            AssetDatabase.ImportAsset("Assets/Resources/Galgame", ImportAssetOptions.ImportRecursive | ImportAssetOptions.ForceUpdate);
+            var config = EnsureConfigAsset();
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            CreateEventSystem();
+            CreateMainCamera();
+            var canvas = CreateCanvas();
+            var stageView = CreateStage(canvas.transform);
+            var dialogueView = CreateDialogue(canvas.transform, config);
+            var choiceView = CreateChoices(canvas.transform, config);
+            var inputView = CreateInput(canvas.transform, config);
+            var quickMenu = CreateQuickMenu(canvas.transform);
+
+            var controllerObject = new GameObject("GalgameController");
+            var controller = controllerObject.AddComponent<GalgameController>();
+            controller.config = config;
+            controller.scriptResourcePath = scriptResourcePath;
+            controller.scriptText = AssetDatabase.LoadAssetAtPath<TextAsset>(scriptAssetPath);
+            controller.stageView = stageView;
+            controller.dialogueView = dialogueView;
+            controller.choiceView = choiceView;
+            controller.inputView = inputView;
+            controller.quickMenuView = quickMenu;
+            controller.audioService = controllerObject.AddComponent<GalgameAudioService>();
+            controller.saveService = controllerObject.AddComponent<GalgameSaveService>();
+            quickMenu.Bind(controller);
+
+            EditorSceneManager.SaveScene(scene, scenePath);
+            AddSceneToBuildSettings(scenePath);
+            EditorSceneManager.OpenScene(scenePath);
+            Selection.activeObject = controllerObject;
+            Debug.Log($"Created galgame scene: {scenePath}");
+        }
+
+        [MenuItem("Galgame/Create Default Config")]
+        public static void CreateDefaultConfig()
+        {
+            EnsureConfigAsset();
+            Selection.activeObject = AssetDatabase.LoadAssetAtPath<GalgameConfig>(ConfigPath);
+        }
+
+        private static GalgameConfig EnsureConfigAsset()
+        {
+            EnsureFolders();
+            var config = AssetDatabase.LoadAssetAtPath<GalgameConfig>(ConfigPath);
+            if (config != null)
+            {
+                return config;
+            }
+
+            config = ScriptableObject.CreateInstance<GalgameConfig>();
+            AssetDatabase.CreateAsset(config, ConfigPath);
+            AssetDatabase.SaveAssets();
+            return config;
+        }
+
+        private static void EnsureFolders()
+        {
+            EnsureFolder("Assets/Resources");
+            EnsureFolder("Assets/Resources/Galgame");
+            EnsureFolder("Assets/Resources/Galgame/Config");
+            EnsureFolder("Assets/Resources/Galgame/Scripts");
+            EnsureFolder("Assets/Scenes");
+        }
+
+        private static void EnsureFolder(string path)
+        {
+            if (!AssetDatabase.IsValidFolder(path))
+            {
+                var parent = System.IO.Path.GetDirectoryName(path)?.Replace("\\", "/");
+                var name = System.IO.Path.GetFileName(path);
+                if (!string.IsNullOrWhiteSpace(parent))
+                {
+                    EnsureFolder(parent);
+                    AssetDatabase.CreateFolder(parent, name);
+                }
+            }
+        }
+
+        private static void AddSceneToBuildSettings(string scenePath)
+        {
+            var scenes = EditorBuildSettings.scenes;
+            foreach (var scene in scenes)
+            {
+                if (scene.path == scenePath)
+                {
+                    return;
+                }
+            }
+
+            var newScenes = new EditorBuildSettingsScene[scenes.Length + 1];
+            scenes.CopyTo(newScenes, 0);
+            newScenes[newScenes.Length - 1] = new EditorBuildSettingsScene(scenePath, true);
+            EditorBuildSettings.scenes = newScenes;
+        }
+
+        private static void CreateEventSystem()
+        {
+            var eventSystem = new GameObject("EventSystem");
+            eventSystem.AddComponent<EventSystem>();
+            eventSystem.AddComponent<StandaloneInputModule>();
+        }
+
+        private static void CreateMainCamera()
+        {
+            var cameraObject = new GameObject("Main Camera");
+            cameraObject.tag = "MainCamera";
+            cameraObject.transform.position = new Vector3(0f, 0f, -10f);
+
+            var camera = cameraObject.AddComponent<Camera>();
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = Color.black;
+            camera.orthographic = true;
+
+            cameraObject.AddComponent<AudioListener>();
+        }
+
+        private static Canvas CreateCanvas()
+        {
+            var canvasObject = new GameObject("Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            var canvas = canvasObject.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+
+            var scaler = canvasObject.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+            return canvas;
+        }
+
+        private static GalgameStageView CreateStage(Transform parent)
+        {
+            var stageRoot = CreateRect("Stage", parent);
+            Stretch(stageRoot);
+            var stageView = stageRoot.gameObject.AddComponent<GalgameStageView>();
+
+            var background = CreateRect("Background", stageRoot);
+            Stretch(background);
+            var backgroundImage = background.gameObject.AddComponent<Image>();
+            backgroundImage.color = new Color(0.08f, 0.08f, 0.1f, 1f);
+            backgroundImage.raycastTarget = false;
+            stageView.backgroundImage = backgroundImage;
+
+            var characterLayer = CreateRect("CharacterLayer", stageRoot);
+            Stretch(characterLayer);
+            stageView.characterLayer = characterLayer;
+
+            var cg = CreateRect("CG", stageRoot);
+            Stretch(cg);
+            var cgImage = cg.gameObject.AddComponent<Image>();
+            cgImage.color = Color.clear;
+            cgImage.preserveAspect = true;
+            cgImage.raycastTarget = false;
+            cg.gameObject.SetActive(false);
+            stageView.cgImage = cgImage;
+
+            return stageView;
+        }
+
+        private static GalgameDialogueView CreateDialogue(Transform parent, GalgameConfig config)
+        {
+            var panel = CreateRect("DialoguePanel", parent);
+            panel.anchorMin = new Vector2(0f, 0f);
+            panel.anchorMax = new Vector2(1f, 0f);
+            panel.pivot = new Vector2(0.5f, 0f);
+            panel.sizeDelta = new Vector2(0f, 230f);
+            panel.anchoredPosition = Vector2.zero;
+
+            var panelImage = panel.gameObject.AddComponent<Image>();
+            panelImage.color = config.dialoguePanelColor;
+            var button = panel.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+
+            var speaker = CreateText("Speaker", panel, 32, FontStyle.Bold, TextAnchor.MiddleLeft);
+            speaker.rectTransform.anchorMin = new Vector2(0f, 1f);
+            speaker.rectTransform.anchorMax = new Vector2(1f, 1f);
+            speaker.rectTransform.pivot = new Vector2(0.5f, 1f);
+            speaker.rectTransform.anchoredPosition = new Vector2(0f, -24f);
+            speaker.rectTransform.sizeDelta = new Vector2(-160f, 42f);
+
+            var body = CreateText("Body", panel, 34, FontStyle.Normal, TextAnchor.UpperLeft);
+            body.rectTransform.anchorMin = new Vector2(0f, 0f);
+            body.rectTransform.anchorMax = new Vector2(1f, 1f);
+            body.rectTransform.offsetMin = new Vector2(80f, 30f);
+            body.rectTransform.offsetMax = new Vector2(-80f, -74f);
+
+            var view = panel.gameObject.AddComponent<GalgameDialogueView>();
+            view.speakerText = speaker;
+            view.bodyText = body;
+            view.advanceButton = button;
+            return view;
+        }
+
+        private static GalgameChoiceView CreateChoices(Transform parent, GalgameConfig config)
+        {
+            var root = CreateRect("Choices", parent);
+            root.anchorMin = new Vector2(0.5f, 0.5f);
+            root.anchorMax = new Vector2(0.5f, 0.5f);
+            root.pivot = new Vector2(0.5f, 0.5f);
+            root.sizeDelta = new Vector2(820f, 420f);
+
+            var layout = root.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = 18f;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            var fitter = root.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var prefab = CreateButton("ChoiceButtonPrefab", root, "Choice", 30);
+            prefab.GetComponent<Image>().color = config.choiceButtonColor;
+            var layoutElement = prefab.gameObject.AddComponent<LayoutElement>();
+            layoutElement.preferredHeight = 78f;
+            prefab.gameObject.SetActive(false);
+
+            var view = root.gameObject.AddComponent<GalgameChoiceView>();
+            view.buttonRoot = root;
+            view.choiceButtonPrefab = prefab;
+            root.gameObject.SetActive(false);
+            return view;
+        }
+
+        private static GalgameInputView CreateInput(Transform parent, GalgameConfig config)
+        {
+            var root = CreateRect("PasswordInput", parent);
+            root.anchorMin = new Vector2(0.5f, 0.5f);
+            root.anchorMax = new Vector2(0.5f, 0.5f);
+            root.pivot = new Vector2(0.5f, 0.5f);
+            root.sizeDelta = new Vector2(720f, 300f);
+
+            var image = root.gameObject.AddComponent<Image>();
+            image.color = config.dialoguePanelColor;
+
+            var layout = root.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(36, 36, 30, 30);
+            layout.spacing = 18f;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            var prompt = CreateText("Prompt", root, 30, FontStyle.Bold, TextAnchor.MiddleCenter);
+            prompt.color = Color.white;
+            prompt.gameObject.AddComponent<LayoutElement>().preferredHeight = 70f;
+
+            var inputField = CreateInputField(root);
+            var submit = CreateButton("Submit", root, "确认", 26);
+            submit.gameObject.AddComponent<LayoutElement>().preferredHeight = 64f;
+
+            var view = root.gameObject.AddComponent<GalgameInputView>();
+            view.promptText = prompt;
+            view.inputField = inputField;
+            view.submitButton = submit;
+            root.gameObject.SetActive(false);
+            return view;
+        }
+
+        private static GalgameQuickMenuView CreateQuickMenu(Transform parent)
+        {
+            var root = CreateRect("QuickMenu", parent);
+            root.anchorMin = new Vector2(1f, 1f);
+            root.anchorMax = new Vector2(1f, 1f);
+            root.pivot = new Vector2(1f, 1f);
+            root.anchoredPosition = new Vector2(-24f, -24f);
+            root.sizeDelta = new Vector2(360f, 54f);
+
+            var layout = root.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 10f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = true;
+
+            var save = CreateButton("QuickSave", root, "Save", 22);
+            var load = CreateButton("QuickLoad", root, "Load", 22);
+            var restart = CreateButton("Restart", root, "Restart", 22);
+
+            var view = root.gameObject.AddComponent<GalgameQuickMenuView>();
+            view.quickSaveButton = save;
+            view.quickLoadButton = load;
+            view.restartButton = restart;
+            return view;
+        }
+
+        private static Button CreateButton(string name, Transform parent, string label, int fontSize)
+        {
+            var rect = CreateRect(name, parent);
+            rect.sizeDelta = new Vector2(240f, 72f);
+            var image = rect.gameObject.AddComponent<Image>();
+            image.color = new Color(1f, 1f, 1f, 0.88f);
+            var button = rect.gameObject.AddComponent<Button>();
+
+            var text = CreateText("Label", rect, fontSize, FontStyle.Normal, TextAnchor.MiddleCenter);
+            Stretch(text.rectTransform);
+            text.text = label;
+            text.color = new Color(0.08f, 0.08f, 0.1f, 1f);
+            return button;
+        }
+
+        private static InputField CreateInputField(Transform parent)
+        {
+            var rect = CreateRect("InputField", parent);
+            rect.sizeDelta = new Vector2(560f, 70f);
+
+            var image = rect.gameObject.AddComponent<Image>();
+            image.color = new Color(1f, 1f, 1f, 0.92f);
+
+            var input = rect.gameObject.AddComponent<InputField>();
+            input.characterLimit = 12;
+            input.contentType = InputField.ContentType.Standard;
+            input.lineType = InputField.LineType.SingleLine;
+
+            var text = CreateText("Text", rect, 30, FontStyle.Normal, TextAnchor.MiddleCenter);
+            text.color = new Color(0.08f, 0.08f, 0.1f, 1f);
+            text.supportRichText = false;
+            Stretch(text.rectTransform);
+            text.rectTransform.offsetMin = new Vector2(24f, 6f);
+            text.rectTransform.offsetMax = new Vector2(-24f, -6f);
+
+            var placeholder = CreateText("Placeholder", rect, 24, FontStyle.Italic, TextAnchor.MiddleCenter);
+            placeholder.text = "输入密码";
+            placeholder.color = new Color(0.2f, 0.2f, 0.2f, 0.55f);
+            Stretch(placeholder.rectTransform);
+            placeholder.rectTransform.offsetMin = new Vector2(24f, 6f);
+            placeholder.rectTransform.offsetMax = new Vector2(-24f, -6f);
+
+            input.textComponent = text;
+            input.placeholder = placeholder;
+
+            var layout = rect.gameObject.AddComponent<LayoutElement>();
+            layout.preferredHeight = 70f;
+            return input;
+        }
+
+        private static Text CreateText(string name, Transform parent, int fontSize, FontStyle style, TextAnchor anchor)
+        {
+            var rect = CreateRect(name, parent);
+            var text = rect.gameObject.AddComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.fontSize = fontSize;
+            text.fontStyle = style;
+            text.alignment = anchor;
+            text.color = Color.white;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.raycastTarget = false;
+            return text;
+        }
+
+        private static RectTransform CreateRect(string name, Transform parent)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            return go.GetComponent<RectTransform>();
+        }
+
+        private static void Stretch(RectTransform rect)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+        }
+    }
+}

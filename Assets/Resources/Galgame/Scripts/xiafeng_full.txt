@@ -1,0 +1,354 @@
+// 《夏风里的我们》完整演示脚本
+// 资源映射来自 Assets/Art，运行时 key 对应 Assets/Resources/Galgame 下的文件名。
+// 输入题格式：@input "提示" 正确答案 成功标签 失败标签
+
+# start
+@bg memory_space
+系统: 【夏风里的我们】
+系统: 青春校园、失忆、记忆交易、深层解密。
+系统: 这个世界里，记忆不是回忆，而是可以被提取、封存、转让的实体。
+系统: 你叫林小满。至少，所有人都这样告诉你。
+@choice "开始：虚假车祸・医务室苏醒" -> prologue
+
+# prologue
+@bg memory_space
+系统: 黑暗里，尖锐刹车声从远处撕开夜色。
+系统: 车灯像白色的墙压过来，身体失重，掌心本能地挡住眼睛。
+系统: 破碎、白光、耳鸣。随后，一切被夏风轻轻盖住。
+@bg infirmary
+系统: 意识在温水里漂浮很久，终于被硬拉回水面。
+系统: 你睁开眼，天花板是熟悉的学校吊顶，陌生得让后背发冷。
+校医: 林小满，你醒了？头还疼吗？
+系统: 桌上放着一本空白病历本。没有输液，没有包扎，也没有医院该有的仪器声。
+@choice "我……我是谁？这里是哪里？" -> p_who
+@choice "我什么都想不起来了，头好空。" -> p_blank
+@choice "车祸？我不该在医院吗？" -> p_hospital
+
+# p_who
+校医: 别害怕，你叫林小满，高二（3）班学生。这里是校医务室，你只是轻微撞了一下。
+小满: 林小满……这个名字像贴在别人身上的标签。
+@jump p_join
+
+# p_blank
+校医: 车祸撞击导致暂时性失忆，很常见。别逼自己。
+小满: 不是撞坏的。更像是被人强行拿走、封存了。
+@jump p_join
+
+# p_hospital
+校医: 小碰擦，没必要去医院……校医室处理就够了。
+系统: 她移开目光，语速快了一秒。
+小满: 破绽太明显了。他们在集体撒谎。
+@jump p_join
+
+# p_join
+校医: 先回教室吧，同学们都在等你。这几天不用上课，慢慢找回忆。
+系统: 获得状态【空白记忆】。
+系统: 获得物品【校园通行卡】。
+@set pass_card true
+@choice "离开医务室，前往高二（3）班" -> classroom_intro
+
+# classroom_intro
+@bg classroom
+@clear
+系统: 一进门，心脏猛地一缩。
+系统: 你明明不记得，身体却记得这里的风、阳光和粉笔灰味道。
+小满: 我一定在这里，活过一整段滚烫的青春。
+@char classmate classmate_girl right
+女同学: 小满！你终于回来了！我们都担心死了！
+女同学: 那天的事……我们都不敢提。
+@choice "你们知道我出什么事了吗？" -> classmate_car
+@choice "那天到底发生了什么？" -> classmate_truth
+@choice "你们是不是都在瞒着我？" -> classmate_silence
+
+# classmate_car
+女同学: 就……小车祸呀，校医说没事的！
+女同学: 对，对，你别多想，好好休息。
+@jump classroom_clues
+
+# classmate_truth
+女同学: 我……我没看清！就听见声音！
+系统: 她被旁边的人拉走，脚步声迅速远离。
+@jump classroom_clues
+
+# classmate_silence
+系统: 全班瞬间安静，所有人低头不语。
+小满: 他们全都知道真相，却集体对我封口。
+@jump classroom_clues
+
+# classroom_clues
+@hide classmate
+@bg blackboard_code
+系统: 黑板值日生表被反复擦过，只剩 12 号、17 号的模糊残留。
+@bg desk
+系统: 课本扉页写着：林小满。笔迹是你的，却像陌生人。
+系统: 同桌笔记本写着：3 班两位画画担当——林小满、苏晓语。
+小满: 苏晓语。这个名字一出现，心口就生理性地疼。
+系统: 绿萝盆下有半张便利贴：我们的学号，是打开一切的开始。
+系统: 课桌抽屉上有 4 位密码锁，边缘刻着一行极浅的字。
+系统: 「别找她，找你丢掉的自己。」
+@choice "她是谁？为什么我不能找她？" -> drawer_q1
+@choice "丢掉的自己……我把自己弄没了？" -> drawer_q2
+@choice "这行字是我写的？" -> drawer_q3
+
+# drawer_q1
+小满: 我好像在保护一个人，又好像在害怕记起她。
+@jump drawer_password
+
+# drawer_q2
+小满: 不是失忆。是我主动丢掉了过去。
+@jump drawer_password
+
+# drawer_q3
+小满: 五年前的我，在阻止现在的我。真相一定很痛。
+@jump drawer_password
+
+# drawer_password
+@input "教室抽屉密码：黑板上残留的两个学号" 1217 drawer_unlock drawer_wrong
+
+# drawer_wrong
+系统: 密码锁发出刺耳的短响。不是这个顺序。
+@jump drawer_password
+
+# drawer_unlock
+@set memory_1 true
+系统: 咔嗒——抽屉弹开，像打开一段被活埋的时光。
+系统: 获得道具【速写本残页】。
+@cg memory_text_large
+系统: 记忆碎片：画室、阳光、画笔、笑声。
+苏晓语: 小满，我们一起当画家，一辈子都不分开。
+@clear
+@bg desk_alt
+系统: 抽屉内侧刻着一句话。
+系统: 「我叫林小满，我在 17 岁那年，卖掉了自己的青春，换她活着。」
+@choice "卖掉青春？我疯了吗？" -> c1_react_1
+@choice "是为了她……苏晓语，对不对？" -> c1_react_2
+@choice "我不相信！这不是我的人生！" -> c1_react_3
+
+# c1_react_1
+小满: 记忆可以交易？为什么所有人都要瞒着我？
+@jump library_intro
+
+# c1_react_2
+小满: 是她。我做这一切，全都是为了救她的命。
+@jump library_intro
+
+# c1_react_3
+小满: 可身体每一寸都在尖叫：这是真的。
+@jump library_intro
+
+# library_intro
+@bg library_chat
+系统: 第一记忆碎片收集完成。提示：前往图书馆。
+系统: 图书馆深处被红绳拦住，空气里有旧书霉味和阳光。
+@char watchman watchman_cold right
+管理员: 你终于来了。我知道你会回来。
+小满: 五年？你认识我？
+管理员: 深处书架是禁区，只有老常客能进。你以前天天来，和苏晓语一起。
+@choice "苏晓语……她现在在哪里？" -> lib_q1
+@choice "我们来这里，到底藏了什么？" -> lib_q2
+@choice "你是谁？为什么知道这么多？" -> lib_q3
+
+# lib_q1
+管理员: 她一直都在这所学校里。她在等你记起她，也在等你永远不要记起她。
+@jump library_puzzle
+
+# lib_q2
+管理员: 藏一段不能被阳光看见的记忆。藏你们的约定，也藏你们的牺牲。
+@jump library_puzzle
+
+# lib_q3
+管理员: 我是守夜人的看守者。我的任务，是看着你找回记忆，或者永远忘记。
+@jump library_puzzle
+
+# library_puzzle
+@hide watchman
+系统: 借阅卡：林小满、苏晓语，《小王子》，五年前夏至。
+系统: 墙上纸条写着：A=1，B=2，C=3……
+系统: 书架标签：F、G、H、I。桌面刻字：W、X、Y、Z。
+系统: 一本被夹住的书，扉页写着：X・G・3。
+@input "书架坐标密码：X=24，G=7，3层" 2473 library_unlock library_wrong
+
+# library_wrong
+系统: 你抽错了书，书架深处传来木头回弹的闷响。
+@jump library_puzzle
+
+# library_unlock
+@set memory_2 true
+系统: 24 排、7 列、3 层。书后暗格弹开。
+系统: 获得道具【图书馆旧钥匙】和一根细长黑发。
+@cg memory_text
+系统: 记忆碎片：天台、晚风、星空、拥抱。
+苏晓语: 小满，我们约定，7 年后一起去看北极光。
+@clear
+@bg library_chat
+@choice "极光约定……我真的和她约定过未来。" -> c2_react_1
+@choice "为什么我要忘记这么重要的事？" -> c2_react_2
+@choice "是我亲手毁掉了我们的未来……对不对？" -> c2_react_3
+
+# c2_react_1
+小满: 我曾经那么快乐。可我亲手把快乐扔掉了。
+@jump basement_intro
+
+# c2_react_2
+小满: 一定是逼不得已。一定是有人要死了。
+@jump basement_intro
+
+# c2_react_3
+小满: 我不是失忆。我是背叛了过去的自己。
+@jump basement_intro
+
+# basement_intro
+@bg memory_space
+系统: 旧钥匙转进图书馆地下室的锁孔。
+系统: 门开的瞬间，时光强行倒流五年。
+@char watchman watchman_cold center
+守夜人: 这里是你亲手封存、亲手埋葬记忆的地方。
+@hide watchman
+系统: 墙上海报：蝴蝶、画笔、酸奶、星星、胶囊、风。
+系统: 地面粉笔字：相遇——陪伴——日常——约定——牺牲——封印——等待。
+小满: 牺牲……我到底牺牲了什么？
+@input "六格灯阵顺序：相遇、陪伴、日常、约定、封印、夏风" 画笔蝴蝶酸奶星星胶囊风 basement_unlock basement_wrong
+
+# basement_wrong
+系统: 灯阵只亮了一半，又全部熄灭。顺序还差一点。
+@jump basement_intro
+
+# basement_unlock
+@set memory_3 true
+系统: 画笔、蝴蝶、酸奶、星星、胶囊、风。六灯全亮，中央铁盒缓缓打开。
+系统: 获得道具【时光胶囊（未开封）】。
+系统: 记忆碎片：白房间、面具人、冰冷契约。
+小满: 我愿意，用我的全部记忆、我的青春、我的未来，换她活下去。
+系统: 胶囊标签：未满 18 岁禁止打开。
+@choice "苏晓语快死了……她得了记忆衰退症？" -> c3_react_1
+@choice "我不是失忆者，我是记忆捐赠者！" -> c3_react_2
+@choice "车祸是假的！所有人都在骗我！" -> c3_react_3
+
+# c3_react_1
+小满: 她会忘记一切，直到死去。我是为了救她，才把青春全部送给她。
+@jump playground_intro
+
+# c3_react_2
+小满: 我没有被伤害。我是献祭者。我用我的人生，换她活着。
+@jump playground_intro
+
+# c3_react_3
+小满: 校医、老师、同学……他们在保护我，也在囚禁我。
+@jump playground_intro
+
+# playground_intro
+@bg campus_day
+系统: 第四关：操场・蝴蝶发夹与影子谜题。
+系统: 秋千旁的地面有圆形光斑，中央是蝴蝶发夹形状的凹槽。
+系统: 石板上刻着：面朝夕阳，左三右四。
+系统: 晓语留下的纸条：记住逃跑的方向。
+@input "影子踩踏顺序：左三右四" 左左左右右右右 playground_unlock playground_wrong
+
+# playground_wrong
+系统: 影子被你踩乱，夕阳里的光斑重新归位。
+@jump playground_intro
+
+# playground_unlock
+@set memory_4 true
+系统: 地面升起石板。获得道具【旧病历单】。
+系统: 记忆碎片：她快死了，我必须救她。
+系统: 病历写着：记忆自毁症，无药可医。唯一解法：记忆代偿。
+@char xiaoyu xiaoyu_neutral right
+苏晓语: 小满，如果我有一天忘记你，不要难过。
+小满: 那我就把我的记忆分给你。分到你能活下去为止。
+@hide xiaoyu
+@jump shop_intro
+
+# shop_intro
+@bg desk_alt
+系统: 第五关：小卖部・零食账单密码。
+系统: 收银台上有一个三层密码盒。
+系统: 记账本：草莓酸奶 12 元，橘子糖 7 元，极光贴纸 17 元。
+系统: 墙上日历：6 月 21 日，夏至。
+@input "三层密码盒：相遇12、约定7、牺牲17" 12717 shop_unlock shop_wrong
+
+# shop_wrong
+系统: 密码盒的第二层卡住了。数字之间应该有一段约定。
+@jump shop_intro
+
+# shop_unlock
+@set memory_5 true
+系统: 密码盒打开。获得道具【记忆捐献契约残页】。
+系统: 记忆碎片：我签了字，我自愿忘记。
+系统: 契约签名是林小满，但最后一笔像是晓语帮你扶着手写完的。
+@char xiaoman xiaoman_sad left
+小满: 我到底是救了她，还是把她永远困在愧疚里？
+@hide xiaoman
+@jump corridor_intro
+
+# corridor_intro
+@bg corridor
+系统: 第六关：走廊・公告栏拼图。
+系统: 公告栏上的照片被撕成九块。旁边写着：按真实时间线拼回去。
+系统: 顺序是：小学合影、确诊、找守夜人、签字、晓语痊愈、小满昏迷、伪造车祸、暗中守护、夏至等待。
+@input "九宫格时间线：从上到下从左到右输入1-9" 123456789 corridor_unlock corridor_wrong
+
+# corridor_wrong
+系统: 第三块照片的位置错了。守夜人的影子在玻璃上轻轻晃了一下。
+@jump corridor_intro
+
+# corridor_unlock
+@set memory_6 true
+系统: 完整班级照复原。获得第六记忆碎片。
+系统: 车祸是假的。小满不是被撞失忆，而是主动忘记。
+@char watchman watchman_cold right
+守夜人: 你已经知道得太多了。
+小满: 不够。我要知道全部。
+守夜人: 那就去校门口。那里有你不该打开的时光胶囊。
+@hide watchman
+@jump gate_intro
+
+# gate_intro
+@bg school_gate
+系统: 第七关：校门口・终极道路谜题。
+系统: 迷雾笼罩马路，中央有时光胶囊安放台。
+系统: 你已经集齐 6 个记忆碎片。
+@input "第一步：捐献日，6月21日" 0621 gate_date_unlock gate_date_wrong
+
+# gate_date_wrong
+系统: 胶囊安放台毫无反应。日期不是这个。
+@jump gate_intro
+
+# gate_date_unlock
+系统: 第一层锁打开。雾里出现左右两条路。
+@choice "向左走：冲向晓语的方向" -> gate_left
+@choice "向右走：伪造车祸的方向" -> gate_right
+
+# gate_right
+系统: 右侧马路响起不存在的刹车声。那是别人塞给你的假记忆。
+@jump gate_date_unlock
+
+# gate_left
+系统: 你向左走。身体先于记忆做出了选择。
+@input "第三步：相遇12、约定7、牺牲17" 120717 final_unlock final_wrong
+
+# final_wrong
+系统: 时光胶囊发出细小裂响，但没有打开。还差最后一组青春坐标。
+@jump gate_left
+
+# final_unlock
+@set true_end true
+@cg save_image
+系统: 时光胶囊打开。
+系统: 你获得【完整记忆捐献契约】、【晓语七年的日记】、【小满当年的绝笔信】。
+系统: 信纸上的字被泪水泡开。
+小满: 「晓语，我把记忆给你，不是让你愧疚，是让你替我，好好活下去。」
+小满: 「如果有一天我回来了，请不要认我，让我带着空白，平安过完一生。」
+@clear
+@bg campus_day
+@char xiaoyu xiaoyu_smile right
+苏晓语: 对不起。我等了你五年，也骗了你五年。
+@char xiaoman xiaoman_smile left
+小满: 我把记忆给你一次。
+小满: 现在，我要把记忆拿回来，和你一起活下去。
+系统: 夏风吹过校园，两人坐在操场。画背面写着一句话。
+系统: 「我忘记你，是为了让你记得我。」
+系统: 校园不是现实，是记忆归位的仪式空间。
+系统: 当记忆完整，仪式结束，两人回到现实世界。小满 17 岁，晓语 17 岁，一切重新开始。
+系统: 【真结局：夏风里的我们】
+@end

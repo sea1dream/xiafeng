@@ -1,0 +1,26 @@
+《夏风里的我们》素材识别与运行时 key 映射
+
+背景：
+- infirmary = 医务室.jpg，夏至傍晚校医务室
+- classroom = 教室.png，高二（3）班
+- school_gate = 校门口.png，最终道路谜题
+- desk / desk_alt = 桌面、抽屉、课本和小卖部等近景替代
+- campus_day / campus_night = 校园日夜氛围
+- clue_board = 线索界面
+- library_chat = 图书馆/对话氛围替代
+- memory_space = 记忆空间/地下室/序章黑场替代
+- corridor = 走廊公告栏拼图
+- blackboard / blackboard_code = 黑板与数字线索
+
+角色：
+- xiaoman_sad / xiaoman_afraid / xiaoman_smile / xiaoman_talk = 林小满
+- xiaoyu_neutral / xiaoyu_smile / xiaoyu_surprised / xiaoyu_unhappy = 苏晓语
+- watchman_cold / watchman_smile / watchman_surprised = 记忆守夜人
+- classmate_girl = 女同学
+
+CG：
+- save_image = 存档图
+- memory_text / memory_text_large = 记忆文字示意图
+- ui_click_hint = 界面点击示意图
+
+PSD 文件当前未接入运行时。原因：项目未启用 PSD Importer，且框架优先使用 PNG/JPG 保障可运行。

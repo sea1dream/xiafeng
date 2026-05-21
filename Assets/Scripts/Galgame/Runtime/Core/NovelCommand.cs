@@ -1,0 +1,73 @@
+using System;
+using System.Collections.Generic;
+
+namespace GalgameFramework
+{
+    public enum NovelCommandType
+    {
+        Label,
+        Say,
+        Background,
+        Character,
+        HideCharacter,
+        ClearCharacters,
+        Cg,
+        Bgm,
+        StopBgm,
+        Sfx,
+        Choice,
+        Jump,
+        SetVariable,
+        IfJump,
+        Input,
+        Wait,
+        End
+    }
+
+    [Serializable]
+    public sealed class NovelChoice
+    {
+        public string text;
+        public string targetLabel;
+        public string conditionVariable;
+        public string conditionOperator = "==";
+        public string conditionValue;
+
+        public bool IsAvailable(GalgameRuntimeState state)
+        {
+            if (string.IsNullOrWhiteSpace(conditionVariable))
+            {
+                return true;
+            }
+
+            return state != null && state.VariableMatches(conditionVariable, conditionOperator, conditionValue);
+        }
+    }
+
+    [Serializable]
+    public sealed class NovelCommand
+    {
+        public NovelCommandType type;
+        public int lineNumber;
+
+        public string label;
+        public string speaker;
+        public string text;
+        public string resourceKey;
+        public string actor;
+        public string position;
+        public string variableName;
+        public string variableValue;
+        public string compareOperator;
+        public string compareValue;
+        public string targetLabel;
+        public string failureLabel;
+        public float duration;
+        public readonly List<NovelChoice> choices = new List<NovelChoice>();
+
+        public override string ToString()
+        {
+            return $"{lineNumber}: {type} {speaker} {text} {targetLabel}";
+        }
+    }
+}

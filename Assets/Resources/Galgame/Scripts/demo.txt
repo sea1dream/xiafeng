@@ -1,0 +1,48 @@
+// Galgame Framework demo script.
+// Put backgrounds under Resources/Galgame/Backgrounds and characters under Resources/Galgame/Characters.
+// Supported positions: farleft, left, center, right, farright.
+
+# start
+@bg school_evening
+@bgm main_theme
+旁白: 黄昏的教室里，只剩下窗边最后一束光。
+@char hero hero_normal center
+悠真: 这里就是我们的第一个场景。
+悠真: 点击文本框可以推进对白；正在打字时点击会立刻显示完整句子。
+@choice "去天台看看" -> rooftop
+@choice "留在教室整理线索" -> classroom
+
+# rooftop
+@set went_rooftop true
+@bg rooftop_evening
+@char heroine heroine_smile right
+明日香: 你果然来了。
+悠真: 我只是觉得，这里会有答案。
+@choice "坦白自己的想法" -> honest
+@choice "先转移话题" -> avoid
+
+# classroom
+@set checked_classroom true
+@bg classroom_night
+悠真: 桌面上的旧笔记还留着没有干透的墨迹。
+@if went_rooftop == true -> true_end
+@jump normal_end
+
+# honest
+明日香: 那我们就从真话开始吧。
+@cg promise_cg
+@jump true_end
+
+# avoid
+明日香: 你还是老样子，总把重要的事藏起来。
+@jump normal_end
+
+# true_end
+@stopbgm
+旁白: 两个人终于把错过的时间说出口。
+@end
+
+# normal_end
+@stopbgm
+旁白: 夜色落下，故事暂时停在还没有说出口的地方。
+@end

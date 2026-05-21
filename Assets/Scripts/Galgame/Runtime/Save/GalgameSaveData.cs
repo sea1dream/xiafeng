@@ -1,0 +1,25 @@
+using System;
+using System.Collections.Generic;
+
+namespace GalgameFramework
+{
+    [Serializable]
+    public sealed class GalgameVariableEntry
+    {
+        public string key;
+        public string value;
+    }
+
+    [Serializable]
+    public sealed class GalgameSaveData
+    {
+        public string scriptResourcePath;
+        public int commandIndex;
+        public string backgroundKey;
+        public string cgKey;
+        public string savedAt;
+        public List<GalgameVariableEntry> variables = new List<GalgameVariableEntry>();
+        public List<GalgameCharacterState> characters = new List<GalgameCharacterState>();
+        public List<string> unlockedCgs = new List<string>();
+    }
+}
