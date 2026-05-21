@@ -29,9 +29,12 @@ namespace GalgameFramework
         private bool storyEnded;
         private bool waitingForChoice;
         private bool waitingForInput;
+        private bool fastTextMode;
         private Coroutine waitCoroutine;
         private Image modalInputBlocker;
         private readonly GalgameRuntimeState state = new GalgameRuntimeState();
+
+        private const float FastTextMultiplier = 2f;
 
         public GalgameRuntimeState State => state;
 
@@ -41,6 +44,11 @@ namespace GalgameFramework
             if (dialogueView != null)
             {
                 dialogueView.AdvanceRequested += HandleAdvanceRequested;
+                dialogueView.SpeedRequested += ToggleDialogueSpeed;
+                dialogueView.SaveRequested += OpenSaveMenu;
+                dialogueView.LoadRequested += OpenLoadMenu;
+                dialogueView.SkipRequested += HandleAdvanceRequested;
+                dialogueView.SetSpeedMode(fastTextMode);
             }
 
             if (quickMenuView != null)
@@ -220,7 +228,7 @@ namespace GalgameFramework
                         SetDialogueAdvanceEnabled(true);
                         if (dialogueView != null)
                         {
-                            dialogueView.ShowLine(command.speaker, command.text, config.defaultLettersPerSecond);
+                            dialogueView.ShowLine(command.speaker, command.text, GetDialogueLettersPerSecond());
                             dialogueView.SetSpeakerPortrait(ResolveSpeakerPortrait(command.speaker));
                         }
 
@@ -367,6 +375,7 @@ namespace GalgameFramework
                         if (dialogueView != null)
                         {
                             dialogueView.ShowLine(string.Empty, "完", 0f);
+                            dialogueView.SetSpeakerPortrait(null);
                         }
                         return;
                 }
@@ -423,6 +432,21 @@ namespace GalgameFramework
 
             currentIndex++;
             RunUntilInput();
+        }
+
+        private void ToggleDialogueSpeed()
+        {
+            fastTextMode = !fastTextMode;
+            if (dialogueView != null)
+            {
+                dialogueView.SetSpeedMode(fastTextMode);
+            }
+        }
+
+        private float GetDialogueLettersPerSecond()
+        {
+            var baseSpeed = config != null ? config.defaultLettersPerSecond : 45f;
+            return baseSpeed * (fastTextMode ? FastTextMultiplier : 1f);
         }
 
         private void HandleChoiceSelected(NovelChoice choice)

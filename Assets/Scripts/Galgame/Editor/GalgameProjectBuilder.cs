@@ -278,6 +278,24 @@ namespace GalgameFramework.Editor
             var button = panel.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
 
+            var namePlate = CreateRect("SpeakerNamePlate", panel);
+            namePlate.anchorMin = new Vector2(0f, 1f);
+            namePlate.anchorMax = new Vector2(0f, 1f);
+            namePlate.pivot = new Vector2(0f, 0f);
+            namePlate.anchoredPosition = new Vector2(278f, 0f);
+            namePlate.sizeDelta = new Vector2(190f, 44f);
+
+            var namePlateImage = namePlate.gameObject.AddComponent<Image>();
+            namePlateImage.color = new Color(0.18f, 0.18f, 0.18f, 0.72f);
+            namePlateImage.raycastTarget = false;
+
+            var speaker = CreateText("Speaker", namePlate, 30, FontStyle.Bold, TextAnchor.MiddleCenter, GalgameFontRole.Heavy);
+            Stretch(speaker.rectTransform);
+            speaker.rectTransform.offsetMin = new Vector2(18f, 4f);
+            speaker.rectTransform.offsetMax = new Vector2(-18f, -4f);
+            speaker.raycastTarget = false;
+            namePlate.gameObject.SetActive(false);
+
             var portrait = CreateRect("SpeakerPortrait", panel);
             portrait.anchorMin = new Vector2(0f, 0f);
             portrait.anchorMax = new Vector2(0f, 0f);
@@ -299,25 +317,49 @@ namespace GalgameFramework.Editor
             portraitImage.raycastTarget = false;
             portrait.gameObject.SetActive(false);
 
-            var speaker = CreateText("Speaker", panel, 32, FontStyle.Bold, TextAnchor.MiddleLeft, GalgameFontRole.Heavy);
-            speaker.rectTransform.anchorMin = new Vector2(0f, 1f);
-            speaker.rectTransform.anchorMax = new Vector2(1f, 1f);
-            speaker.rectTransform.pivot = new Vector2(0.5f, 1f);
-            speaker.rectTransform.offsetMin = new Vector2(80f, -66f);
-            speaker.rectTransform.offsetMax = new Vector2(-80f, -20f);
-
             var body = CreateText("Body", panel, 34, FontStyle.Normal, TextAnchor.UpperLeft);
             body.rectTransform.anchorMin = new Vector2(0f, 0f);
             body.rectTransform.anchorMax = new Vector2(1f, 1f);
-            body.rectTransform.offsetMin = new Vector2(80f, 30f);
+            body.rectTransform.offsetMin = new Vector2(80f, 58f);
             body.rectTransform.offsetMax = new Vector2(-80f, -74f);
+
+            var actions = CreateRect("DialogueActions", panel);
+            actions.anchorMin = new Vector2(0f, 0f);
+            actions.anchorMax = new Vector2(1f, 0f);
+            actions.pivot = new Vector2(0.5f, 0f);
+            actions.anchoredPosition = new Vector2(0f, 10f);
+            actions.sizeDelta = new Vector2(0f, 42f);
+
+            var layout = actions.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(260, 80, 0, 0);
+            layout.spacing = 90f;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = true;
+
+            var speed = CreateDialogueActionButton("SpeedButton", actions, "【倍速】");
+            var save = CreateDialogueActionButton("SaveButton", actions, "【存档】");
+            var load = CreateDialogueActionButton("LoadButton", actions, "【读取】");
+            var skip = CreateDialogueActionButton("SkipButton", actions, "【跳过】");
 
             var view = panel.gameObject.AddComponent<GalgameDialogueView>();
             view.speakerText = speaker;
+            view.speakerNamePlateImage = namePlateImage;
             view.bodyText = body;
             view.speakerPortraitRoot = portrait;
             view.speakerPortraitImage = portraitImage;
             view.advanceButton = button;
+            view.actionButtonRoot = actions;
+            view.speedButton = speed.button;
+            view.saveButton = save.button;
+            view.loadButton = load.button;
+            view.skipButton = skip.button;
+            view.speedButtonText = speed.label;
+            view.saveButtonText = save.label;
+            view.loadButtonText = load.label;
+            view.skipButtonText = skip.label;
             return view;
         }
 
@@ -541,6 +583,25 @@ namespace GalgameFramework.Editor
             text.text = label;
             text.color = new Color(0.08f, 0.08f, 0.1f, 1f);
             return button;
+        }
+
+        private static (Button button, Text label) CreateDialogueActionButton(string name, Transform parent, string label)
+        {
+            var rect = CreateRect(name, parent);
+            rect.sizeDelta = new Vector2(160f, 42f);
+
+            var image = rect.gameObject.AddComponent<Image>();
+            image.color = new Color(1f, 1f, 1f, 0.01f);
+
+            var button = rect.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.ColorTint;
+
+            var text = CreateText("Label", rect, 24, FontStyle.Bold, TextAnchor.MiddleCenter, GalgameFontRole.Bold);
+            Stretch(text.rectTransform);
+            text.text = label;
+            text.color = Color.white;
+            text.raycastTarget = false;
+            return (button, text);
         }
 
         private static InputField CreateInputField(Transform parent)
