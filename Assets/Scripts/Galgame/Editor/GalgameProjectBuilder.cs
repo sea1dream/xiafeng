@@ -282,17 +282,17 @@ namespace GalgameFramework.Editor
             namePlate.anchorMin = new Vector2(0f, 1f);
             namePlate.anchorMax = new Vector2(0f, 1f);
             namePlate.pivot = new Vector2(0f, 0f);
-            namePlate.anchoredPosition = new Vector2(278f, 0f);
-            namePlate.sizeDelta = new Vector2(190f, 44f);
+            namePlate.anchoredPosition = new Vector2(280f, -4f);
+            namePlate.sizeDelta = new Vector2(260f, 56f);
 
             var namePlateImage = namePlate.gameObject.AddComponent<Image>();
-            namePlateImage.color = new Color(0.18f, 0.18f, 0.18f, 0.72f);
+            namePlateImage.color = new Color(0.18f, 0.18f, 0.18f, 0.82f);
             namePlateImage.raycastTarget = false;
 
-            var speaker = CreateText("Speaker", namePlate, 30, FontStyle.Bold, TextAnchor.MiddleCenter, GalgameFontRole.Heavy);
+            var speaker = CreateText("Speaker", namePlate, 34, FontStyle.Bold, TextAnchor.MiddleCenter, GalgameFontRole.Heavy);
             Stretch(speaker.rectTransform);
-            speaker.rectTransform.offsetMin = new Vector2(18f, 4f);
-            speaker.rectTransform.offsetMax = new Vector2(-18f, -4f);
+            speaker.rectTransform.offsetMin = new Vector2(24f, 6f);
+            speaker.rectTransform.offsetMax = new Vector2(-24f, -6f);
             speaker.raycastTarget = false;
             namePlate.gameObject.SetActive(false);
 

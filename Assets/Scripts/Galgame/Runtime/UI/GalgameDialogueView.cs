@@ -25,6 +25,7 @@ namespace GalgameFramework
 
         private Coroutine typingCoroutine;
         private string fullText;
+        private string currentSpeakerName;
 
         public event Action AdvanceRequested;
         public event Action SpeedRequested;
@@ -50,18 +51,8 @@ namespace GalgameFramework
             EnsureVisualSetup();
             gameObject.SetActive(true);
             fullText = text ?? string.Empty;
-            var showSpeakerName = ShouldShowSpeakerName(speaker);
-
-            if (speakerText != null)
-            {
-                speakerText.text = showSpeakerName ? speaker : string.Empty;
-                speakerText.gameObject.SetActive(showSpeakerName);
-            }
-
-            if (speakerNamePlateImage != null)
-            {
-                speakerNamePlateImage.gameObject.SetActive(showSpeakerName);
-            }
+            currentSpeakerName = NormalizeSpeakerName(speaker);
+            ApplySpeakerNameState();
 
             if (typingCoroutine != null)
             {
@@ -170,10 +161,11 @@ namespace GalgameFramework
 
         private void EnsureVisualSetup()
         {
-            EnsureSpeakerNamePlate();
             EnsureSpeakerPortrait();
+            EnsureSpeakerNamePlate();
             EnsureActionButtons();
             ApplyFonts();
+            ApplySpeakerNameState();
             ApplyDialogueTextLayout(speakerPortraitImage != null && speakerPortraitImage.gameObject.activeSelf);
         }
 
@@ -196,12 +188,13 @@ namespace GalgameFramework
             }
 
             var plateRect = speakerNamePlateImage.rectTransform;
+            plateRect.SetAsLastSibling();
             plateRect.anchorMin = new Vector2(0f, 1f);
             plateRect.anchorMax = new Vector2(0f, 1f);
             plateRect.pivot = new Vector2(0f, 0f);
-            plateRect.anchoredPosition = new Vector2(278f, 0f);
-            plateRect.sizeDelta = new Vector2(190f, 44f);
-            speakerNamePlateImage.color = new Color(0.18f, 0.18f, 0.18f, 0.72f);
+            plateRect.anchoredPosition = new Vector2(280f, -4f);
+            plateRect.sizeDelta = new Vector2(260f, 56f);
+            speakerNamePlateImage.color = new Color(0.18f, 0.18f, 0.18f, 0.82f);
             speakerNamePlateImage.raycastTarget = false;
 
             if (speakerText == null)
@@ -218,14 +211,11 @@ namespace GalgameFramework
             var textRect = speakerText.rectTransform;
             textRect.anchorMin = Vector2.zero;
             textRect.anchorMax = Vector2.one;
-            textRect.offsetMin = new Vector2(18f, 4f);
-            textRect.offsetMax = new Vector2(-18f, -4f);
+            textRect.offsetMin = new Vector2(24f, 6f);
+            textRect.offsetMax = new Vector2(-24f, -6f);
+            speakerText.fontSize = 34;
             speakerText.alignment = TextAnchor.MiddleCenter;
             speakerText.raycastTarget = false;
-            if (string.IsNullOrWhiteSpace(speakerText.text))
-            {
-                speakerNamePlateImage.gameObject.SetActive(false);
-            }
         }
 
         private void EnsureSpeakerPortrait()
@@ -290,9 +280,11 @@ namespace GalgameFramework
             imageRect.sizeDelta = new Vector2(390f, 620f);
             speakerPortraitImage.preserveAspect = true;
             speakerPortraitImage.raycastTarget = false;
-            speakerPortraitImage.color = Color.clear;
-            speakerPortraitRoot.gameObject.SetActive(false);
-            speakerPortraitImage.gameObject.SetActive(false);
+
+            var hasPortrait = speakerPortraitImage.sprite != null;
+            speakerPortraitImage.color = hasPortrait ? Color.white : Color.clear;
+            speakerPortraitRoot.gameObject.SetActive(hasPortrait);
+            speakerPortraitImage.gameObject.SetActive(hasPortrait);
         }
 
         private void ApplyFonts()
@@ -436,9 +428,30 @@ namespace GalgameFramework
             button.onClick.AddListener(() => action?.Invoke());
         }
 
-        private static bool ShouldShowSpeakerName(string speaker)
+        private void ApplySpeakerNameState()
         {
-            return !string.IsNullOrWhiteSpace(speaker) && speaker.Trim() != "系统";
+            var showSpeakerName = !string.IsNullOrWhiteSpace(currentSpeakerName);
+            if (speakerText != null)
+            {
+                speakerText.text = showSpeakerName ? currentSpeakerName : string.Empty;
+                speakerText.gameObject.SetActive(showSpeakerName);
+            }
+
+            if (speakerNamePlateImage != null)
+            {
+                speakerNamePlateImage.gameObject.SetActive(showSpeakerName);
+            }
+        }
+
+        private static string NormalizeSpeakerName(string speaker)
+        {
+            if (string.IsNullOrWhiteSpace(speaker))
+            {
+                return string.Empty;
+            }
+
+            var trimmed = speaker.Trim();
+            return trimmed == "系统" ? string.Empty : trimmed;
         }
     }
 }
