@@ -18,6 +18,7 @@ namespace GalgameFramework
         public GalgameStatusView statusView;
         public GalgameStageView stageView;
         public GalgameQuickMenuView quickMenuView;
+        public GalgameSaveLoadView saveLoadView;
 
         [Header("Services")]
         public GalgameAudioService audioService;
@@ -45,6 +46,11 @@ namespace GalgameFramework
             if (quickMenuView != null)
             {
                 quickMenuView.Bind(this);
+            }
+
+            if (saveLoadView != null)
+            {
+                saveLoadView.Bind(this);
             }
         }
 
@@ -134,6 +140,47 @@ namespace GalgameFramework
             }
 
             RunUntilInput();
+        }
+
+        public void OpenSaveMenu()
+        {
+            EnsureSaveLoadView();
+            if (saveLoadView != null)
+            {
+                saveLoadView.OpenSave();
+                return;
+            }
+
+            SaveToSlot(0);
+        }
+
+        public void OpenLoadMenu()
+        {
+            EnsureSaveLoadView();
+            if (saveLoadView != null)
+            {
+                saveLoadView.OpenLoad();
+                return;
+            }
+
+            LoadFromSlot(0);
+        }
+
+        public bool HasSaveSlot(int slot)
+        {
+            return saveService != null && saveService.HasSave(slot);
+        }
+
+        public string GetSaveSlotSummary(int slot)
+        {
+            if (saveService == null || !saveService.HasSave(slot))
+            {
+                return "空存档";
+            }
+
+            return saveService.TryLoad(slot, out var data) && !string.IsNullOrWhiteSpace(data.savedAt)
+                ? data.savedAt
+                : "已有存档";
         }
 
         private void RunUntilInput()
@@ -599,6 +646,11 @@ namespace GalgameFramework
                 quickMenuView = FindObjectOfType<GalgameQuickMenuView>();
             }
 
+            if (saveLoadView == null)
+            {
+                saveLoadView = FindObjectOfType<GalgameSaveLoadView>(true);
+            }
+
             if (audioService == null)
             {
                 audioService = FindObjectOfType<GalgameAudioService>();
@@ -647,6 +699,141 @@ namespace GalgameFramework
             {
                 Debug.LogError("GalgameController requires a GalgameInputView. Use Galgame/Create Starter Scene to generate one.");
             }
+        }
+
+        private void EnsureSaveLoadView()
+        {
+            if (saveLoadView != null)
+            {
+                return;
+            }
+
+            var canvas = FindObjectOfType<Canvas>();
+            if (canvas == null)
+            {
+                return;
+            }
+
+            var rootObject = new GameObject("SaveLoadPanel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            rootObject.transform.SetParent(canvas.transform, false);
+            var rootRect = rootObject.GetComponent<RectTransform>();
+            Stretch(rootRect);
+
+            var background = rootObject.GetComponent<Image>();
+            background.sprite = Resources.Load<Sprite>("Galgame/UI/save_screen");
+            background.color = Color.white;
+            background.raycastTarget = true;
+
+            var title = CreateRuntimeText("Title", rootRect, 46, FontStyle.Bold, TextAnchor.MiddleCenter);
+            title.rectTransform.anchorMin = new Vector2(0.5f, 1f);
+            title.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+            title.rectTransform.pivot = new Vector2(0.5f, 1f);
+            title.rectTransform.anchoredPosition = new Vector2(0f, -66f);
+            title.rectTransform.sizeDelta = new Vector2(520f, 72f);
+            title.color = new Color(0.52f, 0.28f, 0.18f, 1f);
+
+            var hint = CreateRuntimeText("Hint", rootRect, 24, FontStyle.Normal, TextAnchor.MiddleCenter);
+            hint.rectTransform.anchorMin = new Vector2(0.5f, 1f);
+            hint.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+            hint.rectTransform.pivot = new Vector2(0.5f, 1f);
+            hint.rectTransform.anchoredPosition = new Vector2(0f, -126f);
+            hint.rectTransform.sizeDelta = new Vector2(760f, 48f);
+            hint.color = new Color(0.42f, 0.24f, 0.17f, 0.9f);
+
+            var close = CreateRuntimeButton("Close", rootRect, "关闭", 22);
+            var closeRect = close.GetComponent<RectTransform>();
+            closeRect.anchorMin = new Vector2(1f, 1f);
+            closeRect.anchorMax = new Vector2(1f, 1f);
+            closeRect.pivot = new Vector2(1f, 1f);
+            closeRect.anchoredPosition = new Vector2(-60f, -58f);
+            closeRect.sizeDelta = new Vector2(140f, 52f);
+            close.GetComponent<Image>().color = new Color(1f, 0.96f, 0.88f, 0.88f);
+
+            var positions = new[]
+            {
+                new Vector2(-440f, 170f),
+                new Vector2(-40f, 220f),
+                new Vector2(365f, 220f),
+                new Vector2(-405f, -70f),
+                new Vector2(45f, -22f)
+            };
+            var sizes = new[]
+            {
+                new Vector2(300f, 150f),
+                new Vector2(310f, 150f),
+                new Vector2(320f, 150f),
+                new Vector2(310f, 150f),
+                new Vector2(330f, 150f)
+            };
+            var buttons = new Button[positions.Length];
+            var labels = new Text[positions.Length];
+
+            for (var i = 0; i < positions.Length; i++)
+            {
+                var button = CreateRuntimeButton($"SaveSlot{i + 1}", rootRect, $"存档 {i + 1}\n空存档", 24);
+                var rect = button.GetComponent<RectTransform>();
+                rect.anchorMin = new Vector2(0.5f, 0.5f);
+                rect.anchorMax = new Vector2(0.5f, 0.5f);
+                rect.pivot = new Vector2(0.5f, 0.5f);
+                rect.anchoredPosition = positions[i];
+                rect.sizeDelta = sizes[i];
+                button.GetComponent<Image>().color = new Color(1f, 0.92f, 0.78f, 0.2f);
+
+                var label = button.GetComponentInChildren<Text>();
+                label.color = new Color(0.36f, 0.2f, 0.14f, 1f);
+                labels[i] = label;
+                buttons[i] = button;
+            }
+
+            saveLoadView = rootObject.AddComponent<GalgameSaveLoadView>();
+            saveLoadView.root = rootObject;
+            saveLoadView.backgroundImage = background;
+            saveLoadView.titleText = title;
+            saveLoadView.hintText = hint;
+            saveLoadView.closeButton = close;
+            saveLoadView.slotButtons = buttons;
+            saveLoadView.slotTexts = labels;
+            saveLoadView.backgroundResourcePath = "Galgame/UI/save_screen";
+            saveLoadView.Bind(this);
+        }
+
+        private static Text CreateRuntimeText(string name, Transform parent, int fontSize, FontStyle style, TextAnchor anchor)
+        {
+            var textObject = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+            textObject.transform.SetParent(parent, false);
+            var text = textObject.GetComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.fontSize = fontSize;
+            text.fontStyle = style;
+            text.alignment = anchor;
+            text.color = Color.white;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.raycastTarget = false;
+            return text;
+        }
+
+        private static Button CreateRuntimeButton(string name, Transform parent, string label, int fontSize)
+        {
+            var buttonObject = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            buttonObject.transform.SetParent(parent, false);
+            var image = buttonObject.GetComponent<Image>();
+            image.color = new Color(1f, 1f, 1f, 0.88f);
+
+            var text = CreateRuntimeText("Label", buttonObject.transform, fontSize, FontStyle.Normal, TextAnchor.MiddleCenter);
+            Stretch(text.rectTransform);
+            text.text = label;
+            text.color = new Color(0.08f, 0.08f, 0.1f, 1f);
+
+            return buttonObject.GetComponent<Button>();
+        }
+
+        private static void Stretch(RectTransform rect)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
         }
     }
 }

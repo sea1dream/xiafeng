@@ -20,13 +20,13 @@ namespace GalgameFramework
             if (quickSaveButton != null)
             {
                 quickSaveButton.onClick.RemoveAllListeners();
-                quickSaveButton.onClick.AddListener(() => controller.SaveToSlot(quickSlot));
+                quickSaveButton.onClick.AddListener(controller.OpenSaveMenu);
             }
 
             if (quickLoadButton != null)
             {
                 quickLoadButton.onClick.RemoveAllListeners();
-                quickLoadButton.onClick.AddListener(() => controller.LoadFromSlot(quickSlot));
+                quickLoadButton.onClick.AddListener(controller.OpenLoadMenu);
             }
 
             if (restartButton != null)

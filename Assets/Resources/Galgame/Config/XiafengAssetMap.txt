@@ -20,9 +20,14 @@
 - classmate_girl = 女同学
 
 CG：
-- save_image = 存档图
 - memory_contract_full = 新素材，完整记忆契约CG，用于契约揭露和终局
-- memory_text / memory_text_large = 记忆文字示意图
-- ui_click_hint = 界面点击示意图
+
+UI：
+- save_screen = 存档界面/存档图.jpg，用于存档与读档界面背景
+
+仅作阅读/示意，不接入运行时：
+- 记忆文字示意图.png
+- 记忆文字示意图 (2).png
+- 界面点击示意图.png
 
 PSD 文件当前未接入运行时。原因：项目未启用 PSD Importer，且框架优先使用 PNG/JPG 保障可运行。

@@ -14,6 +14,7 @@ namespace GalgameFramework.Editor
         private const string StarterScenePath = "Assets/Scenes/GalgameStarter.unity";
         private const string XiafengScenePath = "Assets/Scenes/XiafengMemory.unity";
         private const string XiafengDirectorScenePath = "Assets/Scenes/XiafengDirectorCut.unity";
+        private const string SaveScreenAssetPath = "Assets/Resources/Galgame/UI/save_screen.jpg";
         private const string DemoScriptPath = "Assets/Resources/Galgame/Scripts/demo.txt";
         private const string XiafengScriptPath = "Assets/Resources/Galgame/Scripts/xiafeng_full.txt";
         private const string XiafengDirectorScriptPath = "Assets/Resources/Galgame/Scripts/xiafeng_director_cut.txt";
@@ -53,6 +54,7 @@ namespace GalgameFramework.Editor
             var inputView = CreateInput(canvas.transform, config);
             CreateModalInputBlocker(canvas.transform);
             var quickMenu = CreateQuickMenu(canvas.transform);
+            var saveLoadView = CreateSaveLoad(canvas.transform);
             stageView.fadeOverlayImage = CreateFadeOverlay(canvas.transform);
 
             var controllerObject = new GameObject("GalgameController");
@@ -66,6 +68,7 @@ namespace GalgameFramework.Editor
             controller.choiceView = choiceView;
             controller.inputView = inputView;
             controller.quickMenuView = quickMenu;
+            controller.saveLoadView = saveLoadView;
             controller.audioService = controllerObject.AddComponent<GalgameAudioService>();
             controller.saveService = controllerObject.AddComponent<GalgameSaveService>();
             quickMenu.Bind(controller);
@@ -105,6 +108,7 @@ namespace GalgameFramework.Editor
             EnsureFolder("Assets/Resources/Galgame");
             EnsureFolder("Assets/Resources/Galgame/Config");
             EnsureFolder("Assets/Resources/Galgame/Scripts");
+            EnsureFolder("Assets/Resources/Galgame/UI");
             EnsureFolder("Assets/Scenes");
         }
 
@@ -375,14 +379,104 @@ namespace GalgameFramework.Editor
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = true;
 
-            var save = CreateButton("QuickSave", root, "Save", 22);
-            var load = CreateButton("QuickLoad", root, "Load", 22);
-            var restart = CreateButton("Restart", root, "Restart", 22);
+            var save = CreateButton("QuickSave", root, "存档", 22);
+            var load = CreateButton("QuickLoad", root, "读档", 22);
+            var restart = CreateButton("Restart", root, "重开", 22);
 
             var view = root.gameObject.AddComponent<GalgameQuickMenuView>();
             view.quickSaveButton = save;
             view.quickLoadButton = load;
             view.restartButton = restart;
+            return view;
+        }
+
+        private static GalgameSaveLoadView CreateSaveLoad(Transform parent)
+        {
+            var root = CreateRect("SaveLoadPanel", parent);
+            Stretch(root);
+
+            var background = root.gameObject.AddComponent<Image>();
+            background.color = Color.white;
+            background.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(SaveScreenAssetPath);
+            background.raycastTarget = true;
+
+            var title = CreateText("Title", root, 46, FontStyle.Bold, TextAnchor.MiddleCenter);
+            title.rectTransform.anchorMin = new Vector2(0.5f, 1f);
+            title.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+            title.rectTransform.pivot = new Vector2(0.5f, 1f);
+            title.rectTransform.anchoredPosition = new Vector2(0f, -66f);
+            title.rectTransform.sizeDelta = new Vector2(520f, 72f);
+            title.color = new Color(0.52f, 0.28f, 0.18f, 1f);
+
+            var hint = CreateText("Hint", root, 24, FontStyle.Normal, TextAnchor.MiddleCenter);
+            hint.rectTransform.anchorMin = new Vector2(0.5f, 1f);
+            hint.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+            hint.rectTransform.pivot = new Vector2(0.5f, 1f);
+            hint.rectTransform.anchoredPosition = new Vector2(0f, -126f);
+            hint.rectTransform.sizeDelta = new Vector2(760f, 48f);
+            hint.color = new Color(0.42f, 0.24f, 0.17f, 0.9f);
+
+            var close = CreateButton("Close", root, "关闭", 22);
+            var closeRect = close.GetComponent<RectTransform>();
+            closeRect.anchorMin = new Vector2(1f, 1f);
+            closeRect.anchorMax = new Vector2(1f, 1f);
+            closeRect.pivot = new Vector2(1f, 1f);
+            closeRect.anchoredPosition = new Vector2(-60f, -58f);
+            closeRect.sizeDelta = new Vector2(140f, 52f);
+            close.GetComponent<Image>().color = new Color(1f, 0.96f, 0.88f, 0.88f);
+
+            var positions = new[]
+            {
+                new Vector2(-440f, 170f),
+                new Vector2(-40f, 220f),
+                new Vector2(365f, 220f),
+                new Vector2(-405f, -70f),
+                new Vector2(45f, -22f)
+            };
+            var sizes = new[]
+            {
+                new Vector2(300f, 150f),
+                new Vector2(310f, 150f),
+                new Vector2(320f, 150f),
+                new Vector2(310f, 150f),
+                new Vector2(330f, 150f)
+            };
+            var buttons = new Button[positions.Length];
+            var labels = new Text[positions.Length];
+
+            for (var i = 0; i < positions.Length; i++)
+            {
+                var button = CreateButton($"SaveSlot{i + 1}", root, string.Empty, 22);
+                var rect = button.GetComponent<RectTransform>();
+                rect.anchorMin = new Vector2(0.5f, 0.5f);
+                rect.anchorMax = new Vector2(0.5f, 0.5f);
+                rect.pivot = new Vector2(0.5f, 0.5f);
+                rect.anchoredPosition = positions[i];
+                rect.sizeDelta = sizes[i];
+
+                var image = button.GetComponent<Image>();
+                image.color = new Color(1f, 0.92f, 0.78f, 0.2f);
+
+                var label = button.GetComponentInChildren<Text>();
+                label.fontSize = 24;
+                label.alignment = TextAnchor.MiddleCenter;
+                label.color = new Color(0.36f, 0.2f, 0.14f, 1f);
+                label.text = $"存档 {i + 1}\n空存档";
+
+                buttons[i] = button;
+                labels[i] = label;
+            }
+
+            var view = root.gameObject.AddComponent<GalgameSaveLoadView>();
+            view.root = root.gameObject;
+            view.backgroundImage = background;
+            view.titleText = title;
+            view.hintText = hint;
+            view.closeButton = close;
+            view.slotButtons = buttons;
+            view.slotTexts = labels;
+            view.backgroundResourcePath = "Galgame/UI/save_screen";
+            root.gameObject.SetActive(false);
             return view;
         }
 
