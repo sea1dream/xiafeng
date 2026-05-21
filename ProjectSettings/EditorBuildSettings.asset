@@ -8,4 +8,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/XiafengMemory.unity
     guid: 873bb1400a0410c448f92691bc384640
+  - enabled: 1
+    path: Assets/Scenes/XiafengDirectorCut.unity
+    guid: 9eb180b21f0db58429852985b184815b
   m_configObjects: {}
