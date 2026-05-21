@@ -4,5 +4,8 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/XiafengMemory.unity
+    guid: 873bb1400a0410c448f92691bc384640
   m_configObjects: {}
