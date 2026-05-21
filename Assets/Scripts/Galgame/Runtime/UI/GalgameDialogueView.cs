@@ -199,11 +199,11 @@ namespace GalgameFramework
             }
 
             var imageRect = speakerPortraitImage.rectTransform;
-            imageRect.anchorMin = new Vector2(0.5f, 0f);
-            imageRect.anchorMax = new Vector2(0.5f, 0f);
-            imageRect.pivot = new Vector2(0.5f, 0f);
-            imageRect.anchoredPosition = new Vector2(0f, -190f);
-            imageRect.sizeDelta = new Vector2(360f, 560f);
+            imageRect.anchorMin = new Vector2(0.5f, 1f);
+            imageRect.anchorMax = new Vector2(0.5f, 1f);
+            imageRect.pivot = new Vector2(0.5f, 1f);
+            imageRect.anchoredPosition = new Vector2(0f, 36f);
+            imageRect.sizeDelta = new Vector2(390f, 620f);
             speakerPortraitImage.preserveAspect = true;
             speakerPortraitImage.raycastTarget = false;
             speakerPortraitImage.color = Color.clear;

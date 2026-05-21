@@ -183,6 +183,8 @@ namespace GalgameFramework.Editor
             var stageRoot = CreateRect("Stage", parent);
             Stretch(stageRoot);
             var stageView = stageRoot.gameObject.AddComponent<GalgameStageView>();
+            stageView.centeredCharacterSize = new Vector2(520f, 900f);
+            stageView.centeredCharacterYOffset = -130f;
 
             var background = CreateRect("Background", stageRoot);
             Stretch(background);
@@ -285,11 +287,11 @@ namespace GalgameFramework.Editor
             portrait.gameObject.AddComponent<RectMask2D>();
 
             var portraitImageRect = CreateRect("PortraitImage", portrait);
-            portraitImageRect.anchorMin = new Vector2(0.5f, 0f);
-            portraitImageRect.anchorMax = new Vector2(0.5f, 0f);
-            portraitImageRect.pivot = new Vector2(0.5f, 0f);
-            portraitImageRect.anchoredPosition = new Vector2(0f, -190f);
-            portraitImageRect.sizeDelta = new Vector2(360f, 560f);
+            portraitImageRect.anchorMin = new Vector2(0.5f, 1f);
+            portraitImageRect.anchorMax = new Vector2(0.5f, 1f);
+            portraitImageRect.pivot = new Vector2(0.5f, 1f);
+            portraitImageRect.anchoredPosition = new Vector2(0f, 36f);
+            portraitImageRect.sizeDelta = new Vector2(390f, 620f);
 
             var portraitImage = portraitImageRect.gameObject.AddComponent<Image>();
             portraitImage.color = Color.clear;

@@ -12,6 +12,8 @@ namespace GalgameFramework
         public Image fadeOverlayImage;
         public RectTransform characterLayer;
         [Min(0f)] public float sceneFadeDuration = 0.45f;
+        public Vector2 centeredCharacterSize = new Vector2(520f, 900f);
+        public float centeredCharacterYOffset = -130f;
 
         private readonly Dictionary<string, Image> characterImages = new Dictionary<string, Image>();
         private GalgameConfig config;
@@ -260,8 +262,8 @@ namespace GalgameFramework
             rect.anchorMin = new Vector2(0.5f, 0f);
             rect.anchorMax = new Vector2(0.5f, 0f);
             rect.pivot = new Vector2(0.5f, 0f);
-            rect.sizeDelta = new Vector2(520f, 900f);
-            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = centeredCharacterSize;
+            rect.anchoredPosition = new Vector2(0f, centeredCharacterYOffset);
         }
 
         private Sprite LoadSprite(string root, string resourceKey)
