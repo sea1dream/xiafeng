@@ -211,9 +211,9 @@ namespace GalgameFramework
             var textRect = speakerText.rectTransform;
             textRect.anchorMin = Vector2.zero;
             textRect.anchorMax = Vector2.one;
-            textRect.offsetMin = new Vector2(24f, 6f);
-            textRect.offsetMax = new Vector2(-24f, -6f);
-            speakerText.fontSize = 34;
+            textRect.offsetMin = new Vector2(24f, 0f);
+            textRect.offsetMax = new Vector2(-24f, 0f);
+            speakerText.fontSize = 30;
             speakerText.alignment = TextAnchor.MiddleCenter;
             speakerText.raycastTarget = false;
         }
