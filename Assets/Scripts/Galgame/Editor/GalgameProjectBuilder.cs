@@ -28,7 +28,7 @@ namespace GalgameFramework.Editor
         [MenuItem("Galgame/Create Xiafeng Full Scene")]
         public static void CreateXiafengFullScene()
         {
-            CreateGalgameScene(XiafengScenePath, "Galgame/Scripts/xiafeng_director_cut", XiafengDirectorScriptPath);
+            CreateGalgameScene(XiafengScenePath, "Galgame/Scripts/xiafeng_full", XiafengScriptPath);
         }
 
         [MenuItem("Galgame/Create Xiafeng Director Cut Scene")]

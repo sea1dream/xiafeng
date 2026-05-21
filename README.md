@@ -56,10 +56,10 @@ Assets/
 
 ```text
 # start
-@bg school_evening
+@bg classroom
 @bgm main_theme
 旁白: 这里是一句旁白。
-@char heroine heroine_smile right
+@char heroine xiaoyu_smile right
 明日香: 这里是一句角色对白。
 @choice "去天台看看" -> rooftop
 @choice "留在教室" -> classroom
@@ -111,15 +111,15 @@ Assets/Resources/Galgame/Audio/SFX
 例如脚本里写：
 
 ```text
-@bg school_evening
-@char heroine heroine_smile right
+@bg classroom
+@char heroine xiaoyu_smile right
 ```
 
 对应资源应为：
 
 ```text
-Assets/Resources/Galgame/Backgrounds/school_evening.png
-Assets/Resources/Galgame/Characters/heroine_smile.png
+Assets/Resources/Galgame/Backgrounds/classroom.png
+Assets/Resources/Galgame/Characters/xiaoyu_smile.png
 ```
 
 图片导入类型需要设置为 `Sprite (2D and UI)`。
