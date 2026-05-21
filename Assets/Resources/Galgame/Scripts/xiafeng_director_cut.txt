@@ -121,12 +121,15 @@
 @set memory_1 true
 系统: 咔嗒——抽屉弹开，像打开一段被埋葬的时光。
 系统: 获得【速写本残页】。
+@cg sketchbook_page
 系统: 纸页背面的字迹像被夏风吹亮，一行行从空白里浮出来。
 系统: 记忆碎片：画室、阳光、画笔、笑声。
 苏晓语: 小满，我们一起当画家，一辈子都不分开。
 @clear
 @bg desk_alt
+@cg sticky_note_truth
 系统: 抽屉内侧刻着：我叫林小满，我在 17 岁那年，卖掉了自己的青春，换她活着。
+@clear
 @choice "去图书馆，追查苏晓语" -> library_enter
 
 # library_enter
@@ -205,6 +208,7 @@
 系统: 书后暗格弹开。获得【图书馆旧钥匙】和一根细长黑发。
 系统: 你忽然明白：晓语不是消失了，她一直来过这里。
 系统: 书页夹层里没有照片，只有一段被封存的声音重新响起。
+@cg memory_fragment
 系统: 记忆碎片：天台、晚风、星空、拥抱。
 苏晓语: 小满，我们约定，7 年后一起去看北极光。
 @clear
@@ -288,7 +292,9 @@
 @objective "读取旧病历，前往小卖部核对牺牲日期"
 @set memory_4 true
 系统: 地面升起石板。获得【旧病历单】。
+@cg memory_fragment
 系统: 病历写着：记忆自毁症，无药可医。唯一解法：记忆代偿。
+@clear
 @char xiaoyu xiaoyu_neutral right
 苏晓语: 如果我有一天忘了你，不要难过。
 小满: 那我就把我的记忆分给你。分到你能活下去为止。
@@ -321,7 +327,9 @@
 @objective "把契约残页与走廊公告栏的照片拼回真实时间线"
 @set memory_5 true
 系统: 密码盒打开。获得【记忆捐献契约残页】。
+@cg password_box_open
 系统: 签名是林小满，但最后一笔像是晓语帮她扶着手写完的。
+@clear
 @cg memory_contract_full
 系统: 这不是一份冷冰冰的合同，而是两个人一起承担的秘密。
 @clear
@@ -352,7 +360,9 @@
 @objective "前往校门口，打开终局机关"
 @set memory_6 true
 系统: 完整班级照复原。第六记忆碎片归位。
+@cg memory_fragment
 系统: 车祸是假的。小满不是被撞失忆，而是主动忘记。
+@clear
 @char watchman watchman_cold right
 守夜人: 你已经知道得太多了。
 小满: 还不够。我要知道全部。
