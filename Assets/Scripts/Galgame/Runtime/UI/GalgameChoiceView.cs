@@ -57,6 +57,7 @@ namespace GalgameFramework
             if (label != null)
             {
                 label.text = choice.text;
+                GalgameFontUtility.Apply(label, GalgameFontRole.Bold, 1.2f);
             }
 
             button.onClick.RemoveAllListeners();
