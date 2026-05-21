@@ -42,7 +42,9 @@ namespace GalgameFramework.Editor
             var dialogueView = CreateDialogue(canvas.transform, config);
             var choiceView = CreateChoices(canvas.transform, config);
             var inputView = CreateInput(canvas.transform, config);
+            CreateModalInputBlocker(canvas.transform);
             var quickMenu = CreateQuickMenu(canvas.transform);
+            stageView.fadeOverlayImage = CreateFadeOverlay(canvas.transform);
 
             var controllerObject = new GameObject("GalgameController");
             var controller = controllerObject.AddComponent<GalgameController>();
@@ -188,6 +190,28 @@ namespace GalgameFramework.Editor
             stageView.cgImage = cgImage;
 
             return stageView;
+        }
+
+        private static Image CreateModalInputBlocker(Transform parent)
+        {
+            var rect = CreateRect("ModalInputBlocker", parent);
+            Stretch(rect);
+            var image = rect.gameObject.AddComponent<Image>();
+            image.color = new Color(0f, 0f, 0f, 0f);
+            image.raycastTarget = false;
+            rect.gameObject.SetActive(false);
+            return image;
+        }
+
+        private static Image CreateFadeOverlay(Transform parent)
+        {
+            var rect = CreateRect("SceneFade", parent);
+            Stretch(rect);
+            var image = rect.gameObject.AddComponent<Image>();
+            image.color = new Color(0f, 0f, 0f, 0f);
+            image.raycastTarget = true;
+            rect.gameObject.SetActive(false);
+            return image;
         }
 
         private static GalgameDialogueView CreateDialogue(Transform parent, GalgameConfig config)

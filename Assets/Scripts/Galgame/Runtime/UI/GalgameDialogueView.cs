@@ -67,6 +67,14 @@ namespace GalgameFramework
             }
         }
 
+        public void SetAdvanceInteractable(bool interactable)
+        {
+            if (advanceButton != null)
+            {
+                advanceButton.interactable = interactable;
+            }
+        }
+
         private IEnumerator TypeText(float lettersPerSecond)
         {
             IsTyping = true;

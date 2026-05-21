@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace GalgameFramework
 {
@@ -24,7 +25,10 @@ namespace GalgameFramework
         private NovelScript script;
         private int currentIndex;
         private bool storyEnded;
+        private bool waitingForChoice;
+        private bool waitingForInput;
         private Coroutine waitCoroutine;
+        private Image modalInputBlocker;
         private readonly GalgameRuntimeState state = new GalgameRuntimeState();
 
         public GalgameRuntimeState State => state;
@@ -51,9 +55,14 @@ namespace GalgameFramework
         public void RestartStory()
         {
             storyEnded = false;
+            waitingForChoice = false;
+            waitingForInput = false;
             state.Clear();
             script = LoadScript();
             currentIndex = ResolveStartIndex(script);
+            SetDialogueAdvanceEnabled(true);
+            SetModalInputBlockerActive(false, null);
+
             if (stageView != null)
             {
                 stageView.ApplyState(state);
@@ -90,11 +99,16 @@ namespace GalgameFramework
             }
 
             storyEnded = false;
+            waitingForChoice = false;
+            waitingForInput = false;
             scriptResourcePath = data.scriptResourcePath;
             scriptText = Resources.Load<TextAsset>(scriptResourcePath);
             script = LoadScript();
             state.LoadFromSave(data);
             currentIndex = Mathf.Clamp(data.commandIndex, 0, Mathf.Max(0, script.Count - 1));
+            SetDialogueAdvanceEnabled(true);
+            SetModalInputBlockerActive(false, null);
+
             if (stageView != null)
             {
                 stageView.ApplyState(state);
@@ -132,6 +146,7 @@ namespace GalgameFramework
 
                     case NovelCommandType.Say:
                         state.AddHistory(command.speaker, command.text, config.maxHistoryLines);
+                        SetDialogueAdvanceEnabled(true);
                         if (dialogueView != null)
                         {
                             dialogueView.ShowLine(command.speaker, command.text, config.defaultLettersPerSecond);
@@ -213,6 +228,9 @@ namespace GalgameFramework
                     case NovelCommandType.Choice:
                         if (choiceView != null)
                         {
+                            waitingForChoice = true;
+                            SetDialogueAdvanceEnabled(false);
+                            SetModalInputBlockerActive(true, choiceView.transform);
                             choiceView.ShowChoices(command.choices, state, HandleChoiceSelected);
                         }
                         return;
@@ -240,6 +258,9 @@ namespace GalgameFramework
                     case NovelCommandType.Input:
                         if (inputView != null)
                         {
+                            waitingForInput = true;
+                            SetDialogueAdvanceEnabled(false);
+                            SetModalInputBlockerActive(true, inputView.transform);
                             inputView.ShowInput(command.text, HandleInputSubmitted);
                         }
                         return;
@@ -296,7 +317,7 @@ namespace GalgameFramework
 
         private void HandleAdvanceRequested()
         {
-            if (storyEnded)
+            if (storyEnded || waitingForChoice || waitingForInput)
             {
                 return;
             }
@@ -313,6 +334,10 @@ namespace GalgameFramework
 
         private void HandleChoiceSelected(NovelChoice choice)
         {
+            waitingForChoice = false;
+            SetDialogueAdvanceEnabled(true);
+            SetModalInputBlockerActive(false, null);
+
             if (choiceView != null)
             {
                 choiceView.Hide();
@@ -347,6 +372,10 @@ namespace GalgameFramework
                 inputView.Hide();
             }
 
+            waitingForInput = false;
+            SetDialogueAdvanceEnabled(true);
+            SetModalInputBlockerActive(false, null);
+
             if (string.Equals((value ?? string.Empty).Trim(), command.compareValue, System.StringComparison.OrdinalIgnoreCase))
             {
                 JumpTo(command.targetLabel);
@@ -361,6 +390,82 @@ namespace GalgameFramework
             }
 
             RunUntilInput();
+        }
+
+        private void SetDialogueAdvanceEnabled(bool enabled)
+        {
+            if (dialogueView != null)
+            {
+                dialogueView.SetAdvanceInteractable(enabled);
+            }
+        }
+
+        private void SetModalInputBlockerActive(bool active, Transform modalContent)
+        {
+            EnsureModalInputBlocker();
+            if (modalInputBlocker == null)
+            {
+                return;
+            }
+
+            if (active && modalContent != null && modalInputBlocker.transform.parent == modalContent.parent)
+            {
+                modalInputBlocker.transform.SetAsLastSibling();
+                modalContent.SetAsLastSibling();
+            }
+
+            modalInputBlocker.raycastTarget = active;
+            modalInputBlocker.gameObject.SetActive(active);
+        }
+
+        private void EnsureModalInputBlocker()
+        {
+            if (modalInputBlocker != null)
+            {
+                return;
+            }
+
+            Transform parent = null;
+            if (dialogueView != null && dialogueView.transform.parent != null)
+            {
+                parent = dialogueView.transform.parent;
+            }
+            else
+            {
+                var canvas = FindObjectOfType<Canvas>();
+                if (canvas != null)
+                {
+                    parent = canvas.transform;
+                }
+            }
+
+            if (parent == null)
+            {
+                return;
+            }
+
+            var existing = parent.Find("ModalInputBlocker");
+            if (existing != null && existing.TryGetComponent(out modalInputBlocker))
+            {
+                modalInputBlocker.color = new Color(0f, 0f, 0f, 0f);
+                modalInputBlocker.raycastTarget = false;
+                modalInputBlocker.gameObject.SetActive(false);
+                return;
+            }
+
+            var blockerObject = new GameObject("ModalInputBlocker", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            blockerObject.transform.SetParent(parent, false);
+
+            var rect = blockerObject.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+
+            modalInputBlocker = blockerObject.GetComponent<Image>();
+            modalInputBlocker.color = new Color(0f, 0f, 0f, 0f);
+            modalInputBlocker.raycastTarget = false;
+            blockerObject.SetActive(false);
         }
 
         private void JumpTo(string label)

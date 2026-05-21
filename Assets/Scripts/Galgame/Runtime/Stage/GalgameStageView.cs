@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,14 +9,25 @@ namespace GalgameFramework
     {
         public Image backgroundImage;
         public Image cgImage;
+        public Image fadeOverlayImage;
         public RectTransform characterLayer;
+        [Min(0f)] public float sceneFadeDuration = 0.45f;
 
         private readonly Dictionary<string, Image> characterImages = new Dictionary<string, Image>();
         private GalgameConfig config;
+        private Coroutine backgroundFadeCoroutine;
 
         public void Initialize(GalgameConfig runtimeConfig)
         {
             config = runtimeConfig;
+            EnsureFadeOverlay();
+            SetFadeOverlayAlpha(0f);
+
+            if (fadeOverlayImage != null)
+            {
+                fadeOverlayImage.gameObject.SetActive(false);
+            }
+
             if (cgImage != null)
             {
                 cgImage.gameObject.SetActive(false);
@@ -30,8 +42,91 @@ namespace GalgameFramework
             }
 
             var sprite = LoadSprite(config.backgroundResourcePath, resourceKey);
+            if (!Application.isPlaying || fadeOverlayImage == null || sceneFadeDuration <= 0f || string.IsNullOrWhiteSpace(resourceKey))
+            {
+                ApplyBackgroundSprite(sprite);
+                return;
+            }
+
+            if (backgroundFadeCoroutine != null)
+            {
+                StopCoroutine(backgroundFadeCoroutine);
+            }
+
+            backgroundFadeCoroutine = StartCoroutine(FadeBackground(sprite));
+        }
+
+        private IEnumerator FadeBackground(Sprite sprite)
+        {
+            fadeOverlayImage.gameObject.SetActive(true);
+            fadeOverlayImage.raycastTarget = true;
+
+            var halfDuration = Mathf.Max(0.01f, sceneFadeDuration * 0.5f);
+            yield return FadeOverlay(0f, 1f, halfDuration);
+            ApplyBackgroundSprite(sprite);
+            yield return FadeOverlay(1f, 0f, halfDuration);
+
+            fadeOverlayImage.raycastTarget = false;
+            fadeOverlayImage.gameObject.SetActive(false);
+            backgroundFadeCoroutine = null;
+        }
+
+        private IEnumerator FadeOverlay(float from, float to, float duration)
+        {
+            var elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                var t = Mathf.Clamp01(elapsed / duration);
+                SetFadeOverlayAlpha(Mathf.Lerp(from, to, t));
+                yield return null;
+            }
+
+            SetFadeOverlayAlpha(to);
+        }
+
+        private void ApplyBackgroundSprite(Sprite sprite)
+        {
             backgroundImage.sprite = sprite;
             backgroundImage.color = sprite != null ? Color.white : new Color(0.08f, 0.08f, 0.1f, 1f);
+        }
+
+        private void EnsureFadeOverlay()
+        {
+            if (fadeOverlayImage != null)
+            {
+                return;
+            }
+
+            var parent = transform.parent != null ? transform.parent : transform;
+            var go = new GameObject("SceneFade", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            go.transform.SetParent(parent, false);
+            go.transform.SetAsLastSibling();
+
+            var rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+
+            fadeOverlayImage = go.GetComponent<Image>();
+            fadeOverlayImage.color = Color.black;
+            fadeOverlayImage.raycastTarget = false;
+        }
+
+        private void SetFadeOverlayAlpha(float alpha)
+        {
+            if (fadeOverlayImage == null)
+            {
+                return;
+            }
+
+            var color = fadeOverlayImage.color;
+            color.r = 0f;
+            color.g = 0f;
+            color.b = 0f;
+            color.a = Mathf.Clamp01(alpha);
+            fadeOverlayImage.color = color;
         }
 
         public void ShowCg(string resourceKey)
