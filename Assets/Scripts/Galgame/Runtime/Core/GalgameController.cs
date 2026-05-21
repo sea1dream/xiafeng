@@ -30,7 +30,6 @@ namespace GalgameFramework
         private bool waitingForChoice;
         private bool waitingForInput;
         private Coroutine waitCoroutine;
-        private Coroutine saveCoroutine;
         private Image modalInputBlocker;
         private readonly GalgameRuntimeState state = new GalgameRuntimeState();
 
@@ -100,12 +99,11 @@ namespace GalgameFramework
                 return;
             }
 
-            if (saveCoroutine != null)
+            saveService.Save(slot, CreateSaveData());
+            if (saveLoadView != null)
             {
-                StopCoroutine(saveCoroutine);
+                saveLoadView.RefreshSlots();
             }
-
-            saveCoroutine = StartCoroutine(SaveToSlotRoutine(slot, CreateSaveData()));
         }
 
         public void LoadFromSlot(int slot)
@@ -189,11 +187,15 @@ namespace GalgameFramework
                 : "已有存档";
         }
 
-        public Texture2D LoadSaveSlotThumbnail(int slot)
+        public Sprite LoadSaveSlotThumbnail(int slot)
         {
-            return saveService != null && saveService.TryLoadThumbnail(slot, out var thumbnail)
-                ? thumbnail
-                : null;
+            if (saveService == null || !saveService.TryLoad(slot, out var data))
+            {
+                return null;
+            }
+
+            var path = ResolveThumbnailResourcePath(data);
+            return string.IsNullOrWhiteSpace(path) ? null : Resources.Load<Sprite>(path);
         }
 
         private void RunUntilInput()
@@ -594,6 +596,7 @@ namespace GalgameFramework
                 backgroundKey = state.CurrentBackgroundKey,
                 cgKey = state.CurrentCgKey
             };
+            data.thumbnailResourcePath = ResolveThumbnailResourcePath(data);
 
             foreach (var pair in state.Variables)
             {
@@ -617,40 +620,29 @@ namespace GalgameFramework
             return data;
         }
 
-        private IEnumerator SaveToSlotRoutine(int slot, GalgameSaveData data)
+        private static string ResolveThumbnailResourcePath(GalgameSaveData data)
         {
-            var savePanel = saveLoadView != null ? saveLoadView.root : null;
-            var restoreSavePanel = savePanel != null && savePanel.activeSelf;
-            if (restoreSavePanel)
+            if (data == null)
             {
-                savePanel.SetActive(false);
+                return string.Empty;
             }
 
-            yield return new WaitForEndOfFrame();
-
-            var thumbnail = ScreenCapture.CaptureScreenshotAsTexture();
-            if (restoreSavePanel)
+            if (!string.IsNullOrWhiteSpace(data.thumbnailResourcePath))
             {
-                savePanel.SetActive(true);
-                savePanel.transform.SetAsLastSibling();
+                return data.thumbnailResourcePath;
             }
 
-            if (saveService != null)
+            if (!string.IsNullOrWhiteSpace(data.cgKey))
             {
-                saveService.Save(slot, data, thumbnail);
+                return $"Galgame/CG/{data.cgKey}";
             }
 
-            if (thumbnail != null)
+            if (!string.IsNullOrWhiteSpace(data.backgroundKey))
             {
-                Destroy(thumbnail);
+                return $"Galgame/Backgrounds/{data.backgroundKey}";
             }
 
-            if (saveLoadView != null)
-            {
-                saveLoadView.RefreshSlots();
-            }
-
-            saveCoroutine = null;
+            return string.Empty;
         }
 
         private void EnsureReferences()
@@ -798,13 +790,18 @@ namespace GalgameFramework
             closeRect.sizeDelta = new Vector2(140f, 52f);
             close.GetComponent<Image>().color = new Color(1f, 0.96f, 0.88f, 0.88f);
 
+            var slotLayoutObject = new GameObject("SaveSlotLayout", typeof(RectTransform));
+            slotLayoutObject.transform.SetParent(rootRect, false);
+            var slotLayout = slotLayoutObject.GetComponent<RectTransform>();
+            Stretch(slotLayout);
+
             var positions = new[]
             {
-                new Vector2(-440f, 170f),
+                new Vector2(-425f, 185f),
                 new Vector2(-40f, 220f),
-                new Vector2(365f, 220f),
-                new Vector2(-405f, -70f),
-                new Vector2(45f, -22f)
+                new Vector2(360f, 250f),
+                new Vector2(-405f, -75f),
+                new Vector2(25f, -25f)
             };
             var sizes = new[]
             {
@@ -820,14 +817,14 @@ namespace GalgameFramework
 
             for (var i = 0; i < positions.Length; i++)
             {
-                var button = CreateRuntimeButton($"SaveSlot{i + 1}", rootRect, $"存档 {i + 1}\n空存档", 16);
+                var button = CreateRuntimeButton($"SaveSlot{i + 1}", slotLayout, $"存档 {i + 1}\n空存档", 16);
                 var rect = button.GetComponent<RectTransform>();
                 rect.anchorMin = new Vector2(0.5f, 0.5f);
                 rect.anchorMax = new Vector2(0.5f, 0.5f);
                 rect.pivot = new Vector2(0.5f, 0.5f);
                 rect.anchoredPosition = positions[i];
                 rect.sizeDelta = sizes[i];
-                rect.localEulerAngles = new Vector3(0f, 0f, -5f);
+                rect.localEulerAngles = new Vector3(0f, 0f, 5f);
                 button.GetComponent<Image>().color = new Color(1f, 0.92f, 0.78f, 0.08f);
 
                 var thumbnailObject = new GameObject("Thumbnail", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));

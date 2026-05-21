@@ -18,7 +18,7 @@ namespace GalgameFramework
         public string backgroundKey;
         public string cgKey;
         public string savedAt;
-        public string thumbnailPath;
+        public string thumbnailResourcePath;
         public List<GalgameVariableEntry> variables = new List<GalgameVariableEntry>();
         public List<GalgameCharacterState> characters = new List<GalgameCharacterState>();
         public List<string> unlockedCgs = new List<string>();

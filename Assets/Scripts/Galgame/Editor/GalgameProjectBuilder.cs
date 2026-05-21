@@ -425,13 +425,16 @@ namespace GalgameFramework.Editor
             closeRect.sizeDelta = new Vector2(140f, 52f);
             close.GetComponent<Image>().color = new Color(1f, 0.96f, 0.88f, 0.88f);
 
+            var slotLayout = CreateRect("SaveSlotLayout", root);
+            Stretch(slotLayout);
+
             var positions = new[]
             {
-                new Vector2(-440f, 170f),
+                new Vector2(-425f, 185f),
                 new Vector2(-40f, 220f),
-                new Vector2(365f, 220f),
-                new Vector2(-405f, -70f),
-                new Vector2(45f, -22f)
+                new Vector2(360f, 250f),
+                new Vector2(-405f, -75f),
+                new Vector2(25f, -25f)
             };
             var sizes = new[]
             {
@@ -447,14 +450,14 @@ namespace GalgameFramework.Editor
 
             for (var i = 0; i < positions.Length; i++)
             {
-                var button = CreateButton($"SaveSlot{i + 1}", root, string.Empty, 22);
+                var button = CreateButton($"SaveSlot{i + 1}", slotLayout, string.Empty, 22);
                 var rect = button.GetComponent<RectTransform>();
                 rect.anchorMin = new Vector2(0.5f, 0.5f);
                 rect.anchorMax = new Vector2(0.5f, 0.5f);
                 rect.pivot = new Vector2(0.5f, 0.5f);
                 rect.anchoredPosition = positions[i];
                 rect.sizeDelta = sizes[i];
-                rect.localEulerAngles = new Vector3(0f, 0f, -5f);
+                rect.localEulerAngles = new Vector3(0f, 0f, 5f);
 
                 var image = button.GetComponent<Image>();
                 image.color = new Color(1f, 0.92f, 0.78f, 0.08f);

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -17,8 +18,6 @@ namespace GalgameFramework
 
         private GalgameController controller;
         private bool saveMode;
-        private Texture2D[] loadedThumbnailTextures;
-        private Sprite[] loadedThumbnailSprites;
 
         public void Bind(GalgameController boundController)
         {
@@ -31,7 +30,6 @@ namespace GalgameFramework
             LoadBackground();
             BindButtons();
             EnsureSlotVisuals();
-            EnsureThumbnailCache();
             Hide();
         }
 
@@ -90,6 +88,7 @@ namespace GalgameFramework
 
         private void BindButtons()
         {
+            EnsureSlotButtonReferences();
             if (closeButton != null)
             {
                 closeButton.onClick.RemoveAllListeners();
@@ -115,6 +114,31 @@ namespace GalgameFramework
             }
         }
 
+        private void EnsureSlotButtonReferences()
+        {
+            if (slotButtons != null && slotButtons.Length > 0)
+            {
+                return;
+            }
+
+            var buttons = GetComponentsInChildren<Button>(true);
+            var slots = new List<Button>();
+            foreach (var button in buttons)
+            {
+                if (button == null || button == closeButton)
+                {
+                    continue;
+                }
+
+                if (button.name.StartsWith("SaveSlot"))
+                {
+                    slots.Add(button);
+                }
+            }
+
+            slotButtons = slots.ToArray();
+        }
+
         private void EnsureSlotVisuals()
         {
             if (slotButtons == null)
@@ -138,12 +162,6 @@ namespace GalgameFramework
                 if (button == null)
                 {
                     continue;
-                }
-
-                var rect = button.GetComponent<RectTransform>();
-                if (rect != null)
-                {
-                    rect.localEulerAngles = new Vector3(0f, 0f, -5f);
                 }
 
                 var image = button.GetComponent<Image>();
@@ -218,7 +236,6 @@ namespace GalgameFramework
                 return;
             }
 
-            EnsureThumbnailCache();
             for (var i = 0; i < slotButtons.Length; i++)
             {
                 var hasSave = controller != null && controller.HasSaveSlot(i);
@@ -264,81 +281,23 @@ namespace GalgameFramework
             controller.LoadFromSlot(slot);
         }
 
-        private void EnsureThumbnailCache()
-        {
-            var length = slotButtons != null ? slotButtons.Length : 0;
-            if (loadedThumbnailTextures != null && loadedThumbnailTextures.Length == length)
-            {
-                return;
-            }
-
-            ReleaseLoadedThumbnails();
-            loadedThumbnailTextures = new Texture2D[length];
-            loadedThumbnailSprites = new Sprite[length];
-        }
-
-        private void SetSlotThumbnail(int slot, Texture2D texture)
+        private void SetSlotThumbnail(int slot, Sprite sprite)
         {
             if (slotThumbnailImages == null || slot >= slotThumbnailImages.Length || slotThumbnailImages[slot] == null)
             {
-                if (texture != null)
-                {
-                    Destroy(texture);
-                }
-
                 return;
             }
 
-            ReleaseLoadedThumbnail(slot);
-            if (texture == null)
+            if (sprite == null)
             {
                 slotThumbnailImages[slot].sprite = null;
                 slotThumbnailImages[slot].color = new Color(1f, 0.96f, 0.86f, 0.16f);
                 return;
             }
 
-            var sprite = Sprite.Create(
-                texture,
-                new Rect(0f, 0f, texture.width, texture.height),
-                new Vector2(0.5f, 0.5f));
-            loadedThumbnailTextures[slot] = texture;
-            loadedThumbnailSprites[slot] = sprite;
             slotThumbnailImages[slot].sprite = sprite;
             slotThumbnailImages[slot].color = Color.white;
             slotThumbnailImages[slot].preserveAspect = true;
-        }
-
-        private void ReleaseLoadedThumbnail(int slot)
-        {
-            if (loadedThumbnailSprites != null && slot < loadedThumbnailSprites.Length && loadedThumbnailSprites[slot] != null)
-            {
-                Destroy(loadedThumbnailSprites[slot]);
-                loadedThumbnailSprites[slot] = null;
-            }
-
-            if (loadedThumbnailTextures != null && slot < loadedThumbnailTextures.Length && loadedThumbnailTextures[slot] != null)
-            {
-                Destroy(loadedThumbnailTextures[slot]);
-                loadedThumbnailTextures[slot] = null;
-            }
-        }
-
-        private void ReleaseLoadedThumbnails()
-        {
-            if (loadedThumbnailTextures == null)
-            {
-                return;
-            }
-
-            for (var i = 0; i < loadedThumbnailTextures.Length; i++)
-            {
-                ReleaseLoadedThumbnail(i);
-            }
-        }
-
-        private void OnDestroy()
-        {
-            ReleaseLoadedThumbnails();
         }
     }
 }
