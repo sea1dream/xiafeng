@@ -164,6 +164,43 @@ namespace GalgameFramework
             image.color = sprite != null ? Color.white : Color.clear;
             image.gameObject.SetActive(sprite != null);
             ApplyCharacterPosition(image.rectTransform, position);
+            image.transform.SetAsLastSibling();
+        }
+
+        public void FocusCharacter(string actor)
+        {
+            if (string.IsNullOrWhiteSpace(actor))
+            {
+                return;
+            }
+
+            if (!characterImages.TryGetValue(actor, out var focused) || focused == null || focused.sprite == null)
+            {
+                return;
+            }
+
+            foreach (var pair in characterImages)
+            {
+                var image = pair.Value;
+                if (image == null)
+                {
+                    continue;
+                }
+
+                image.gameObject.SetActive(pair.Key == actor && image.sprite != null);
+                if (pair.Key == actor)
+                {
+                    ApplyCharacterPosition(image.rectTransform, "center");
+                    image.transform.SetAsLastSibling();
+                }
+            }
+        }
+
+        public Sprite GetCharacterSprite(string actor)
+        {
+            return !string.IsNullOrWhiteSpace(actor) && characterImages.TryGetValue(actor, out var image) && image != null
+                ? image.sprite
+                : null;
         }
 
         public void HideCharacter(string actor)
@@ -224,26 +261,7 @@ namespace GalgameFramework
             rect.anchorMax = new Vector2(0.5f, 0f);
             rect.pivot = new Vector2(0.5f, 0f);
             rect.sizeDelta = new Vector2(520f, 900f);
-
-            var normalized = (position ?? "center").ToLowerInvariant();
-            switch (normalized)
-            {
-                case "left":
-                    rect.anchoredPosition = new Vector2(-360f, 0f);
-                    break;
-                case "right":
-                    rect.anchoredPosition = new Vector2(360f, 0f);
-                    break;
-                case "farleft":
-                    rect.anchoredPosition = new Vector2(-560f, 0f);
-                    break;
-                case "farright":
-                    rect.anchoredPosition = new Vector2(560f, 0f);
-                    break;
-                default:
-                    rect.anchoredPosition = Vector2.zero;
-                    break;
-            }
+            rect.anchoredPosition = Vector2.zero;
         }
 
         private Sprite LoadSprite(string root, string resourceKey)

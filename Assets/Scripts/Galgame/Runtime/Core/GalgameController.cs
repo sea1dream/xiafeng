@@ -221,6 +221,12 @@ namespace GalgameFramework
                         if (dialogueView != null)
                         {
                             dialogueView.ShowLine(command.speaker, command.text, config.defaultLettersPerSecond);
+                            dialogueView.SetSpeakerPortrait(ResolveSpeakerPortrait(command.speaker));
+                        }
+
+                        if (stageView != null)
+                        {
+                            stageView.FocusCharacter(ResolveSpeakerActor(command.speaker));
                         }
                         return;
 
@@ -640,6 +646,61 @@ namespace GalgameFramework
             if (!string.IsNullOrWhiteSpace(data.backgroundKey))
             {
                 return $"Galgame/Backgrounds/{data.backgroundKey}";
+            }
+
+            return string.Empty;
+        }
+
+        private Sprite ResolveSpeakerPortrait(string speaker)
+        {
+            var actor = ResolveSpeakerActor(speaker);
+            if (string.IsNullOrWhiteSpace(actor))
+            {
+                return null;
+            }
+
+            if (stageView != null)
+            {
+                var sprite = stageView.GetCharacterSprite(actor);
+                if (sprite != null)
+                {
+                    return sprite;
+                }
+            }
+
+            if (state.Characters.TryGetValue(actor, out var character) && !string.IsNullOrWhiteSpace(character.resourceKey))
+            {
+                return Resources.Load<Sprite>($"{config.characterResourcePath}/{character.resourceKey}");
+            }
+
+            return null;
+        }
+
+        private static string ResolveSpeakerActor(string speaker)
+        {
+            if (string.IsNullOrWhiteSpace(speaker))
+            {
+                return string.Empty;
+            }
+
+            if (speaker.Contains("晓语"))
+            {
+                return "xiaoyu";
+            }
+
+            if (speaker.Contains("小满"))
+            {
+                return "xiaoman";
+            }
+
+            if (speaker.Contains("守夜人") || speaker.Contains("管理员"))
+            {
+                return "watchman";
+            }
+
+            if (speaker.Contains("同学"))
+            {
+                return "classmate";
             }
 
             return string.Empty;

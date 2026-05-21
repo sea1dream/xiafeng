@@ -241,7 +241,7 @@ namespace GalgameFramework.Editor
             image.color = new Color(0f, 0f, 0f, 0.42f);
             image.raycastTarget = false;
 
-            var objective = CreateText("Objective", root, 24, FontStyle.Bold, TextAnchor.MiddleLeft);
+            var objective = CreateText("Objective", root, 24, FontStyle.Bold, TextAnchor.MiddleLeft, GalgameFontRole.Bold);
             objective.rectTransform.anchorMin = new Vector2(0f, 0.5f);
             objective.rectTransform.anchorMax = new Vector2(1f, 1f);
             objective.rectTransform.offsetMin = new Vector2(24f, 0f);
@@ -267,7 +267,7 @@ namespace GalgameFramework.Editor
             panel.anchorMin = new Vector2(0f, 0f);
             panel.anchorMax = new Vector2(1f, 0f);
             panel.pivot = new Vector2(0.5f, 0f);
-            panel.sizeDelta = new Vector2(0f, 230f);
+            panel.sizeDelta = new Vector2(0f, 240f);
             panel.anchoredPosition = Vector2.zero;
 
             var panelImage = panel.gameObject.AddComponent<Image>();
@@ -275,12 +275,25 @@ namespace GalgameFramework.Editor
             var button = panel.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
 
-            var speaker = CreateText("Speaker", panel, 32, FontStyle.Bold, TextAnchor.MiddleLeft);
+            var portrait = CreateRect("SpeakerPortrait", panel);
+            portrait.anchorMin = new Vector2(0f, 0f);
+            portrait.anchorMax = new Vector2(0f, 0f);
+            portrait.pivot = new Vector2(0f, 0f);
+            portrait.anchoredPosition = new Vector2(36f, 10f);
+            portrait.sizeDelta = new Vector2(190f, 210f);
+
+            var portraitImage = portrait.gameObject.AddComponent<Image>();
+            portraitImage.color = Color.clear;
+            portraitImage.preserveAspect = true;
+            portraitImage.raycastTarget = false;
+            portrait.gameObject.SetActive(false);
+
+            var speaker = CreateText("Speaker", panel, 32, FontStyle.Bold, TextAnchor.MiddleLeft, GalgameFontRole.Heavy);
             speaker.rectTransform.anchorMin = new Vector2(0f, 1f);
             speaker.rectTransform.anchorMax = new Vector2(1f, 1f);
             speaker.rectTransform.pivot = new Vector2(0.5f, 1f);
-            speaker.rectTransform.anchoredPosition = new Vector2(0f, -24f);
-            speaker.rectTransform.sizeDelta = new Vector2(-160f, 42f);
+            speaker.rectTransform.offsetMin = new Vector2(80f, -66f);
+            speaker.rectTransform.offsetMax = new Vector2(-80f, -20f);
 
             var body = CreateText("Body", panel, 34, FontStyle.Normal, TextAnchor.UpperLeft);
             body.rectTransform.anchorMin = new Vector2(0f, 0f);
@@ -291,6 +304,7 @@ namespace GalgameFramework.Editor
             var view = panel.gameObject.AddComponent<GalgameDialogueView>();
             view.speakerText = speaker;
             view.bodyText = body;
+            view.speakerPortraitImage = portraitImage;
             view.advanceButton = button;
             return view;
         }
@@ -347,7 +361,7 @@ namespace GalgameFramework.Editor
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = false;
 
-            var prompt = CreateText("Prompt", root, 30, FontStyle.Bold, TextAnchor.MiddleCenter);
+            var prompt = CreateText("Prompt", root, 30, FontStyle.Bold, TextAnchor.MiddleCenter, GalgameFontRole.Heavy);
             prompt.color = Color.white;
             prompt.gameObject.AddComponent<LayoutElement>().preferredHeight = 70f;
 
@@ -400,7 +414,7 @@ namespace GalgameFramework.Editor
             background.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(SaveScreenAssetPath);
             background.raycastTarget = true;
 
-            var title = CreateText("Title", root, 46, FontStyle.Bold, TextAnchor.MiddleCenter);
+            var title = CreateText("Title", root, 46, FontStyle.Bold, TextAnchor.MiddleCenter, GalgameFontRole.Heavy);
             title.rectTransform.anchorMin = new Vector2(0.5f, 1f);
             title.rectTransform.anchorMax = new Vector2(0.5f, 1f);
             title.rectTransform.pivot = new Vector2(0.5f, 1f);
@@ -510,7 +524,7 @@ namespace GalgameFramework.Editor
             image.color = new Color(1f, 1f, 1f, 0.88f);
             var button = rect.gameObject.AddComponent<Button>();
 
-            var text = CreateText("Label", rect, fontSize, FontStyle.Normal, TextAnchor.MiddleCenter);
+            var text = CreateText("Label", rect, fontSize, FontStyle.Normal, TextAnchor.MiddleCenter, GalgameFontRole.Bold);
             Stretch(text.rectTransform);
             text.text = label;
             text.color = new Color(0.08f, 0.08f, 0.1f, 1f);
@@ -552,17 +566,24 @@ namespace GalgameFramework.Editor
             return input;
         }
 
-        private static Text CreateText(string name, Transform parent, int fontSize, FontStyle style, TextAnchor anchor)
+        private static Text CreateText(
+            string name,
+            Transform parent,
+            int fontSize,
+            FontStyle style,
+            TextAnchor anchor,
+            GalgameFontRole fontRole = GalgameFontRole.Regular)
         {
             var rect = CreateRect(name, parent);
             var text = rect.gameObject.AddComponent<Text>();
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.font = GalgameFontUtility.GetFont(fontRole);
             text.fontSize = fontSize;
-            text.fontStyle = style;
+            text.fontStyle = FontStyle.Normal;
             text.alignment = anchor;
             text.color = Color.white;
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.lineSpacing = 1.2f;
             text.raycastTarget = false;
             return text;
         }

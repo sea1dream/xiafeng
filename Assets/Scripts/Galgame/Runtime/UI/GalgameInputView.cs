@@ -14,11 +14,13 @@ namespace GalgameFramework
 
         private void Awake()
         {
+            ApplyFonts();
             Bind();
         }
 
         private void OnEnable()
         {
+            ApplyFonts();
             Bind();
             if (inputField != null)
             {
@@ -61,6 +63,22 @@ namespace GalgameFramework
             {
                 inputField.onEndEdit.RemoveListener(HandleEndEdit);
                 inputField.onEndEdit.AddListener(HandleEndEdit);
+            }
+        }
+
+        private void ApplyFonts()
+        {
+            GalgameFontUtility.Apply(promptText, GalgameFontRole.Heavy, 1.15f);
+
+            if (inputField != null)
+            {
+                GalgameFontUtility.Apply(inputField.textComponent, GalgameFontRole.Regular, 1.2f);
+                GalgameFontUtility.Apply(inputField.placeholder as Text, GalgameFontRole.Regular, 1.2f);
+            }
+
+            if (submitButton != null)
+            {
+                GalgameFontUtility.Apply(submitButton.GetComponentInChildren<Text>(), GalgameFontRole.Bold, 1.2f);
             }
         }
 
