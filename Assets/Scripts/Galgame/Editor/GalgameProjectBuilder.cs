@@ -21,6 +21,7 @@ namespace GalgameFramework.Editor
         private const string SaveScreenAssetPath = "Assets/Resources/Galgame/UI/save_screen.jpg";
         private const string DialogueFrameAssetPath = "Assets/Resources/Galgame/UI/dialogue_frame.png";
         private const string ChoiceButtonAssetPath = "Assets/Resources/Galgame/UI/choice_button.png";
+        private const string ChoiceFrameAssetPath = "Assets/Resources/Galgame/UI/choice_frame.png";
         private const string NamePlateAssetPath = "Assets/Resources/Galgame/UI/name_plate.png";
         private const string DemoScriptPath = "Assets/Resources/Galgame/Scripts/demo.txt";
         private const string XiafengScriptPath = "Assets/Resources/Galgame/Scripts/xiafeng_full.txt";
@@ -403,6 +404,21 @@ namespace GalgameFramework.Editor
             root.pivot = new Vector2(0.5f, 0.5f);
             root.sizeDelta = new Vector2(556f, 360f);
 
+            var frameImage = root.gameObject.AddComponent<Image>();
+            var choiceFrameSprite = AssetDatabase.LoadAssetAtPath<Sprite>(ChoiceFrameAssetPath);
+            if (choiceFrameSprite != null)
+            {
+                frameImage.sprite = choiceFrameSprite;
+                frameImage.type = Image.Type.Simple;
+                frameImage.preserveAspect = false;
+                frameImage.color = Color.white;
+            }
+            else
+            {
+                frameImage.color = Color.clear;
+            }
+            frameImage.raycastTarget = false;
+
             var layout = root.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.spacing = 12f;
             layout.childAlignment = TextAnchor.MiddleCenter;
@@ -410,9 +426,6 @@ namespace GalgameFramework.Editor
             layout.childControlHeight = false;
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
-
-            var fitter = root.gameObject.AddComponent<ContentSizeFitter>();
-            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
             var prefab = CreateButton("ChoiceButtonPrefab", root, "Choice", 30);
             var prefabImage = prefab.GetComponent<Image>();
