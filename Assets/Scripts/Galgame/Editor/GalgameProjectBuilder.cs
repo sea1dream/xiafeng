@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GalgameFramework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -14,6 +15,9 @@ namespace GalgameFramework.Editor
         private const string StarterScenePath = "Assets/Scenes/GalgameStarter.unity";
         private const string XiafengScenePath = "Assets/Scenes/XiafengMemory.unity";
         private const string XiafengDirectorScenePath = "Assets/Scenes/XiafengDirectorCut.unity";
+        private const string PrefabFolderPath = "Assets/Prefabs";
+        private const string PrefabVersionFolderPath = "Assets/Prefabs/1.0";
+        private const string SaveLoadPrefabPath = "Assets/Prefabs/1.0/SaveLoadPanel.prefab";
         private const string SaveScreenAssetPath = "Assets/Resources/Galgame/UI/save_screen.jpg";
         private const string DialogueFrameAssetPath = "Assets/Resources/Galgame/UI/dialogue_frame.png";
         private const string ChoiceButtonAssetPath = "Assets/Resources/Galgame/UI/choice_button.png";
@@ -43,6 +47,7 @@ namespace GalgameFramework.Editor
         private static void CreateGalgameScene(string scenePath, string scriptResourcePath, string scriptAssetPath)
         {
             EnsureFolders();
+            PreserveCurrentSaveLoadPanelPrefab(scenePath);
             AssetDatabase.ImportAsset("Assets/Resources/Galgame", ImportAssetOptions.ImportRecursive | ImportAssetOptions.ForceUpdate);
             var config = EnsureConfigAsset();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -113,6 +118,8 @@ namespace GalgameFramework.Editor
             EnsureFolder("Assets/Resources/Galgame/Scripts");
             EnsureFolder("Assets/Resources/Galgame/UI");
             EnsureFolder("Assets/Resources/Galgame/Fonts");
+            EnsureFolder(PrefabFolderPath);
+            EnsureFolder(PrefabVersionFolderPath);
             EnsureFolder("Assets/Scenes");
         }
 
@@ -187,7 +194,7 @@ namespace GalgameFramework.Editor
             Stretch(stageRoot);
             var stageView = stageRoot.gameObject.AddComponent<GalgameStageView>();
             stageView.centeredCharacterSize = new Vector2(520f, 900f);
-            stageView.centeredCharacterYOffset = -130f;
+            stageView.centeredCharacterYOffset = -40f;
 
             var background = CreateRect("Background", stageRoot);
             Stretch(background);
@@ -323,16 +330,16 @@ namespace GalgameFramework.Editor
             portrait.anchorMin = new Vector2(0f, 0f);
             portrait.anchorMax = new Vector2(0f, 0f);
             portrait.pivot = new Vector2(0f, 0f);
-            portrait.anchoredPosition = new Vector2(72f, 18f);
-            portrait.sizeDelta = new Vector2(270f, 270f);
+            portrait.anchoredPosition = new Vector2(60f, 6f);
+            portrait.sizeDelta = new Vector2(330f, 300f);
             portrait.gameObject.AddComponent<RectMask2D>();
 
             var portraitImageRect = CreateRect("PortraitImage", portrait);
             portraitImageRect.anchorMin = new Vector2(0.5f, 1f);
             portraitImageRect.anchorMax = new Vector2(0.5f, 1f);
             portraitImageRect.pivot = new Vector2(0.5f, 1f);
-            portraitImageRect.anchoredPosition = new Vector2(0f, 64f);
-            portraitImageRect.sizeDelta = new Vector2(430f, 680f);
+            portraitImageRect.anchoredPosition = new Vector2(0f, 16f);
+            portraitImageRect.sizeDelta = new Vector2(500f, 790f);
 
             var portraitImage = portraitImageRect.gameObject.AddComponent<Image>();
             portraitImage.color = Color.clear;
@@ -495,6 +502,12 @@ namespace GalgameFramework.Editor
 
         private static GalgameSaveLoadView CreateSaveLoad(Transform parent)
         {
+            var prefabView = CreateSaveLoadFromPrefab(parent);
+            if (prefabView != null)
+            {
+                return prefabView;
+            }
+
             var root = CreateRect("SaveLoadPanel", parent);
             Stretch(root);
 
@@ -603,6 +616,218 @@ namespace GalgameFramework.Editor
             view.backgroundResourcePath = "Galgame/UI/save_screen";
             root.gameObject.SetActive(false);
             return view;
+        }
+
+        private static void PreserveCurrentSaveLoadPanelPrefab(string scenePath)
+        {
+            var activeScene = SceneManager.GetActiveScene();
+            if (!activeScene.IsValid() || activeScene.path != scenePath)
+            {
+                return;
+            }
+
+            var saveLoadPanel = FindSaveLoadPanelInScene(activeScene);
+            if (saveLoadPanel == null)
+            {
+                return;
+            }
+
+            GameObject prefabSource = null;
+            try
+            {
+                prefabSource = Object.Instantiate(saveLoadPanel);
+                prefabSource.name = "SaveLoadPanel";
+                PrepareSaveLoadView(prefabSource);
+
+                var prefab = PrefabUtility.SaveAsPrefabAsset(prefabSource, SaveLoadPrefabPath, out var success);
+                if (!success || prefab == null)
+                {
+                    Debug.LogWarning($"Could not preserve SaveLoadPanel prefab at {SaveLoadPrefabPath}.");
+                    return;
+                }
+
+                AssetDatabase.SaveAssets();
+                Debug.Log($"Preserved current SaveLoadPanel layout: {SaveLoadPrefabPath}");
+            }
+            finally
+            {
+                if (prefabSource != null)
+                {
+                    Object.DestroyImmediate(prefabSource);
+                }
+            }
+        }
+
+        private static GalgameSaveLoadView CreateSaveLoadFromPrefab(Transform parent)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SaveLoadPrefabPath);
+            if (prefab == null)
+            {
+                return null;
+            }
+
+            var instance = PrefabUtility.InstantiatePrefab(prefab, parent) as GameObject;
+            if (instance == null)
+            {
+                Debug.LogWarning($"Could not instantiate SaveLoadPanel prefab: {SaveLoadPrefabPath}");
+                return null;
+            }
+
+            instance.name = "SaveLoadPanel";
+            var view = PrepareSaveLoadView(instance);
+            instance.SetActive(false);
+            Debug.Log($"Using preserved SaveLoadPanel prefab: {SaveLoadPrefabPath}");
+            return view;
+        }
+
+        private static GalgameSaveLoadView PrepareSaveLoadView(GameObject root)
+        {
+            var view = root.GetComponent<GalgameSaveLoadView>();
+            if (view == null)
+            {
+                view = root.AddComponent<GalgameSaveLoadView>();
+            }
+
+            view.root = root;
+            if (view.backgroundImage == null)
+            {
+                view.backgroundImage = root.GetComponent<Image>();
+            }
+
+            if (view.titleText == null)
+            {
+                view.titleText = FindChildComponent<Text>(root.transform, "Title");
+            }
+
+            if (view.hintText == null)
+            {
+                view.hintText = FindChildComponent<Text>(root.transform, "Hint");
+            }
+
+            if (view.closeButton == null)
+            {
+                view.closeButton = FindChildComponent<Button>(root.transform, "Close");
+            }
+
+            var buttons = FindSaveSlotButtons(root);
+            if (buttons.Length > 0)
+            {
+                view.slotButtons = buttons;
+                view.slotThumbnailImages = FindSaveSlotThumbnails(buttons);
+                view.slotTexts = FindSaveSlotTexts(buttons);
+            }
+
+            if (string.IsNullOrWhiteSpace(view.backgroundResourcePath))
+            {
+                view.backgroundResourcePath = "Galgame/UI/save_screen";
+            }
+
+            return view;
+        }
+
+        private static GameObject FindSaveLoadPanelInScene(Scene scene)
+        {
+            var roots = scene.GetRootGameObjects();
+            foreach (var root in roots)
+            {
+                var view = root.GetComponentInChildren<GalgameSaveLoadView>(true);
+                if (view != null)
+                {
+                    return view.gameObject;
+                }
+            }
+
+            foreach (var root in roots)
+            {
+                var panel = FindChildTransform(root.transform, "SaveLoadPanel");
+                if (panel != null)
+                {
+                    return panel.gameObject;
+                }
+            }
+
+            return null;
+        }
+
+        private static T FindChildComponent<T>(Transform root, string childName) where T : Component
+        {
+            var child = FindChildTransform(root, childName);
+            return child != null ? child.GetComponent<T>() : null;
+        }
+
+        private static Transform FindChildTransform(Transform root, string childName)
+        {
+            var transforms = root.GetComponentsInChildren<Transform>(true);
+            foreach (var child in transforms)
+            {
+                if (child.name == childName)
+                {
+                    return child;
+                }
+            }
+
+            return null;
+        }
+
+        private static Button[] FindSaveSlotButtons(GameObject root)
+        {
+            var slots = new List<Button>();
+            var buttons = root.GetComponentsInChildren<Button>(true);
+            foreach (var button in buttons)
+            {
+                if (button != null && button.name.StartsWith("SaveSlot"))
+                {
+                    slots.Add(button);
+                }
+            }
+
+            slots.Sort((left, right) => GetTrailingNumber(left.name).CompareTo(GetTrailingNumber(right.name)));
+            return slots.ToArray();
+        }
+
+        private static Image[] FindSaveSlotThumbnails(Button[] buttons)
+        {
+            var thumbnails = new Image[buttons.Length];
+            for (var i = 0; i < buttons.Length; i++)
+            {
+                var thumbnail = buttons[i].transform.Find("Thumbnail");
+                if (thumbnail != null)
+                {
+                    thumbnails[i] = thumbnail.GetComponent<Image>();
+                }
+            }
+
+            return thumbnails;
+        }
+
+        private static Text[] FindSaveSlotTexts(Button[] buttons)
+        {
+            var labels = new Text[buttons.Length];
+            for (var i = 0; i < buttons.Length; i++)
+            {
+                labels[i] = buttons[i].GetComponentInChildren<Text>(true);
+            }
+
+            return labels;
+        }
+
+        private static int GetTrailingNumber(string value)
+        {
+            var result = 0;
+            var multiplier = 1;
+            for (var i = value.Length - 1; i >= 0; i--)
+            {
+                var digit = value[i] - '0';
+                if (digit < 0 || digit > 9)
+                {
+                    break;
+                }
+
+                result += digit * multiplier;
+                multiplier *= 10;
+            }
+
+            return result;
         }
 
         private static Button CreateButton(string name, Transform parent, string label, int fontSize)

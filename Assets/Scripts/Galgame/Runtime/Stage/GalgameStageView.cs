@@ -13,7 +13,7 @@ namespace GalgameFramework
         public RectTransform characterLayer;
         [Min(0f)] public float sceneFadeDuration = 0.45f;
         public Vector2 centeredCharacterSize = new Vector2(520f, 900f);
-        public float centeredCharacterYOffset = -130f;
+        public float centeredCharacterYOffset = -40f;
 
         private readonly Dictionary<string, Image> characterImages = new Dictionary<string, Image>();
         private GalgameConfig config;

@@ -12,7 +12,7 @@
 
 ## 运行《夏风里的我们》
 
-策划案位于 `Assets/Docs`，美术原素材位于 `Assets/Art`。当前已经把可运行的 PNG/JPG 素材复制并映射到 `Assets/Resources/Galgame`。
+策划案位于 `Assets/Docs`，美术原素材位于 `Assets/Arts`。当前已经把可运行的 PNG/JPG 素材复制并映射到 `Assets/Resources/Galgame`。
 
 1. 用 Unity 2022 打开当前文件夹。
 2. 等待脚本编译和资源导入完成。

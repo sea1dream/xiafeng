@@ -305,8 +305,8 @@ namespace GalgameFramework
             speakerPortraitRoot.anchorMin = new Vector2(0f, 0f);
             speakerPortraitRoot.anchorMax = new Vector2(0f, 0f);
             speakerPortraitRoot.pivot = new Vector2(0f, 0f);
-            speakerPortraitRoot.anchoredPosition = new Vector2(72f, 18f);
-            speakerPortraitRoot.sizeDelta = new Vector2(270f, 270f);
+            speakerPortraitRoot.anchoredPosition = new Vector2(60f, 6f);
+            speakerPortraitRoot.sizeDelta = new Vector2(330f, 300f);
 
             if (speakerPortraitRoot.GetComponent<RectMask2D>() == null)
             {
@@ -340,8 +340,8 @@ namespace GalgameFramework
             imageRect.anchorMin = new Vector2(0.5f, 1f);
             imageRect.anchorMax = new Vector2(0.5f, 1f);
             imageRect.pivot = new Vector2(0.5f, 1f);
-            imageRect.anchoredPosition = new Vector2(0f, 64f);
-            imageRect.sizeDelta = new Vector2(430f, 680f);
+            imageRect.anchoredPosition = new Vector2(0f, 16f);
+            imageRect.sizeDelta = new Vector2(500f, 790f);
             speakerPortraitImage.preserveAspect = true;
             speakerPortraitImage.raycastTarget = false;
 
@@ -363,7 +363,7 @@ namespace GalgameFramework
 
         private void ApplyDialogueTextLayout(bool hasPortrait)
         {
-            var left = hasPortrait ? 360f : 220f;
+            var left = hasPortrait ? 430f : 220f;
             if (bodyText != null)
             {
                 var rect = bodyText.rectTransform;
