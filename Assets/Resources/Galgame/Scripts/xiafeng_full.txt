@@ -1,5 +1,5 @@
 // 《夏风里的我们》完整演示脚本
-// 资源映射来自 Assets/Art，运行时 key 对应 Assets/Resources/Galgame 下的文件名。
+// 资源映射来自 Assets/Arts，运行时 key 对应 Assets/Resources/Galgame 下的文件名。
 // 输入题格式：@input "提示" 正确答案 成功标签 失败标签
 
 # start

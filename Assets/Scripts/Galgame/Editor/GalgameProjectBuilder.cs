@@ -15,6 +15,9 @@ namespace GalgameFramework.Editor
         private const string XiafengScenePath = "Assets/Scenes/XiafengMemory.unity";
         private const string XiafengDirectorScenePath = "Assets/Scenes/XiafengDirectorCut.unity";
         private const string SaveScreenAssetPath = "Assets/Resources/Galgame/UI/save_screen.jpg";
+        private const string DialogueFrameAssetPath = "Assets/Resources/Galgame/UI/dialogue_frame.png";
+        private const string ChoiceButtonAssetPath = "Assets/Resources/Galgame/UI/choice_button.png";
+        private const string NamePlateAssetPath = "Assets/Resources/Galgame/UI/name_plate.png";
         private const string DemoScriptPath = "Assets/Resources/Galgame/Scripts/demo.txt";
         private const string XiafengScriptPath = "Assets/Resources/Galgame/Scripts/xiafeng_full.txt";
         private const string XiafengDirectorScriptPath = "Assets/Resources/Galgame/Scripts/xiafeng_director_cut.txt";
@@ -270,11 +273,21 @@ namespace GalgameFramework.Editor
             panel.anchorMin = new Vector2(0f, 0f);
             panel.anchorMax = new Vector2(1f, 0f);
             panel.pivot = new Vector2(0.5f, 0f);
-            panel.sizeDelta = new Vector2(0f, 240f);
+            panel.sizeDelta = new Vector2(0f, 300f);
             panel.anchoredPosition = Vector2.zero;
 
             var panelImage = panel.gameObject.AddComponent<Image>();
-            panelImage.color = config.dialoguePanelColor;
+            var dialogueFrame = AssetDatabase.LoadAssetAtPath<Sprite>(DialogueFrameAssetPath);
+            if (dialogueFrame != null)
+            {
+                panelImage.sprite = dialogueFrame;
+                panelImage.color = Color.white;
+            }
+            else
+            {
+                panelImage.color = config.dialoguePanelColor;
+            }
+
             var button = panel.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
 
@@ -282,17 +295,27 @@ namespace GalgameFramework.Editor
             namePlate.anchorMin = new Vector2(0f, 1f);
             namePlate.anchorMax = new Vector2(0f, 1f);
             namePlate.pivot = new Vector2(0f, 0f);
-            namePlate.anchoredPosition = new Vector2(280f, -4f);
-            namePlate.sizeDelta = new Vector2(260f, 56f);
+            namePlate.anchoredPosition = new Vector2(340f, -8f);
+            namePlate.sizeDelta = new Vector2(190f, 54f);
 
             var namePlateImage = namePlate.gameObject.AddComponent<Image>();
-            namePlateImage.color = new Color(0.18f, 0.18f, 0.18f, 0.82f);
+            var namePlateSprite = AssetDatabase.LoadAssetAtPath<Sprite>(NamePlateAssetPath);
+            if (namePlateSprite != null)
+            {
+                namePlateImage.sprite = namePlateSprite;
+                namePlateImage.color = Color.white;
+            }
+            else
+            {
+                namePlateImage.color = new Color(0.16f, 0.16f, 0.16f, 0.72f);
+            }
+
             namePlateImage.raycastTarget = false;
 
-            var speaker = CreateText("Speaker", namePlate, 34, FontStyle.Bold, TextAnchor.MiddleCenter, GalgameFontRole.Heavy);
+            var speaker = CreateText("Speaker", namePlate, 28, FontStyle.Bold, TextAnchor.MiddleCenter, GalgameFontRole.Heavy);
             Stretch(speaker.rectTransform);
-            speaker.rectTransform.offsetMin = new Vector2(24f, 6f);
-            speaker.rectTransform.offsetMax = new Vector2(-24f, -6f);
+            speaker.rectTransform.offsetMin = new Vector2(16f, 4f);
+            speaker.rectTransform.offsetMax = new Vector2(-16f, -4f);
             speaker.raycastTarget = false;
             namePlate.gameObject.SetActive(false);
 
@@ -300,16 +323,16 @@ namespace GalgameFramework.Editor
             portrait.anchorMin = new Vector2(0f, 0f);
             portrait.anchorMax = new Vector2(0f, 0f);
             portrait.pivot = new Vector2(0f, 0f);
-            portrait.anchoredPosition = new Vector2(24f, 0f);
-            portrait.sizeDelta = new Vector2(230f, 230f);
+            portrait.anchoredPosition = new Vector2(72f, 18f);
+            portrait.sizeDelta = new Vector2(270f, 270f);
             portrait.gameObject.AddComponent<RectMask2D>();
 
             var portraitImageRect = CreateRect("PortraitImage", portrait);
             portraitImageRect.anchorMin = new Vector2(0.5f, 1f);
             portraitImageRect.anchorMax = new Vector2(0.5f, 1f);
             portraitImageRect.pivot = new Vector2(0.5f, 1f);
-            portraitImageRect.anchoredPosition = new Vector2(0f, 36f);
-            portraitImageRect.sizeDelta = new Vector2(390f, 620f);
+            portraitImageRect.anchoredPosition = new Vector2(0f, 64f);
+            portraitImageRect.sizeDelta = new Vector2(430f, 680f);
 
             var portraitImage = portraitImageRect.gameObject.AddComponent<Image>();
             portraitImage.color = Color.clear;
@@ -320,19 +343,19 @@ namespace GalgameFramework.Editor
             var body = CreateText("Body", panel, 34, FontStyle.Normal, TextAnchor.UpperLeft);
             body.rectTransform.anchorMin = new Vector2(0f, 0f);
             body.rectTransform.anchorMax = new Vector2(1f, 1f);
-            body.rectTransform.offsetMin = new Vector2(80f, 58f);
-            body.rectTransform.offsetMax = new Vector2(-80f, -74f);
+            body.rectTransform.offsetMin = new Vector2(220f, 88f);
+            body.rectTransform.offsetMax = new Vector2(-120f, -112f);
 
             var actions = CreateRect("DialogueActions", panel);
             actions.anchorMin = new Vector2(0f, 0f);
             actions.anchorMax = new Vector2(1f, 0f);
             actions.pivot = new Vector2(0.5f, 0f);
-            actions.anchoredPosition = new Vector2(0f, 10f);
-            actions.sizeDelta = new Vector2(0f, 42f);
+            actions.anchoredPosition = new Vector2(0f, 20f);
+            actions.sizeDelta = new Vector2(0f, 46f);
 
             var layout = actions.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(260, 80, 0, 0);
-            layout.spacing = 90f;
+            layout.padding = new RectOffset(260, 90, 0, 0);
+            layout.spacing = 110f;
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
@@ -369,23 +392,35 @@ namespace GalgameFramework.Editor
             root.anchorMin = new Vector2(0.5f, 0.5f);
             root.anchorMax = new Vector2(0.5f, 0.5f);
             root.pivot = new Vector2(0.5f, 0.5f);
-            root.sizeDelta = new Vector2(820f, 420f);
+            root.sizeDelta = new Vector2(556f, 360f);
 
             var layout = root.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.spacing = 18f;
+            layout.spacing = 12f;
             layout.childAlignment = TextAnchor.MiddleCenter;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
+            layout.childControlWidth = false;
+            layout.childControlHeight = false;
+            layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
 
             var fitter = root.gameObject.AddComponent<ContentSizeFitter>();
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
             var prefab = CreateButton("ChoiceButtonPrefab", root, "Choice", 30);
-            prefab.GetComponent<Image>().color = config.choiceButtonColor;
+            var prefabImage = prefab.GetComponent<Image>();
+            var choiceButtonSprite = AssetDatabase.LoadAssetAtPath<Sprite>(ChoiceButtonAssetPath);
+            if (choiceButtonSprite != null)
+            {
+                prefabImage.sprite = choiceButtonSprite;
+                prefabImage.color = Color.white;
+            }
+            else
+            {
+                prefabImage.color = config.choiceButtonColor;
+            }
+
             var layoutElement = prefab.gameObject.AddComponent<LayoutElement>();
-            layoutElement.preferredHeight = 78f;
+            layoutElement.preferredWidth = 556f;
+            layoutElement.preferredHeight = 64f;
             prefab.gameObject.SetActive(false);
 
             var view = root.gameObject.AddComponent<GalgameChoiceView>();

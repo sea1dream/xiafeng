@@ -7,6 +7,10 @@ namespace GalgameFramework
 {
     public sealed class GalgameDialogueView : MonoBehaviour
     {
+        private const string DialogueFrameResourcePath = "Galgame/UI/dialogue_frame";
+        private const string NamePlateResourcePath = "Galgame/UI/name_plate";
+        private const float DialoguePanelHeight = 300f;
+
         public Text speakerText;
         public Text bodyText;
         public Image speakerNamePlateImage;
@@ -24,6 +28,9 @@ namespace GalgameFramework
         public Text skipButtonText;
 
         private Coroutine typingCoroutine;
+        private Image dialoguePanelImage;
+        private Sprite dialogueFrameSprite;
+        private Sprite namePlateSprite;
         private string fullText;
         private string currentSpeakerName;
 
@@ -161,12 +168,53 @@ namespace GalgameFramework
 
         private void EnsureVisualSetup()
         {
+            EnsureDialoguePanelStyle();
             EnsureSpeakerPortrait();
             EnsureSpeakerNamePlate();
             EnsureActionButtons();
             ApplyFonts();
             ApplySpeakerNameState();
             ApplyDialogueTextLayout(speakerPortraitImage != null && speakerPortraitImage.gameObject.activeSelf);
+        }
+
+        private void EnsureDialoguePanelStyle()
+        {
+            var rect = transform as RectTransform;
+            if (rect != null)
+            {
+                rect.anchorMin = new Vector2(0f, 0f);
+                rect.anchorMax = new Vector2(1f, 0f);
+                rect.pivot = new Vector2(0.5f, 0f);
+                rect.anchoredPosition = Vector2.zero;
+                rect.sizeDelta = new Vector2(0f, DialoguePanelHeight);
+            }
+
+            if (dialoguePanelImage == null)
+            {
+                dialoguePanelImage = GetComponent<Image>();
+            }
+
+            if (dialoguePanelImage == null)
+            {
+                return;
+            }
+
+            if (dialogueFrameSprite == null)
+            {
+                dialogueFrameSprite = Resources.Load<Sprite>(DialogueFrameResourcePath);
+            }
+
+            if (dialogueFrameSprite != null)
+            {
+                dialoguePanelImage.sprite = dialogueFrameSprite;
+                dialoguePanelImage.type = Image.Type.Simple;
+                dialoguePanelImage.preserveAspect = false;
+                dialoguePanelImage.color = Color.white;
+            }
+            else
+            {
+                dialoguePanelImage.color = new Color(0f, 0f, 0f, 0.62f);
+            }
         }
 
         private void EnsureSpeakerNamePlate()
@@ -192,9 +240,25 @@ namespace GalgameFramework
             plateRect.anchorMin = new Vector2(0f, 1f);
             plateRect.anchorMax = new Vector2(0f, 1f);
             plateRect.pivot = new Vector2(0f, 0f);
-            plateRect.anchoredPosition = new Vector2(280f, -4f);
-            plateRect.sizeDelta = new Vector2(260f, 56f);
-            speakerNamePlateImage.color = new Color(0.18f, 0.18f, 0.18f, 0.82f);
+            plateRect.anchoredPosition = new Vector2(340f, -8f);
+            plateRect.sizeDelta = new Vector2(190f, 54f);
+            if (namePlateSprite == null)
+            {
+                namePlateSprite = Resources.Load<Sprite>(NamePlateResourcePath);
+            }
+
+            if (namePlateSprite != null)
+            {
+                speakerNamePlateImage.sprite = namePlateSprite;
+                speakerNamePlateImage.type = Image.Type.Simple;
+                speakerNamePlateImage.preserveAspect = false;
+                speakerNamePlateImage.color = Color.white;
+            }
+            else
+            {
+                speakerNamePlateImage.color = new Color(0.16f, 0.16f, 0.16f, 0.72f);
+            }
+
             speakerNamePlateImage.raycastTarget = false;
 
             if (speakerText == null)
@@ -211,9 +275,9 @@ namespace GalgameFramework
             var textRect = speakerText.rectTransform;
             textRect.anchorMin = Vector2.zero;
             textRect.anchorMax = Vector2.one;
-            textRect.offsetMin = new Vector2(24f, 6f);
-            textRect.offsetMax = new Vector2(-24f, -6f);
-            speakerText.fontSize = 34;
+            textRect.offsetMin = new Vector2(16f, 4f);
+            textRect.offsetMax = new Vector2(-16f, -4f);
+            speakerText.fontSize = 28;
             speakerText.alignment = TextAnchor.MiddleCenter;
             speakerText.raycastTarget = false;
         }
@@ -241,8 +305,8 @@ namespace GalgameFramework
             speakerPortraitRoot.anchorMin = new Vector2(0f, 0f);
             speakerPortraitRoot.anchorMax = new Vector2(0f, 0f);
             speakerPortraitRoot.pivot = new Vector2(0f, 0f);
-            speakerPortraitRoot.anchoredPosition = new Vector2(24f, 0f);
-            speakerPortraitRoot.sizeDelta = new Vector2(230f, 230f);
+            speakerPortraitRoot.anchoredPosition = new Vector2(72f, 18f);
+            speakerPortraitRoot.sizeDelta = new Vector2(270f, 270f);
 
             if (speakerPortraitRoot.GetComponent<RectMask2D>() == null)
             {
@@ -276,8 +340,8 @@ namespace GalgameFramework
             imageRect.anchorMin = new Vector2(0.5f, 1f);
             imageRect.anchorMax = new Vector2(0.5f, 1f);
             imageRect.pivot = new Vector2(0.5f, 1f);
-            imageRect.anchoredPosition = new Vector2(0f, 36f);
-            imageRect.sizeDelta = new Vector2(390f, 620f);
+            imageRect.anchoredPosition = new Vector2(0f, 64f);
+            imageRect.sizeDelta = new Vector2(430f, 680f);
             speakerPortraitImage.preserveAspect = true;
             speakerPortraitImage.raycastTarget = false;
 
@@ -299,14 +363,14 @@ namespace GalgameFramework
 
         private void ApplyDialogueTextLayout(bool hasPortrait)
         {
-            var left = hasPortrait ? 250f : 80f;
+            var left = hasPortrait ? 360f : 220f;
             if (bodyText != null)
             {
                 var rect = bodyText.rectTransform;
                 rect.anchorMin = new Vector2(0f, 0f);
                 rect.anchorMax = new Vector2(1f, 1f);
-                rect.offsetMin = new Vector2(left, 58f);
-                rect.offsetMax = new Vector2(-80f, -76f);
+                rect.offsetMin = new Vector2(left, 88f);
+                rect.offsetMax = new Vector2(-120f, -112f);
             }
         }
 
@@ -332,8 +396,8 @@ namespace GalgameFramework
             actionButtonRoot.anchorMin = new Vector2(0f, 0f);
             actionButtonRoot.anchorMax = new Vector2(1f, 0f);
             actionButtonRoot.pivot = new Vector2(0.5f, 0f);
-            actionButtonRoot.anchoredPosition = new Vector2(0f, 10f);
-            actionButtonRoot.sizeDelta = new Vector2(0f, 42f);
+            actionButtonRoot.anchoredPosition = new Vector2(0f, 20f);
+            actionButtonRoot.sizeDelta = new Vector2(0f, 46f);
 
             var layout = actionButtonRoot.GetComponent<HorizontalLayoutGroup>();
             if (layout == null)
@@ -341,8 +405,8 @@ namespace GalgameFramework
                 layout = actionButtonRoot.gameObject.AddComponent<HorizontalLayoutGroup>();
             }
 
-            layout.padding = new RectOffset(260, 80, 0, 0);
-            layout.spacing = 90f;
+            layout.padding = new RectOffset(260, 90, 0, 0);
+            layout.spacing = 110f;
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
