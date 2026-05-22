@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using UnityEngine;
 
@@ -22,6 +23,7 @@ namespace GalgameFramework
             var commands = new List<NovelCommand>();
             var lines = (content ?? string.Empty).Replace("\r\n", "\n").Split('\n');
             NovelCommand pendingChoice = null;
+            NovelCommand pendingHotspot = null;
 
             for (var i = 0; i < lines.Length; i++)
             {
@@ -36,6 +38,11 @@ namespace GalgameFramework
                 if (!IsChoiceLine(line))
                 {
                     FlushChoice(commands, ref pendingChoice);
+                }
+
+                if (!IsHotspotLine(line))
+                {
+                    FlushHotspot(commands, ref pendingHotspot);
                 }
 
                 if (line.StartsWith("#"))
@@ -56,7 +63,7 @@ namespace GalgameFramework
 
                 if (line.StartsWith("@"))
                 {
-                    ParseCommandLine(line, lineNumber, commands, ref pendingChoice);
+                    ParseCommandLine(line, lineNumber, commands, ref pendingChoice, ref pendingHotspot);
                     continue;
                 }
 
@@ -64,6 +71,7 @@ namespace GalgameFramework
             }
 
             FlushChoice(commands, ref pendingChoice);
+            FlushHotspot(commands, ref pendingHotspot);
             return new NovelScript(name, commands);
         }
 
@@ -71,7 +79,8 @@ namespace GalgameFramework
             string line,
             int lineNumber,
             List<NovelCommand> commands,
-            ref NovelCommand pendingChoice)
+            ref NovelCommand pendingChoice,
+            ref NovelCommand pendingHotspot)
         {
             var tokens = Tokenize(line);
             if (tokens.Count == 0)
@@ -171,6 +180,10 @@ namespace GalgameFramework
 
                 case "choice":
                     AddChoice(tokens, lineNumber, ref pendingChoice);
+                    break;
+
+                case "hotspot":
+                    AddHotspot(tokens, lineNumber, ref pendingHotspot);
                     break;
 
                 case "jump":
@@ -304,6 +317,51 @@ namespace GalgameFramework
             pendingChoice.choices.Add(choice);
         }
 
+        private static void AddHotspot(List<string> tokens, int lineNumber, ref NovelCommand pendingHotspot)
+        {
+            if (tokens.Count < 8)
+            {
+                Debug.LogWarning($"Invalid hotspot command at line {lineNumber}. Use: @hotspot \"Text\" x y width height -> label");
+                return;
+            }
+
+            var arrowIndex = tokens.IndexOf("->");
+            if (arrowIndex < 0 || arrowIndex + 1 >= tokens.Count)
+            {
+                Debug.LogWarning($"Hotspot command misses target label at line {lineNumber}.");
+                return;
+            }
+
+            if (pendingHotspot == null)
+            {
+                pendingHotspot = new NovelCommand
+                {
+                    type = NovelCommandType.Hotspot,
+                    lineNumber = lineNumber
+                };
+            }
+
+            var hotspot = new NovelHotspot
+            {
+                text = tokens[1],
+                x = ReadFloatInvariant(tokens, 2, 0f),
+                y = ReadFloatInvariant(tokens, 3, 0f),
+                width = ReadFloatInvariant(tokens, 4, 0f),
+                height = ReadFloatInvariant(tokens, 5, 0f),
+                targetLabel = tokens[arrowIndex + 1]
+            };
+
+            var ifIndex = tokens.IndexOf("if");
+            if (ifIndex >= 0 && ifIndex + 3 < tokens.Count)
+            {
+                hotspot.conditionVariable = tokens[ifIndex + 1];
+                hotspot.conditionOperator = tokens[ifIndex + 2];
+                hotspot.conditionValue = tokens[ifIndex + 3];
+            }
+
+            pendingHotspot.hotspots.Add(hotspot);
+        }
+
         private static void AddIfJump(List<string> tokens, int lineNumber, List<NovelCommand> commands)
         {
             var arrowIndex = tokens.IndexOf("->");
@@ -354,9 +412,25 @@ namespace GalgameFramework
             pendingChoice = null;
         }
 
+        private static void FlushHotspot(List<NovelCommand> commands, ref NovelCommand pendingHotspot)
+        {
+            if (pendingHotspot == null)
+            {
+                return;
+            }
+
+            commands.Add(pendingHotspot);
+            pendingHotspot = null;
+        }
+
         private static bool IsChoiceLine(string line)
         {
             return line.StartsWith("@choice") || line.StartsWith("@Choice");
+        }
+
+        private static bool IsHotspotLine(string line)
+        {
+            return line.StartsWith("@hotspot") || line.StartsWith("@Hotspot");
         }
 
         private static void AddIfEnough(List<string> tokens, int count, System.Action add)
@@ -375,6 +449,18 @@ namespace GalgameFramework
             }
 
             return float.TryParse(tokens[index], out var value) ? value : fallback;
+        }
+
+        private static float ReadFloatInvariant(List<string> tokens, int index, float fallback)
+        {
+            if (tokens.Count <= index)
+            {
+                return fallback;
+            }
+
+            return float.TryParse(tokens[index], NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
+                ? value
+                : fallback;
         }
 
         private static List<string> Tokenize(string line)

@@ -59,6 +59,7 @@ namespace GalgameFramework.Editor
             var statusView = CreateStatus(canvas.transform);
             var dialogueView = CreateDialogue(canvas.transform, config);
             var choiceView = CreateChoices(canvas.transform, config);
+            var hotspotView = CreateHotspots(canvas.transform);
             var inputView = CreateInput(canvas.transform, config);
             CreateModalInputBlocker(canvas.transform);
             var quickMenu = CreateQuickMenu(canvas.transform);
@@ -74,6 +75,7 @@ namespace GalgameFramework.Editor
             controller.statusView = statusView;
             controller.dialogueView = dialogueView;
             controller.choiceView = choiceView;
+            controller.hotspotView = hotspotView;
             controller.inputView = inputView;
             controller.quickMenuView = quickMenu;
             controller.saveLoadView = saveLoadView;
@@ -433,6 +435,20 @@ namespace GalgameFramework.Editor
             var view = root.gameObject.AddComponent<GalgameChoiceView>();
             view.buttonRoot = root;
             view.choiceButtonPrefab = prefab;
+            root.gameObject.SetActive(false);
+            return view;
+        }
+
+        private static GalgameHotspotView CreateHotspots(Transform parent)
+        {
+            var root = CreateRect("Hotspots", parent);
+            root.anchorMin = Vector2.zero;
+            root.anchorMax = Vector2.one;
+            root.offsetMin = Vector2.zero;
+            root.offsetMax = Vector2.zero;
+
+            var view = root.gameObject.AddComponent<GalgameHotspotView>();
+            view.hotspotRoot = root;
             root.gameObject.SetActive(false);
             return view;
         }

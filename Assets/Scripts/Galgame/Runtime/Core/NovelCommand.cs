@@ -16,6 +16,7 @@ namespace GalgameFramework
         StopBgm,
         Sfx,
         Choice,
+        Hotspot,
         Jump,
         SetVariable,
         IfJump,
@@ -31,6 +32,30 @@ namespace GalgameFramework
     {
         public string text;
         public string targetLabel;
+        public string conditionVariable;
+        public string conditionOperator = "==";
+        public string conditionValue;
+
+        public bool IsAvailable(GalgameRuntimeState state)
+        {
+            if (string.IsNullOrWhiteSpace(conditionVariable))
+            {
+                return true;
+            }
+
+            return state != null && state.VariableMatches(conditionVariable, conditionOperator, conditionValue);
+        }
+    }
+
+    [Serializable]
+    public sealed class NovelHotspot
+    {
+        public string text;
+        public string targetLabel;
+        public float x;
+        public float y;
+        public float width;
+        public float height;
         public string conditionVariable;
         public string conditionOperator = "==";
         public string conditionValue;
@@ -66,6 +91,7 @@ namespace GalgameFramework
         public string failureLabel;
         public float duration;
         public readonly List<NovelChoice> choices = new List<NovelChoice>();
+        public readonly List<NovelHotspot> hotspots = new List<NovelHotspot>();
 
         public override string ToString()
         {

@@ -14,6 +14,7 @@ namespace GalgameFramework
         [Header("Views")]
         public GalgameDialogueView dialogueView;
         public GalgameChoiceView choiceView;
+        public GalgameHotspotView hotspotView;
         public GalgameInputView inputView;
         public GalgameStatusView statusView;
         public GalgameStageView stageView;
@@ -28,6 +29,7 @@ namespace GalgameFramework
         private int currentIndex;
         private bool storyEnded;
         private bool waitingForChoice;
+        private bool waitingForHotspot;
         private bool waitingForInput;
         private bool fastTextMode;
         private Coroutine waitCoroutine;
@@ -71,6 +73,7 @@ namespace GalgameFramework
         {
             storyEnded = false;
             waitingForChoice = false;
+            waitingForHotspot = false;
             waitingForInput = false;
             state.Clear();
             script = LoadScript();
@@ -90,6 +93,11 @@ namespace GalgameFramework
             if (choiceView != null)
             {
                 choiceView.Hide();
+            }
+
+            if (hotspotView != null)
+            {
+                hotspotView.Hide();
             }
 
             if (inputView != null)
@@ -123,6 +131,7 @@ namespace GalgameFramework
 
             storyEnded = false;
             waitingForChoice = false;
+            waitingForHotspot = false;
             waitingForInput = false;
             scriptResourcePath = data.scriptResourcePath;
             scriptText = Resources.Load<TextAsset>(scriptResourcePath);
@@ -144,6 +153,11 @@ namespace GalgameFramework
             if (choiceView != null)
             {
                 choiceView.Hide();
+            }
+
+            if (hotspotView != null)
+            {
+                hotspotView.Hide();
             }
 
             if (inputView != null)
@@ -320,6 +334,17 @@ namespace GalgameFramework
                         }
                         return;
 
+                    case NovelCommandType.Hotspot:
+                        EnsureHotspotView();
+                        if (hotspotView != null)
+                        {
+                            waitingForHotspot = true;
+                            SetDialogueAdvanceEnabled(false);
+                            SetModalInputBlockerActive(true, hotspotView.transform);
+                            hotspotView.ShowHotspots(command.hotspots, state, HandleHotspotSelected);
+                        }
+                        return;
+
                     case NovelCommandType.Jump:
                         JumpTo(command.targetLabel);
                         break;
@@ -419,7 +444,7 @@ namespace GalgameFramework
 
         private void HandleAdvanceRequested()
         {
-            if (storyEnded || waitingForChoice || waitingForInput)
+            if (storyEnded || waitingForChoice || waitingForHotspot || waitingForInput)
             {
                 return;
             }
@@ -468,6 +493,28 @@ namespace GalgameFramework
             }
 
             JumpTo(choice.targetLabel);
+            RunUntilInput();
+        }
+
+        private void HandleHotspotSelected(NovelHotspot hotspot)
+        {
+            waitingForHotspot = false;
+            SetDialogueAdvanceEnabled(true);
+            SetModalInputBlockerActive(false, null);
+
+            if (hotspotView != null)
+            {
+                hotspotView.Hide();
+            }
+
+            if (hotspot == null || string.IsNullOrWhiteSpace(hotspot.targetLabel))
+            {
+                currentIndex++;
+                RunUntilInput();
+                return;
+            }
+
+            JumpTo(hotspot.targetLabel);
             RunUntilInput();
         }
 
@@ -757,6 +804,11 @@ namespace GalgameFramework
                 choiceView = FindObjectOfType<GalgameChoiceView>();
             }
 
+            if (hotspotView == null)
+            {
+                hotspotView = FindObjectOfType<GalgameHotspotView>(true);
+            }
+
             if (inputView == null)
             {
                 inputView = FindObjectOfType<GalgameInputView>();
@@ -830,6 +882,36 @@ namespace GalgameFramework
             {
                 Debug.LogError("GalgameController requires a GalgameInputView. Use Galgame/Create Starter Scene to generate one.");
             }
+        }
+
+        private void EnsureHotspotView()
+        {
+            if (hotspotView != null)
+            {
+                return;
+            }
+
+            hotspotView = FindObjectOfType<GalgameHotspotView>(true);
+            if (hotspotView != null)
+            {
+                return;
+            }
+
+            var canvas = FindObjectOfType<Canvas>();
+            if (canvas == null)
+            {
+                Debug.LogError("GalgameController cannot create hotspots without a Canvas.");
+                return;
+            }
+
+            var rootObject = new GameObject("Hotspots", typeof(RectTransform));
+            rootObject.transform.SetParent(canvas.transform, false);
+            var rootRect = rootObject.GetComponent<RectTransform>();
+            Stretch(rootRect);
+
+            hotspotView = rootObject.AddComponent<GalgameHotspotView>();
+            hotspotView.hotspotRoot = rootRect;
+            rootObject.SetActive(false);
         }
 
         private void EnsureSaveLoadView()

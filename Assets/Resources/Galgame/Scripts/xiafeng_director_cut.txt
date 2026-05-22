@@ -74,18 +74,24 @@
 
 # classroom_hub
 @hide classmate
-@objective "调查教室线索，找出抽屉四位密码"
+@clear
+@objective "点击黑板、书本、便利贴或抽屉区域调查"
 @bg desk
 系统: 你的课桌抽屉被锁住，锁边刻着一句话：别找她，找你丢掉的自己。
-@choice "调查黑板值日生表" -> c1_blackboard
-@choice "调查课本扉页" -> c1_book
-@choice "调查同桌笔记" -> c1_notebook
-@choice "调查绿萝盆下便利贴" -> c1_note
-@choice "尝试打开抽屉密码锁" -> c1_password
+@hotspot "调查黑板" 0.24 0.58 0.50 0.25 -> c1_blackboard
+@hotspot "调查课本扉页" 0.42 0.00 0.18 0.18 -> c1_book
+@hotspot "调查同桌笔记" 0.67 0.25 0.15 0.34 -> c1_notebook
+@hotspot "调查绿萝盆下便利贴" 0.02 0.16 0.18 0.28 -> c1_note
+@hotspot "尝试打开抽屉密码锁" 0.30 0.06 0.30 0.20 -> c1_password
 
 # c1_blackboard
+@objective "点击黑板右下角的值日栏"
+@bg blackboard
+@hotspot "值日栏" 0.70 0.05 0.15 0.46 -> c1_blackboard_code
+
+# c1_blackboard_code
 @bg blackboard_code
-系统: 值日生表被反复擦过，只剩 12 号和 17 号。
+系统: 值日生表被反复擦过，右下角只剩 12 号和 17 号。
 系统: 12 岁相遇，17 岁捐献。数字像被刻进了你的掌心。
 @set c1_blackboard true
 @jump classroom_hub
@@ -109,16 +115,24 @@
 @jump classroom_hub
 
 # c1_password
+@objective "点击密码箱右下角的锁扣"
+@cg password_box
+@hotspot "密码箱锁扣" 0.69 0.04 0.28 0.36 -> c1_password_input
+
+# c1_password_input
+@cg password_box_input
 @input "抽屉密码：两个残留学号拼在一起" 1217 c1_unlock c1_wrong
 
 # c1_wrong
+@cg password_box_focus
 系统: 密码锁发出短促的金属声。顺序错了。
-@jump classroom_hub
+@jump c1_password
 
 # c1_unlock
 @progress "记忆值 55/60 | 记忆碎片 1/6 | 归位进度 16%"
 @objective "读取第一记忆碎片，然后前往图书馆"
 @set memory_1 true
+@cg password_box_focus
 系统: 咔嗒——抽屉弹开，像打开一段被埋葬的时光。
 系统: 获得【速写本残页】。
 @cg sketchbook_page
