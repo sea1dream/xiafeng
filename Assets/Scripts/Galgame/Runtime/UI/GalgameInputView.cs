@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace GalgameFramework
@@ -13,6 +15,7 @@ namespace GalgameFramework
         private Action<string> submitted;
         private Image panelImage;
         private VerticalLayoutGroup layoutGroup;
+        private Coroutine focusCoroutine;
 
         private void Awake()
         {
@@ -45,7 +48,7 @@ namespace GalgameFramework
             if (inputField != null)
             {
                 inputField.text = string.Empty;
-                inputField.ActivateInputField();
+                FocusInputField();
             }
         }
 
@@ -53,6 +56,11 @@ namespace GalgameFramework
         {
             gameObject.SetActive(false);
             submitted = null;
+            if (focusCoroutine != null)
+            {
+                StopCoroutine(focusCoroutine);
+                focusCoroutine = null;
+            }
         }
 
         private void Bind()
@@ -194,8 +202,8 @@ namespace GalgameFramework
                 var fieldRect = inputField.transform as RectTransform;
                 if (fieldRect != null)
                 {
-                    fieldRect.anchorMin = new Vector2(0.10f, 0.69f);
-                    fieldRect.anchorMax = new Vector2(0.74f, 0.88f);
+                    fieldRect.anchorMin = new Vector2(0.08f, 0.55f);
+                    fieldRect.anchorMax = new Vector2(0.76f, 0.90f);
                     fieldRect.offsetMin = Vector2.zero;
                     fieldRect.offsetMax = Vector2.zero;
                 }
@@ -225,8 +233,8 @@ namespace GalgameFramework
                 var buttonRect = submitButton.transform as RectTransform;
                 if (buttonRect != null)
                 {
-                    buttonRect.anchorMin = new Vector2(0.76f, 0.57f);
-                    buttonRect.anchorMax = new Vector2(0.94f, 0.75f);
+                    buttonRect.anchorMin = new Vector2(0.72f, 0.54f);
+                    buttonRect.anchorMax = new Vector2(0.94f, 0.76f);
                     buttonRect.offsetMin = Vector2.zero;
                     buttonRect.offsetMax = Vector2.zero;
                 }
@@ -245,6 +253,45 @@ namespace GalgameFramework
                     label.color = Color.clear;
                 }
             }
+        }
+
+        private void FocusInputField()
+        {
+            if (inputField == null)
+            {
+                return;
+            }
+
+            inputField.Select();
+            inputField.ActivateInputField();
+
+            if (focusCoroutine != null)
+            {
+                StopCoroutine(focusCoroutine);
+            }
+
+            if (isActiveAndEnabled)
+            {
+                focusCoroutine = StartCoroutine(FocusInputFieldNextFrame());
+            }
+        }
+
+        private IEnumerator FocusInputFieldNextFrame()
+        {
+            yield return null;
+
+            if (inputField != null)
+            {
+                if (EventSystem.current != null)
+                {
+                    EventSystem.current.SetSelectedGameObject(inputField.gameObject);
+                }
+
+                inputField.Select();
+                inputField.ActivateInputField();
+            }
+
+            focusCoroutine = null;
         }
 
         private void ApplyFonts()

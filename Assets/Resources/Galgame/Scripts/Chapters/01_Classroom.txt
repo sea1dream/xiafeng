@@ -58,10 +58,11 @@
 # c1_password
 @objective "点击密码箱右下角的锁扣"
 @cg password_box
-@hotspot "密码箱锁扣" 0.69 0.04 0.28 0.36 -> c1_password_input
+@hotspot "密码箱锁扣" 0.57 0.03 0.20 0.25 -> c1_password_input
 
 # c1_password_input
 @cg password_box_input
+@objective "输入密码后按回车，或点击右侧锁轮确认"
 @input_inline "抽屉密码：两个残留学号拼在一起" 1217 c1_unlock c1_wrong
 
 # c1_wrong
