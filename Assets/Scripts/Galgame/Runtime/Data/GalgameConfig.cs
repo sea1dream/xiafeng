@@ -14,6 +14,7 @@ namespace GalgameFramework
         public string characterResourcePath = "Galgame/Characters";
         public string cgResourcePath = "Galgame/CG";
         public string characterPresentationConfigPath = "Galgame/Config/CharacterPortraitConfig";
+        public string hotspotPresentationConfigPath = "Galgame/Config/HotspotConfig";
         public string bgmResourcePath = "Galgame/Audio/BGM";
         public string sfxResourcePath = "Galgame/Audio/SFX";
 

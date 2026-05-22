@@ -13,6 +13,11 @@ namespace GalgameFramework
 
         public void ShowHotspots(IReadOnlyList<NovelHotspot> hotspots, GalgameRuntimeState state, Action<NovelHotspot> onSelected)
         {
+            ShowHotspots(hotspots, state, onSelected, 0.001f);
+        }
+
+        public void ShowHotspots(IReadOnlyList<NovelHotspot> hotspots, GalgameRuntimeState state, Action<NovelHotspot> onSelected, float buttonAlpha)
+        {
             onHotspotSelected = onSelected;
             gameObject.SetActive(true);
             EnsureRoot();
@@ -30,7 +35,7 @@ namespace GalgameFramework
                     continue;
                 }
 
-                CreateHotspotButton(hotspot);
+                CreateHotspotButton(hotspot, buttonAlpha);
             }
         }
 
@@ -58,7 +63,7 @@ namespace GalgameFramework
             hotspotRoot.offsetMax = Vector2.zero;
         }
 
-        private void CreateHotspotButton(NovelHotspot hotspot)
+        private void CreateHotspotButton(NovelHotspot hotspot, float buttonAlpha)
         {
             if (hotspotRoot == null)
             {
@@ -79,7 +84,7 @@ namespace GalgameFramework
             rect.offsetMax = Vector2.zero;
 
             var image = buttonObject.GetComponent<Image>();
-            image.color = new Color(1f, 1f, 1f, 0.001f);
+            image.color = new Color(1f, 1f, 1f, Mathf.Clamp01(buttonAlpha));
             image.raycastTarget = true;
 
             var button = buttonObject.GetComponent<Button>();

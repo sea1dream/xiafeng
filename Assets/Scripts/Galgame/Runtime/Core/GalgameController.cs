@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -35,6 +36,7 @@ namespace GalgameFramework
         private Coroutine waitCoroutine;
         private Image modalInputBlocker;
         private GalgameCharacterPresentationConfig characterPresentationConfig;
+        private GalgameHotspotPresentationConfig hotspotPresentationConfig;
         private readonly GalgameRuntimeState state = new GalgameRuntimeState();
 
         private const float FastTextMultiplier = 2f;
@@ -406,7 +408,11 @@ namespace GalgameFramework
                             SetDialogueAdvanceEnabled(false);
                             HideDialogue();
                             SetModalInputBlockerActive(true, hotspotView.transform);
-                            hotspotView.ShowHotspots(command.hotspots, state, HandleHotspotSelected);
+                            var hotspots = ResolveHotspots(command.hotspots);
+                            var buttonAlpha = hotspotPresentationConfig != null
+                                ? hotspotPresentationConfig.ResolveButtonAlpha()
+                                : 0.001f;
+                            hotspotView.ShowHotspots(hotspots, state, HandleHotspotSelected, buttonAlpha);
                         }
                         return;
 
@@ -917,6 +923,13 @@ namespace GalgameFramework
                 : string.Empty;
         }
 
+        private IReadOnlyList<NovelHotspot> ResolveHotspots(IReadOnlyList<NovelHotspot> hotspots)
+        {
+            return hotspotPresentationConfig != null
+                ? hotspotPresentationConfig.ResolveHotspots(hotspots)
+                : hotspots;
+        }
+
         private void EnsureReferences()
         {
             if (config == null)
@@ -930,6 +943,7 @@ namespace GalgameFramework
             }
 
             characterPresentationConfig = GalgameCharacterPresentationConfig.Load(config.characterPresentationConfigPath);
+            hotspotPresentationConfig = GalgameHotspotPresentationConfig.Load(config.hotspotPresentationConfigPath);
 
             if (dialogueView == null)
             {

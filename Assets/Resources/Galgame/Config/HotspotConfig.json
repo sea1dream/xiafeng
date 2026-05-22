@@ -1,0 +1,80 @@
+{
+  "configVersion": "1",
+  "debugVisible": false,
+  "buttonAlpha": 0.001,
+  "debugButtonAlpha": 0.18,
+  "hotspots": [
+    {
+      "id": "c1_blackboard",
+      "displayName": "调查黑板",
+      "enabled": true,
+      "x": 0.20,
+      "y": 0.50,
+      "width": 0.62,
+      "height": 0.36
+    },
+    {
+      "id": "c1_book",
+      "displayName": "调查课本扉页",
+      "enabled": true,
+      "x": 0.42,
+      "y": 0.00,
+      "width": 0.18,
+      "height": 0.18
+    },
+    {
+      "id": "c1_notebook",
+      "displayName": "调查同桌笔记",
+      "enabled": true,
+      "x": 0.67,
+      "y": 0.25,
+      "width": 0.15,
+      "height": 0.34
+    },
+    {
+      "id": "c1_blackboard_code",
+      "displayName": "值日栏",
+      "enabled": true,
+      "x": 0.70,
+      "y": 0.05,
+      "width": 0.15,
+      "height": 0.46
+    },
+    {
+      "id": "c1_password_input",
+      "displayName": "密码箱锁扣",
+      "enabled": true,
+      "x": 0.57,
+      "y": 0.03,
+      "width": 0.20,
+      "height": 0.25
+    },
+    {
+      "id": "c1_box_sketchbook",
+      "displayName": "素描本",
+      "enabled": true,
+      "x": 0.27,
+      "y": 0.32,
+      "width": 0.24,
+      "height": 0.36
+    },
+    {
+      "id": "c1_box_note",
+      "displayName": "便签",
+      "enabled": true,
+      "x": 0.28,
+      "y": 0.20,
+      "width": 0.22,
+      "height": 0.16
+    },
+    {
+      "id": "c1_box_fragment",
+      "displayName": "记忆碎片",
+      "enabled": true,
+      "x": 0.51,
+      "y": 0.31,
+      "width": 0.18,
+      "height": 0.31
+    }
+  ]
+}
