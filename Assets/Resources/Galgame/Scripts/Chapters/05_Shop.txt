@@ -14,7 +14,7 @@
 @jump shop_enter
 
 # shop_input
-@cg password_box_input
+@cg password_box_blank
 @objective "输入密码后按回车，或点击右侧锁轮确认"
 @input_inline "三层密码盒：相遇12、约定7、牺牲17" 12717 shop_unlock shop_wrong
 

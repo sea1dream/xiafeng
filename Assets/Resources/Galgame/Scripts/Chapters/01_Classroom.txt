@@ -61,7 +61,7 @@
 @hotspot "密码箱锁扣" 0.57 0.03 0.20 0.25 -> c1_password_input
 
 # c1_password_input
-@cg password_box_input
+@cg password_box_blank
 @objective "输入密码后按回车，或点击右侧锁轮确认"
 @input_inline "抽屉密码：两个残留学号拼在一起" 1217 c1_unlock c1_wrong
 
@@ -72,19 +72,52 @@
 
 # c1_unlock
 @progress "记忆值 55/60 | 记忆碎片 1/6 | 归位进度 16%"
-@objective "读取第一记忆碎片，然后前往图书馆"
+@objective "点击密码箱内的素描本、便签和记忆碎片"
 @set memory_1 true
-@cg password_box_focus
-系统: 咔嗒——抽屉弹开，像打开一段被埋葬的时光。
-系统: 获得【速写本残页】。
+@cg password_box_open
+@jump c1_box_open_hub
+
+# c1_box_open_hub
+@cg password_box_open
+@if c1_box_sketchbook == true -> c1_box_check_note
+@jump c1_box_open_hotspots
+
+# c1_box_check_note
+@if c1_box_note == true -> c1_box_check_fragment
+@jump c1_box_open_hotspots
+
+# c1_box_check_fragment
+@if c1_box_fragment == true -> c1_box_all_done
+@jump c1_box_open_hotspots
+
+# c1_box_open_hotspots
+@hotspot "素描本" 0.27 0.32 0.24 0.36 -> c1_box_sketchbook if c1_box_sketchbook != true
+@hotspot "便签" 0.28 0.20 0.22 0.16 -> c1_box_note if c1_box_note != true
+@hotspot "记忆碎片" 0.51 0.31 0.18 0.31 -> c1_box_fragment if c1_box_fragment != true
+
+# c1_box_sketchbook
 @cg sketchbook_page
 系统: 纸页背面的字迹像被夏风吹亮，一行行从空白里浮出来。
 系统: 记忆碎片：画室、阳光、画笔、笑声。
 苏晓语: 小满，我们一起当画家，一辈子都不分开。
-@clear
-@bg desk_alt
+@set c1_box_sketchbook true
+@jump c1_box_open_hub
+
+# c1_box_note
 @cg sticky_note_truth
 系统: 抽屉内侧刻着：我叫林小满，我在 17 岁那年，卖掉了自己的青春，换她活着。
+@set c1_box_note true
+@jump c1_box_open_hub
+
+# c1_box_fragment
+@cg memory_fragment
+系统: 记忆碎片贴回胸口时，空白处终于有了疼痛的形状。
+系统: 你确定这不是车祸后的遗忘，而是你亲手交换出去的青春。
+@set c1_box_fragment true
+@jump c1_box_open_hub
+
+# c1_box_all_done
 @clear
+@bg desk_alt
 @choice "去图书馆，追查苏晓语" -> library_enter
 

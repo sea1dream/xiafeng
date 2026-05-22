@@ -12,10 +12,24 @@ namespace GalgameFramework
         public InputField inputField;
         public Button submitButton;
 
+        private const float InlineImageAspect = 1452f / 1151f;
+        private static readonly Rect[] InlineDigitRects =
+        {
+            new Rect(0.112f, 0.700f, 0.108f, 0.170f),
+            new Rect(0.290f, 0.700f, 0.108f, 0.170f),
+            new Rect(0.452f, 0.700f, 0.108f, 0.170f),
+            new Rect(0.630f, 0.700f, 0.108f, 0.170f)
+        };
+
+        private static readonly Rect InlineInputRect = new Rect(0.08f, 0.55f, 0.70f, 0.36f);
+        private static readonly Rect InlineSubmitRect = new Rect(0.750f, 0.555f, 0.200f, 0.160f);
+
         private Action<string> submitted;
         private Image panelImage;
         private VerticalLayoutGroup layoutGroup;
         private Coroutine focusCoroutine;
+        private Text[] inlineDigitTexts;
+        private bool inlineModeActive;
 
         private void Awake()
         {
@@ -38,6 +52,7 @@ namespace GalgameFramework
             submitted = onSubmitted;
             gameObject.SetActive(true);
             ApplyLayout(inlineMode);
+            inlineModeActive = inlineMode;
 
             if (promptText != null)
             {
@@ -48,6 +63,9 @@ namespace GalgameFramework
             if (inputField != null)
             {
                 inputField.text = string.Empty;
+                inputField.onValueChanged.RemoveListener(HandleInputValueChanged);
+                inputField.onValueChanged.AddListener(HandleInputValueChanged);
+                UpdateInlineDigits(inputField.text);
                 FocusInputField();
             }
         }
@@ -56,6 +74,8 @@ namespace GalgameFramework
         {
             gameObject.SetActive(false);
             submitted = null;
+            inlineModeActive = false;
+            SetInlineDigitsVisible(false);
             if (focusCoroutine != null)
             {
                 StopCoroutine(focusCoroutine);
@@ -76,6 +96,16 @@ namespace GalgameFramework
             {
                 inputField.onEndEdit.RemoveListener(HandleEndEdit);
                 inputField.onEndEdit.AddListener(HandleEndEdit);
+                inputField.onValueChanged.RemoveListener(HandleInputValueChanged);
+                inputField.onValueChanged.AddListener(HandleInputValueChanged);
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (inlineModeActive)
+            {
+                ApplyInlineElementRects();
             }
         }
 
@@ -126,6 +156,7 @@ namespace GalgameFramework
             if (inputField != null)
             {
                 inputField.characterLimit = 0;
+                inputField.contentType = InputField.ContentType.Standard;
                 var fieldRect = inputField.transform as RectTransform;
                 if (fieldRect != null)
                 {
@@ -155,6 +186,8 @@ namespace GalgameFramework
                     placeholder.color = new Color(0.45f, 0.45f, 0.45f, 0.8f);
                 }
             }
+
+            SetInlineDigitsVisible(false);
 
             if (submitButton != null)
             {
@@ -198,15 +231,8 @@ namespace GalgameFramework
 
             if (inputField != null)
             {
-                inputField.characterLimit = 8;
-                var fieldRect = inputField.transform as RectTransform;
-                if (fieldRect != null)
-                {
-                    fieldRect.anchorMin = new Vector2(0.08f, 0.55f);
-                    fieldRect.anchorMax = new Vector2(0.76f, 0.90f);
-                    fieldRect.offsetMin = Vector2.zero;
-                    fieldRect.offsetMax = Vector2.zero;
-                }
+                inputField.characterLimit = 4;
+                inputField.contentType = InputField.ContentType.IntegerNumber;
 
                 var fieldImage = inputField.GetComponent<Image>();
                 if (fieldImage != null)
@@ -217,9 +243,9 @@ namespace GalgameFramework
 
                 if (inputField.textComponent != null)
                 {
-                    inputField.textComponent.fontSize = 86;
+                    inputField.textComponent.fontSize = 1;
                     inputField.textComponent.alignment = TextAnchor.MiddleCenter;
-                    inputField.textComponent.color = new Color(0.02f, 0.02f, 0.02f, 1f);
+                    inputField.textComponent.color = Color.clear;
                 }
 
                 if (inputField.placeholder is Text placeholder)
@@ -230,15 +256,6 @@ namespace GalgameFramework
 
             if (submitButton != null)
             {
-                var buttonRect = submitButton.transform as RectTransform;
-                if (buttonRect != null)
-                {
-                    buttonRect.anchorMin = new Vector2(0.72f, 0.54f);
-                    buttonRect.anchorMax = new Vector2(0.94f, 0.76f);
-                    buttonRect.offsetMin = Vector2.zero;
-                    buttonRect.offsetMax = Vector2.zero;
-                }
-
                 var buttonImage = submitButton.GetComponent<Image>();
                 if (buttonImage != null)
                 {
@@ -252,6 +269,129 @@ namespace GalgameFramework
                     label.text = string.Empty;
                     label.color = Color.clear;
                 }
+            }
+
+            EnsureInlineDigitTexts();
+            SetInlineDigitsVisible(true);
+            ApplyInlineElementRects();
+            UpdateInlineDigits(inputField != null ? inputField.text : string.Empty);
+        }
+
+        private void ApplyInlineElementRects()
+        {
+            if (inputField != null)
+            {
+                ApplyInlineRect(inputField.transform as RectTransform, InlineInputRect);
+            }
+
+            if (submitButton != null)
+            {
+                ApplyInlineRect(submitButton.transform as RectTransform, InlineSubmitRect);
+            }
+
+            if (inlineDigitTexts == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < inlineDigitTexts.Length && i < InlineDigitRects.Length; i++)
+            {
+                if (inlineDigitTexts[i] != null)
+                {
+                    ApplyInlineRect(inlineDigitTexts[i].rectTransform, InlineDigitRects[i]);
+                }
+            }
+        }
+
+        private void ApplyInlineRect(RectTransform target, Rect normalizedRect)
+        {
+            var root = transform as RectTransform;
+            if (target == null || root == null)
+            {
+                return;
+            }
+
+            var rootRect = root.rect;
+            var rootWidth = Mathf.Max(1f, rootRect.width);
+            var rootHeight = Mathf.Max(1f, rootRect.height);
+            var rootAspect = rootWidth / rootHeight;
+
+            var imageWidth = rootWidth;
+            var imageHeight = rootHeight;
+            var imageX = 0f;
+            var imageY = 0f;
+
+            if (rootAspect > InlineImageAspect)
+            {
+                imageWidth = imageHeight * InlineImageAspect;
+                imageX = (rootWidth - imageWidth) * 0.5f;
+            }
+            else
+            {
+                imageHeight = imageWidth / InlineImageAspect;
+                imageY = (rootHeight - imageHeight) * 0.5f;
+            }
+
+            target.anchorMin = Vector2.zero;
+            target.anchorMax = Vector2.zero;
+            target.pivot = Vector2.zero;
+            target.anchoredPosition = new Vector2(
+                imageX + normalizedRect.x * imageWidth,
+                imageY + normalizedRect.y * imageHeight);
+            target.sizeDelta = new Vector2(normalizedRect.width * imageWidth, normalizedRect.height * imageHeight);
+        }
+
+        private void EnsureInlineDigitTexts()
+        {
+            if (inlineDigitTexts != null && inlineDigitTexts.Length == InlineDigitRects.Length)
+            {
+                return;
+            }
+
+            inlineDigitTexts = new Text[InlineDigitRects.Length];
+            for (var i = 0; i < inlineDigitTexts.Length; i++)
+            {
+                var digitObject = new GameObject($"InlineDigit_{i + 1}", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+                digitObject.transform.SetParent(transform, false);
+
+                var digitText = digitObject.GetComponent<Text>();
+                digitText.alignment = TextAnchor.MiddleCenter;
+                digitText.fontSize = 84;
+                digitText.color = new Color(0.02f, 0.02f, 0.02f, 1f);
+                digitText.raycastTarget = false;
+                digitText.supportRichText = false;
+                GalgameFontUtility.Apply(digitText, GalgameFontRole.Regular, 1f);
+                inlineDigitTexts[i] = digitText;
+            }
+        }
+
+        private void SetInlineDigitsVisible(bool visible)
+        {
+            if (inlineDigitTexts == null)
+            {
+                return;
+            }
+
+            foreach (var digitText in inlineDigitTexts)
+            {
+                if (digitText != null)
+                {
+                    digitText.gameObject.SetActive(visible);
+                }
+            }
+        }
+
+        private void UpdateInlineDigits(string value)
+        {
+            if (inlineDigitTexts == null)
+            {
+                return;
+            }
+
+            value = value ?? string.Empty;
+            for (var i = 0; i < inlineDigitTexts.Length; i++)
+            {
+                inlineDigitTexts[i].text = i < value.Length ? value[i].ToString() : string.Empty;
             }
         }
 
@@ -316,6 +456,11 @@ namespace GalgameFramework
             {
                 HandleSubmit();
             }
+        }
+
+        private void HandleInputValueChanged(string value)
+        {
+            UpdateInlineDigits(value);
         }
 
         private void HandleSubmit()
