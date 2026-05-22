@@ -17,6 +17,7 @@ MonoBehaviour:
   backgroundResourcePath: Galgame/Backgrounds
   characterResourcePath: Galgame/Characters
   cgResourcePath: Galgame/CG
+  characterPresentationConfigPath: Galgame/Config/CharacterPortraitConfig
   bgmResourcePath: Galgame/Audio/BGM
   sfxResourcePath: Galgame/Audio/SFX
   defaultLettersPerSecond: 45

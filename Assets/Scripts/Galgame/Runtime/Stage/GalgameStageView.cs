@@ -17,11 +17,13 @@ namespace GalgameFramework
 
         private readonly Dictionary<string, Image> characterImages = new Dictionary<string, Image>();
         private GalgameConfig config;
+        private GalgameCharacterPresentationConfig presentationConfig;
         private Coroutine backgroundFadeCoroutine;
 
-        public void Initialize(GalgameConfig runtimeConfig)
+        public void Initialize(GalgameConfig runtimeConfig, GalgameCharacterPresentationConfig characterPresentationConfig = null)
         {
             config = runtimeConfig;
+            presentationConfig = characterPresentationConfig;
             EnsureFadeOverlay();
             SetFadeOverlayAlpha(0f);
 
@@ -160,12 +162,18 @@ namespace GalgameFramework
                 return;
             }
 
+            if (!ShouldShowOnStage(actor))
+            {
+                HideCharacter(actor);
+                return;
+            }
+
             var image = GetOrCreateCharacterImage(actor);
             var sprite = LoadSprite(config.characterResourcePath, resourceKey);
             image.sprite = sprite;
             image.color = sprite != null ? Color.white : Color.clear;
             image.gameObject.SetActive(sprite != null);
-            ApplyCharacterPosition(image.rectTransform, position);
+            ApplyCharacterPosition(image.rectTransform, actor, position);
             image.transform.SetAsLastSibling();
         }
 
@@ -173,6 +181,12 @@ namespace GalgameFramework
         {
             if (string.IsNullOrWhiteSpace(actor))
             {
+                return;
+            }
+
+            if (!ShouldShowOnStage(actor))
+            {
+                HideCharacter(actor);
                 return;
             }
 
@@ -192,7 +206,7 @@ namespace GalgameFramework
                 image.gameObject.SetActive(pair.Key == actor && image.sprite != null);
                 if (pair.Key == actor)
                 {
-                    ApplyCharacterPosition(image.rectTransform, "center");
+                    ApplyCharacterPosition(image.rectTransform, actor, ResolveFocusStagePosition(actor));
                     image.transform.SetAsLastSibling();
                 }
             }
@@ -257,13 +271,17 @@ namespace GalgameFramework
             return image;
         }
 
-        private void ApplyCharacterPosition(RectTransform rect, string position)
+        private void ApplyCharacterPosition(RectTransform rect, string actor, string position)
         {
+            var layout = presentationConfig != null
+                ? presentationConfig.ResolveStageLayout(actor, position, centeredCharacterSize, centeredCharacterYOffset)
+                : GalgameStagePortraitLayout.Create("center", 0f, centeredCharacterYOffset, centeredCharacterSize.x, centeredCharacterSize.y);
+
             rect.anchorMin = new Vector2(0.5f, 0f);
             rect.anchorMax = new Vector2(0.5f, 0f);
             rect.pivot = new Vector2(0.5f, 0f);
-            rect.sizeDelta = centeredCharacterSize;
-            rect.anchoredPosition = new Vector2(0f, centeredCharacterYOffset);
+            rect.sizeDelta = new Vector2(Mathf.Max(1f, layout.width), Mathf.Max(1f, layout.height));
+            rect.anchoredPosition = new Vector2(layout.x, layout.y);
         }
 
         private Sprite LoadSprite(string root, string resourceKey)
@@ -291,6 +309,16 @@ namespace GalgameFramework
             }
 
             return $"{root.TrimEnd('/')}/{key.TrimStart('/')}";
+        }
+
+        private bool ShouldShowOnStage(string actor)
+        {
+            return presentationConfig == null || presentationConfig.ShouldShowOnStage(actor);
+        }
+
+        private string ResolveFocusStagePosition(string actor)
+        {
+            return presentationConfig != null ? presentationConfig.ResolveFocusStagePosition(actor) : "center";
         }
     }
 }

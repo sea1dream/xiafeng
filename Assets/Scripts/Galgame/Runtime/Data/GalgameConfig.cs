@@ -13,6 +13,7 @@ namespace GalgameFramework
         public string backgroundResourcePath = "Galgame/Backgrounds";
         public string characterResourcePath = "Galgame/Characters";
         public string cgResourcePath = "Galgame/CG";
+        public string characterPresentationConfigPath = "Galgame/Config/CharacterPortraitConfig";
         public string bgmResourcePath = "Galgame/Audio/BGM";
         public string sfxResourcePath = "Galgame/Audio/SFX";
 

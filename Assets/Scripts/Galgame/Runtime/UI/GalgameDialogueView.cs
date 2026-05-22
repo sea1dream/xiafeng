@@ -114,6 +114,11 @@ namespace GalgameFramework
 
         public void SetSpeakerPortrait(Sprite portrait)
         {
+            SetSpeakerPortrait(portrait, null);
+        }
+
+        public void SetSpeakerPortrait(Sprite portrait, GalgameDialoguePortraitLayout layout)
+        {
             EnsureVisualSetup();
             if (speakerPortraitRoot == null || speakerPortraitImage == null)
             {
@@ -122,6 +127,7 @@ namespace GalgameFramework
 
             var hasPortrait = portrait != null;
             speakerPortraitImage.sprite = portrait;
+            ApplySpeakerPortraitLayout(layout);
             speakerPortraitImage.color = hasPortrait ? Color.white : Color.clear;
             speakerPortraitRoot.gameObject.SetActive(hasPortrait);
             speakerPortraitImage.gameObject.SetActive(hasPortrait);
@@ -315,11 +321,6 @@ namespace GalgameFramework
             }
 
             speakerPortraitRoot.SetAsFirstSibling();
-            speakerPortraitRoot.anchorMin = new Vector2(0f, 0f);
-            speakerPortraitRoot.anchorMax = new Vector2(0f, 0f);
-            speakerPortraitRoot.pivot = new Vector2(0f, 0f);
-            speakerPortraitRoot.anchoredPosition = new Vector2(60f, 6f);
-            speakerPortraitRoot.sizeDelta = new Vector2(330f, 300f);
 
             if (speakerPortraitRoot.GetComponent<RectMask2D>() == null)
             {
@@ -349,12 +350,7 @@ namespace GalgameFramework
                 }
             }
 
-            var imageRect = speakerPortraitImage.rectTransform;
-            imageRect.anchorMin = new Vector2(0.5f, 1f);
-            imageRect.anchorMax = new Vector2(0.5f, 1f);
-            imageRect.pivot = new Vector2(0.5f, 1f);
-            imageRect.anchoredPosition = new Vector2(0f, 16f);
-            imageRect.sizeDelta = new Vector2(500f, 790f);
+            ApplySpeakerPortraitLayout(GalgameDialoguePortraitLayout.CreateDefault());
             speakerPortraitImage.preserveAspect = true;
             speakerPortraitImage.raycastTarget = false;
 
@@ -362,6 +358,31 @@ namespace GalgameFramework
             speakerPortraitImage.color = hasPortrait ? Color.white : Color.clear;
             speakerPortraitRoot.gameObject.SetActive(hasPortrait);
             speakerPortraitImage.gameObject.SetActive(hasPortrait);
+        }
+
+        private void ApplySpeakerPortraitLayout(GalgameDialoguePortraitLayout layout)
+        {
+            if (speakerPortraitRoot == null || speakerPortraitImage == null)
+            {
+                return;
+            }
+
+            var resolved = layout != null && layout.IsValid()
+                ? layout
+                : GalgameDialoguePortraitLayout.CreateDefault();
+
+            speakerPortraitRoot.anchorMin = new Vector2(0f, 0f);
+            speakerPortraitRoot.anchorMax = new Vector2(0f, 0f);
+            speakerPortraitRoot.pivot = new Vector2(0f, 0f);
+            speakerPortraitRoot.anchoredPosition = new Vector2(resolved.rootX, resolved.rootY);
+            speakerPortraitRoot.sizeDelta = new Vector2(Mathf.Max(1f, resolved.rootWidth), Mathf.Max(1f, resolved.rootHeight));
+
+            var imageRect = speakerPortraitImage.rectTransform;
+            imageRect.anchorMin = new Vector2(0.5f, 1f);
+            imageRect.anchorMax = new Vector2(0.5f, 1f);
+            imageRect.pivot = new Vector2(0.5f, 1f);
+            imageRect.anchoredPosition = new Vector2(resolved.imageX, resolved.imageY);
+            imageRect.sizeDelta = new Vector2(Mathf.Max(1f, resolved.imageWidth), Mathf.Max(1f, resolved.imageHeight));
         }
 
         private void ApplyFonts()

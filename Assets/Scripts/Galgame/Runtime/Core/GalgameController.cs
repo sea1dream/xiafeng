@@ -34,6 +34,7 @@ namespace GalgameFramework
         private bool fastTextMode;
         private Coroutine waitCoroutine;
         private Image modalInputBlocker;
+        private GalgameCharacterPresentationConfig characterPresentationConfig;
         private readonly GalgameRuntimeState state = new GalgameRuntimeState();
 
         private const float FastTextMultiplier = 2f;
@@ -300,15 +301,18 @@ namespace GalgameFramework
                     case NovelCommandType.Say:
                         state.AddHistory(command.speaker, command.text, config.maxHistoryLines);
                         SetDialogueAdvanceEnabled(true);
+                        var speakerActor = ResolveSpeakerActor(command.speaker);
                         if (dialogueView != null)
                         {
                             dialogueView.ShowLine(command.speaker, command.text, GetDialogueLettersPerSecond());
-                            dialogueView.SetSpeakerPortrait(ResolveSpeakerPortrait(command.speaker));
+                            dialogueView.SetSpeakerPortrait(
+                                ResolveSpeakerPortrait(speakerActor),
+                                ResolveSpeakerPortraitLayout(speakerActor));
                         }
 
                         if (stageView != null)
                         {
-                            stageView.FocusCharacter(ResolveSpeakerActor(command.speaker));
+                            stageView.FocusCharacter(speakerActor);
                         }
                         return;
 
@@ -867,9 +871,8 @@ namespace GalgameFramework
             return string.Empty;
         }
 
-        private Sprite ResolveSpeakerPortrait(string speaker)
+        private Sprite ResolveSpeakerPortrait(string actor)
         {
-            var actor = ResolveSpeakerActor(speaker);
             if (string.IsNullOrWhiteSpace(actor))
             {
                 return null;
@@ -889,42 +892,29 @@ namespace GalgameFramework
                 return Resources.Load<Sprite>($"{config.characterResourcePath}/{character.resourceKey}");
             }
 
+            var defaultPortraitKey = characterPresentationConfig != null
+                ? characterPresentationConfig.ResolveDefaultPortraitKey(actor)
+                : string.Empty;
+            if (!string.IsNullOrWhiteSpace(defaultPortraitKey))
+            {
+                return Resources.Load<Sprite>($"{config.characterResourcePath}/{defaultPortraitKey}");
+            }
+
             return null;
         }
 
-        private static string ResolveSpeakerActor(string speaker)
+        private GalgameDialoguePortraitLayout ResolveSpeakerPortraitLayout(string actor)
         {
-            if (string.IsNullOrWhiteSpace(speaker))
-            {
-                return string.Empty;
-            }
+            return characterPresentationConfig != null
+                ? characterPresentationConfig.ResolveDialogueLayout(actor)
+                : GalgameDialoguePortraitLayout.CreateDefault();
+        }
 
-            if (speaker.Contains("晓语"))
-            {
-                return "xiaoyu";
-            }
-
-            if (speaker.Contains("小满"))
-            {
-                return "xiaoman";
-            }
-
-            if (speaker.Contains("管理员"))
-            {
-                return "librarian";
-            }
-
-            if (speaker.Contains("守夜人"))
-            {
-                return "watchman";
-            }
-
-            if (speaker.Contains("同学"))
-            {
-                return "classmate";
-            }
-
-            return string.Empty;
+        private string ResolveSpeakerActor(string speaker)
+        {
+            return characterPresentationConfig != null
+                ? characterPresentationConfig.ResolveActorBySpeaker(speaker)
+                : string.Empty;
         }
 
         private void EnsureReferences()
@@ -938,6 +928,8 @@ namespace GalgameFramework
             {
                 config = GalgameConfig.CreateRuntimeDefault();
             }
+
+            characterPresentationConfig = GalgameCharacterPresentationConfig.Load(config.characterPresentationConfigPath);
 
             if (dialogueView == null)
             {
@@ -1001,7 +993,7 @@ namespace GalgameFramework
 
             if (stageView != null)
             {
-                stageView.Initialize(config);
+                stageView.Initialize(config, characterPresentationConfig);
             }
             else
             {

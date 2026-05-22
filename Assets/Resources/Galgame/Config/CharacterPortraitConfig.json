@@ -1,0 +1,112 @@
+{
+  "configVersion": "1",
+  "stagePositions": [
+    { "id": "farleft", "x": -620, "y": -260, "width": 728, "height": 1260 },
+    { "id": "left", "x": -360, "y": -260, "width": 728, "height": 1260 },
+    { "id": "center", "x": 0, "y": -260, "width": 728, "height": 1260 },
+    { "id": "right", "x": 360, "y": -260, "width": 728, "height": 1260 },
+    { "id": "farright", "x": 620, "y": -260, "width": 728, "height": 1260 }
+  ],
+  "dialoguePortraitDefault": {
+    "rootX": 60,
+    "rootY": 6,
+    "rootWidth": 330,
+    "rootHeight": 300,
+    "imageX": 0,
+    "imageY": 16,
+    "imageWidth": 500,
+    "imageHeight": 790
+  },
+  "characters": [
+    {
+      "actor": "xiaoman",
+      "speakerAliases": [ "小满", "林小满" ],
+      "defaultPortraitKey": "xiaoman_talk",
+      "showOnStage": false,
+      "focusStagePosition": "center",
+      "stageLayouts": [],
+      "dialoguePortrait": {
+        "rootX": 60,
+        "rootY": 6,
+        "rootWidth": 330,
+        "rootHeight": 300,
+        "imageX": 0,
+        "imageY": 16,
+        "imageWidth": 500,
+        "imageHeight": 790
+      }
+    },
+    {
+      "actor": "xiaoyu",
+      "speakerAliases": [ "晓语", "苏晓语" ],
+      "defaultPortraitKey": "xiaoyu_neutral",
+      "showOnStage": true,
+      "focusStagePosition": "center",
+      "stageLayouts": [],
+      "dialoguePortrait": {
+        "rootX": 60,
+        "rootY": 6,
+        "rootWidth": 330,
+        "rootHeight": 300,
+        "imageX": 0,
+        "imageY": 16,
+        "imageWidth": 500,
+        "imageHeight": 790
+      }
+    },
+    {
+      "actor": "classmate",
+      "speakerAliases": [ "同学", "女同学" ],
+      "defaultPortraitKey": "classmate_girl",
+      "showOnStage": true,
+      "focusStagePosition": "center",
+      "stageLayouts": [],
+      "dialoguePortrait": {
+        "rootX": 60,
+        "rootY": 6,
+        "rootWidth": 330,
+        "rootHeight": 300,
+        "imageX": 0,
+        "imageY": 16,
+        "imageWidth": 500,
+        "imageHeight": 790
+      }
+    },
+    {
+      "actor": "librarian",
+      "speakerAliases": [ "管理员", "图书馆管理员" ],
+      "defaultPortraitKey": "library_admin",
+      "showOnStage": true,
+      "focusStagePosition": "center",
+      "stageLayouts": [],
+      "dialoguePortrait": {
+        "rootX": 60,
+        "rootY": 6,
+        "rootWidth": 330,
+        "rootHeight": 300,
+        "imageX": 0,
+        "imageY": 16,
+        "imageWidth": 500,
+        "imageHeight": 790
+      }
+    },
+    {
+      "actor": "watchman",
+      "speakerAliases": [ "守夜人", "记忆守夜人" ],
+      "defaultPortraitKey": "watchman_cold",
+      "showOnStage": true,
+      "focusStagePosition": "center",
+      "stageLayouts": [],
+      "dialoguePortrait": {
+        "rootX": 60,
+        "rootY": 6,
+        "rootWidth": 330,
+        "rootHeight": 300,
+        "imageX": 0,
+        "imageY": 16,
+        "imageWidth": 500,
+        "imageHeight": 790
+      }
+    }
+  ]
+}
