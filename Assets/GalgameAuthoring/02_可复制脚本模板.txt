@@ -1,0 +1,91 @@
+【新场景模板】
+
+# scene_id
+@clear
+@objective "这里写当前目标"
+@progress "记忆值 55/60 | 记忆碎片 0/6 | 归位进度 0%"
+@bg background_key
+系统: 这里写进入场景的旁白。
+角色名: 这里写角色对白。
+@choice "选项一" -> scene_option_1
+@choice "选项二" -> scene_option_2
+
+# scene_option_1
+系统: 选项一后的结果。
+@jump scene_id
+
+# scene_option_2
+系统: 选项二后的结果。
+@jump next_scene
+
+
+【调查热点模板】
+
+# investigate_hub
+@clear
+@objective "点击画面中的线索区域"
+@bg background_key
+系统: 这里可以写一句提示，也可以不写。
+@hotspot "线索A" 0.10 0.20 0.20 0.20 -> clue_a
+@hotspot "线索B" 0.60 0.30 0.20 0.25 -> clue_b
+
+# clue_a
+系统: 玩家点击线索A后看到的内容。
+@set clue_a true
+@jump investigate_hub
+
+# clue_b
+系统: 玩家点击线索B后看到的内容。
+@set clue_b true
+@jump investigate_hub
+
+
+【密码箱模板：先点图，再输入】
+
+# password_view
+@objective "点击密码箱锁扣"
+@cg password_box
+@hotspot "密码箱锁扣" 0.69 0.04 0.28 0.36 -> password_input
+
+# password_input
+@cg password_box_input
+@input "密码提示文字" 1234 password_success password_wrong
+
+# password_wrong
+@cg password_box_focus
+系统: 密码错误，锁扣轻轻弹回。
+@jump password_view
+
+# password_success
+@cg password_box_focus
+系统: 咔嗒一声，密码箱打开了。
+@jump next_scene
+
+
+【角色登场模板】
+
+@char xiaoman xiaoman_talk center
+小满: 我在画面中间说话。
+@char xiaoyu xiaoyu_smile right
+苏晓语: 我在画面右侧回应。
+@hide xiaoyu
+
+
+【条件解锁模板】
+
+# lock_hub
+@objective "先调查两个线索，再打开密码锁"
+@bg desk
+@hotspot "线索A" 0.10 0.20 0.20 0.20 -> clue_a
+@hotspot "线索B" 0.60 0.30 0.20 0.25 -> clue_b
+@hotspot "密码锁" 0.30 0.06 0.30 0.20 -> password_view if clue_a == true
+
+# clue_a
+系统: 获得第一条线索。
+@set clue_a true
+@jump lock_hub
+
+# clue_b
+系统: 获得第二条线索。
+@set clue_b true
+@jump lock_hub
