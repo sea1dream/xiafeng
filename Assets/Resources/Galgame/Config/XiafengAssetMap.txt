@@ -18,6 +18,7 @@
 - xiaoyu_neutral / xiaoyu_smile / xiaoyu_surprised / xiaoyu_unhappy = 苏晓语
 - watchman_cold / watchman_smile / watchman_surprised = 记忆守夜人
 - classmate_girl = 女同学
+- library_admin = 图书馆管理员，用于第二章图书馆问答，和记忆守夜人分开显示
 
 CG：
 - memory_contract_full = 新素材，完整记忆契约CG，用于契约揭露和终局
@@ -25,6 +26,9 @@ CG：
 - sticky_note_truth = 新素材，17岁留言便签，用于第一章“卖掉青春”真相揭露
 - memory_fragment = 新素材，记忆碎片视觉，用于图书馆、操场、走廊等碎片归位节点
 - password_box_open = 新素材，密码箱打开，用于第五章小卖部三层密码盒打开
+- password_box = 密码箱完整画面，用于第五章小卖部密码盒调查
+- password_box_input = 密码箱输入画面，用于第五章密码输入前的聚焦展示
+- password_box_focus = 密码箱点击/打开反馈，用于第五章密码盒成功开启
 
 UI：
 - save_screen = 存档界面/存档图.jpg，用于存档与读档界面背景

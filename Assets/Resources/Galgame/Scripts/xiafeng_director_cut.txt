@@ -137,7 +137,7 @@
 @objective "进入图书馆深处，找到 X-G-3 的含义"
 @bg library_shelves
 系统: 图书馆深处的书架被夕阳照得像一条封闭的走廊。
-@char watchman watchman_cold right
+@char librarian library_admin right
 管理员: 你终于来了。我知道你会回来。
 小满: 五年？你认识我？
 管理员: 深处书架，只有老常客能进。你以前天天来，和苏晓语一起。
@@ -158,7 +158,7 @@
 @jump library_hub
 
 # library_hub
-@hide watchman
+@hide librarian
 @objective "调查图书馆五个线索，推导书架坐标"
 @bg library_shelves
 @choice "查看借阅卡" -> lib_card
@@ -233,7 +233,7 @@
 @jump basement_enter
 
 # basement_input
-@input "灯阵顺序：画笔/蝴蝶/酸奶/星星/胶囊/风" 画笔蝴蝶酸奶星星胶囊风 basement_unlock basement_wrong
+@input "灯阵顺序：1画笔 2蝴蝶 3酸奶 4星星 5胶囊 6风" 123456 basement_unlock basement_wrong
 
 # basement_wrong
 系统: 灯阵亮到一半又全部熄灭。你把“封印”和“等待”的顺序弄错了。
@@ -281,7 +281,7 @@
 @jump playground_enter
 
 # playground_real
-@input "影子踩踏顺序：左三右四" 左左左右右右右 playground_unlock playground_wrong
+@input "影子踩踏顺序：左=1 右=2，左三右四" 1112222 playground_unlock playground_wrong
 
 # playground_wrong
 系统: 影子被你踩乱，光斑重新归位。
@@ -305,6 +305,7 @@
 @progress "记忆值 35/60 | 记忆碎片 4/6 | 归位进度 64%"
 @objective "用零食账单推导三层密码盒"
 @bg desk_alt
+@cg password_box
 系统: 小卖部收银台上有一个三层密码盒。
 系统: 记账本：草莓酸奶 12 元，橘子糖 7 元，极光贴纸 17 元。
 系统: 墙上日历：6 月 21 日，夏至。
@@ -316,6 +317,7 @@
 @jump shop_enter
 
 # shop_input
+@cg password_box_input
 @input "三层密码盒：相遇12、约定7、牺牲17" 12717 shop_unlock shop_wrong
 
 # shop_wrong
@@ -327,7 +329,7 @@
 @objective "把契约残页与走廊公告栏的照片拼回真实时间线"
 @set memory_5 true
 系统: 密码盒打开。获得【记忆捐献契约残页】。
-@cg password_box_open
+@cg password_box_focus
 系统: 签名是林小满，但最后一笔像是晓语帮她扶着手写完的。
 @clear
 @cg memory_contract_full

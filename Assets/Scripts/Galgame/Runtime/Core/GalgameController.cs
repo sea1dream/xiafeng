@@ -717,7 +717,12 @@ namespace GalgameFramework
                 return "xiaoman";
             }
 
-            if (speaker.Contains("守夜人") || speaker.Contains("管理员"))
+            if (speaker.Contains("管理员"))
+            {
+                return "librarian";
+            }
+
+            if (speaker.Contains("守夜人"))
             {
                 return "watchman";
             }
