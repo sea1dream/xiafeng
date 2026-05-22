@@ -142,10 +142,7 @@ namespace GalgameFramework
             currentIndex = Mathf.Clamp(data.commandIndex, 0, Mathf.Max(0, script.Count - 1));
             SetDialogueAdvanceEnabled(true);
             SetModalInputBlockerActive(false, null);
-            if (statusView != null)
-            {
-                statusView.Clear();
-            }
+            RestoreStatusFromSave(data);
 
             if (stageView != null)
             {
@@ -772,7 +769,9 @@ namespace GalgameFramework
                     : scriptResourcePath,
                 commandIndex = currentIndex,
                 backgroundKey = state.CurrentBackgroundKey,
-                cgKey = state.CurrentCgKey
+                cgKey = state.CurrentCgKey,
+                objectiveText = statusView != null ? statusView.CurrentObjective : string.Empty,
+                progressText = statusView != null ? statusView.CurrentProgress : string.Empty
             };
             data.thumbnailResourcePath = ResolveThumbnailResourcePath(data);
 
@@ -796,6 +795,51 @@ namespace GalgameFramework
             }
 
             return data;
+        }
+
+        private void RestoreStatusFromSave(GalgameSaveData data)
+        {
+            if (statusView == null)
+            {
+                return;
+            }
+
+            var objective = data != null ? data.objectiveText : string.Empty;
+            var progress = data != null ? data.progressText : string.Empty;
+
+            if (string.IsNullOrWhiteSpace(objective) || string.IsNullOrWhiteSpace(progress))
+            {
+                ResolveStatusBeforeIndex(currentIndex, ref objective, ref progress);
+            }
+
+            statusView.Restore(objective, progress);
+        }
+
+        private void ResolveStatusBeforeIndex(int index, ref string objective, ref string progress)
+        {
+            if (script == null || script.Count == 0)
+            {
+                return;
+            }
+
+            var safeIndex = Mathf.Clamp(index, 0, script.Count - 1);
+            for (var i = safeIndex; i >= 0; i--)
+            {
+                var command = script[i];
+                if (string.IsNullOrWhiteSpace(objective) && command.type == NovelCommandType.Objective)
+                {
+                    objective = command.text;
+                }
+                else if (string.IsNullOrWhiteSpace(progress) && command.type == NovelCommandType.Progress)
+                {
+                    progress = command.text;
+                }
+
+                if (!string.IsNullOrWhiteSpace(objective) && !string.IsNullOrWhiteSpace(progress))
+                {
+                    return;
+                }
+            }
         }
 
         private static string ResolveThumbnailResourcePath(GalgameSaveData data)
