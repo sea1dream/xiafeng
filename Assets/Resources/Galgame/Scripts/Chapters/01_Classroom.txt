@@ -15,9 +15,9 @@
 @jump classroom_investigate
 
 # classroom_investigate
-@hotspot "调查黑板" 0.24 0.58 0.50 0.25 -> c1_blackboard if c1_blackboard != true
-@hotspot "调查课本扉页" 0.42 0.00 0.18 0.18 -> c1_book if c1_book != true
-@hotspot "调查同桌笔记" 0.67 0.25 0.15 0.34 -> c1_notebook if c1_notebook != true
+@hotspot "调查黑板" 0.20 0.50 0.62 0.36 -> c1_blackboard
+@hotspot "调查课本扉页" 0.42 0.00 0.18 0.18 -> c1_book
+@hotspot "调查同桌笔记" 0.67 0.25 0.15 0.34 -> c1_notebook
 
 # classroom_ready_password
 系统: 三处线索拼在一起，像把抽屉锁上的雾气一点点擦开。
