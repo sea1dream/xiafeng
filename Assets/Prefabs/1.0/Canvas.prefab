@@ -131,8 +131,8 @@ MonoBehaviour:
   fadeOverlayImage: {fileID: 6699667252229112216}
   characterLayer: {fileID: 1620667504176056603}
   sceneFadeDuration: 0.45
-  centeredCharacterSize: {x: 520, y: 900}
-  centeredCharacterYOffset: -40
+  centeredCharacterSize: {x: 728, y: 1260}
+  centeredCharacterYOffset: -260
 --- !u!1 &612762551108079688
 GameObject:
   m_ObjectHideFlags: 0
@@ -1202,7 +1202,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 230}
+  m_SizeDelta: {x: -240, y: 300}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &417974729264074589
 CanvasRenderer:

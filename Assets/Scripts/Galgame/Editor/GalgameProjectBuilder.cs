@@ -193,8 +193,8 @@ namespace GalgameFramework.Editor
             var stageRoot = CreateRect("Stage", parent);
             Stretch(stageRoot);
             var stageView = stageRoot.gameObject.AddComponent<GalgameStageView>();
-            stageView.centeredCharacterSize = new Vector2(520f, 900f);
-            stageView.centeredCharacterYOffset = -40f;
+            stageView.centeredCharacterSize = new Vector2(728f, 1260f);
+            stageView.centeredCharacterYOffset = -260f;
 
             var background = CreateRect("Background", stageRoot);
             Stretch(background);
@@ -280,7 +280,7 @@ namespace GalgameFramework.Editor
             panel.anchorMin = new Vector2(0f, 0f);
             panel.anchorMax = new Vector2(1f, 0f);
             panel.pivot = new Vector2(0.5f, 0f);
-            panel.sizeDelta = new Vector2(0f, 300f);
+            panel.sizeDelta = new Vector2(-240f, 300f);
             panel.anchoredPosition = Vector2.zero;
 
             var panelImage = panel.gameObject.AddComponent<Image>();
@@ -302,7 +302,7 @@ namespace GalgameFramework.Editor
             namePlate.anchorMin = new Vector2(0f, 1f);
             namePlate.anchorMax = new Vector2(0f, 1f);
             namePlate.pivot = new Vector2(0f, 0f);
-            namePlate.anchoredPosition = new Vector2(340f, -8f);
+            namePlate.anchoredPosition = new Vector2(340f, -32f);
             namePlate.sizeDelta = new Vector2(190f, 54f);
 
             var namePlateImage = namePlate.gameObject.AddComponent<Image>();

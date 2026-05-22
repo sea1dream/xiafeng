@@ -10,6 +10,7 @@ namespace GalgameFramework
         private const string DialogueFrameResourcePath = "Galgame/UI/dialogue_frame";
         private const string NamePlateResourcePath = "Galgame/UI/name_plate";
         private const float DialoguePanelHeight = 300f;
+        private const float DialoguePanelHorizontalInset = 120f;
 
         public Text speakerText;
         public Text bodyText;
@@ -186,7 +187,7 @@ namespace GalgameFramework
                 rect.anchorMax = new Vector2(1f, 0f);
                 rect.pivot = new Vector2(0.5f, 0f);
                 rect.anchoredPosition = Vector2.zero;
-                rect.sizeDelta = new Vector2(0f, DialoguePanelHeight);
+                rect.sizeDelta = new Vector2(-DialoguePanelHorizontalInset * 2f, DialoguePanelHeight);
             }
 
             if (dialoguePanelImage == null)
@@ -240,7 +241,7 @@ namespace GalgameFramework
             plateRect.anchorMin = new Vector2(0f, 1f);
             plateRect.anchorMax = new Vector2(0f, 1f);
             plateRect.pivot = new Vector2(0f, 0f);
-            plateRect.anchoredPosition = new Vector2(340f, -8f);
+            plateRect.anchoredPosition = new Vector2(340f, -32f);
             plateRect.sizeDelta = new Vector2(190f, 54f);
             if (namePlateSprite == null)
             {
