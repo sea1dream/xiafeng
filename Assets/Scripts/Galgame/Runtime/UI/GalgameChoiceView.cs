@@ -8,13 +8,16 @@ namespace GalgameFramework
     public sealed class GalgameChoiceView : MonoBehaviour
     {
         private const string ChoiceButtonResourcePath = "Galgame/UI/choice_button";
+        private const string ChoiceFrameResourcePath = "Galgame/UI/choice_frame";
         private static readonly Vector2 ChoiceButtonSize = new Vector2(556f, 64f);
+        private static readonly Vector2 ChoiceFrameSize = new Vector2(556f, 300f);
 
         public Transform buttonRoot;
         public Button choiceButtonPrefab;
 
         private Action<NovelChoice> onChoiceSelected;
         private Sprite choiceButtonSprite;
+        private Sprite choiceFrameSprite;
 
         public void ShowChoices(IReadOnlyList<NovelChoice> choices, GalgameRuntimeState state, Action<NovelChoice> onSelected)
         {
@@ -87,7 +90,16 @@ namespace GalgameFramework
                 rootRect.anchorMin = new Vector2(0.5f, 0.5f);
                 rootRect.anchorMax = new Vector2(0.5f, 0.5f);
                 rootRect.pivot = new Vector2(0.5f, 0.5f);
-                rootRect.sizeDelta = new Vector2(ChoiceButtonSize.x, 360f);
+                rootRect.sizeDelta = new Vector2(ChoiceFrameSize.x, 360f);
+            }
+
+            ApplyChoiceFrame();
+
+            var fitter = buttonRoot.GetComponent<ContentSizeFitter>();
+            if (fitter != null)
+            {
+                fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+                fitter.verticalFit = ContentSizeFitter.FitMode.Unconstrained;
             }
 
             var layout = buttonRoot.GetComponent<VerticalLayoutGroup>();
@@ -103,6 +115,39 @@ namespace GalgameFramework
             layout.childControlHeight = false;
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
+        }
+
+        private void ApplyChoiceFrame()
+        {
+            if (buttonRoot == null)
+            {
+                return;
+            }
+
+            var image = buttonRoot.GetComponent<Image>();
+            if (image == null)
+            {
+                image = buttonRoot.gameObject.AddComponent<Image>();
+            }
+
+            if (choiceFrameSprite == null)
+            {
+                choiceFrameSprite = Resources.Load<Sprite>(ChoiceFrameResourcePath);
+            }
+
+            if (choiceFrameSprite != null)
+            {
+                image.sprite = choiceFrameSprite;
+                image.type = Image.Type.Simple;
+                image.preserveAspect = false;
+                image.color = Color.white;
+                image.raycastTarget = false;
+            }
+            else
+            {
+                image.color = Color.clear;
+                image.raycastTarget = false;
+            }
         }
 
         private void ApplyChoiceButtonStyle(Button button)
