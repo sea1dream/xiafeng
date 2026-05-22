@@ -8,6 +8,9 @@ namespace GalgameFramework
         public Text objectiveText;
         public Text progressText;
 
+        public string CurrentObjective { get; private set; }
+        public string CurrentProgress { get; private set; }
+
         private void Awake()
         {
             ApplyFonts();
@@ -21,19 +24,27 @@ namespace GalgameFramework
         public void SetObjective(string objective)
         {
             ApplyFonts();
+            CurrentObjective = objective ?? string.Empty;
             if (objectiveText != null)
             {
-                objectiveText.text = string.IsNullOrWhiteSpace(objective) ? string.Empty : $"目标：{objective}";
+                objectiveText.text = string.IsNullOrWhiteSpace(CurrentObjective) ? string.Empty : $"目标：{CurrentObjective}";
             }
         }
 
         public void SetProgress(string progress)
         {
             ApplyFonts();
+            CurrentProgress = progress ?? string.Empty;
             if (progressText != null)
             {
-                progressText.text = string.IsNullOrWhiteSpace(progress) ? string.Empty : progress;
+                progressText.text = string.IsNullOrWhiteSpace(CurrentProgress) ? string.Empty : CurrentProgress;
             }
+        }
+
+        public void Restore(string objective, string progress)
+        {
+            SetObjective(objective);
+            SetProgress(progress);
         }
 
         public void Clear()

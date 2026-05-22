@@ -17,6 +17,8 @@ namespace GalgameFramework
         public int commandIndex;
         public string backgroundKey;
         public string cgKey;
+        public string objectiveText;
+        public string progressText;
         public string savedAt;
         public string thumbnailResourcePath;
         public List<GalgameVariableEntry> variables = new List<GalgameVariableEntry>();
