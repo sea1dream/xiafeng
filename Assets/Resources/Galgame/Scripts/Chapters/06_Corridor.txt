@@ -1,0 +1,35 @@
+﻿# corridor_enter
+@progress "记忆值 30/60 | 记忆碎片 5/6 | 归位进度 80%"
+@objective "完成九宫格时间线拼图"
+@bg corridor
+系统: 公告栏照片被撕成九块。旁边写着：按真实时间线拼回去。
+系统: 小学合影、晓语确诊、寻找守夜人、签字、晓语痊愈、小满昏迷、伪造车祸、暗中守护、夏至等待。
+@choice "查看时间线提示" -> corridor_hint
+@choice "输入九宫格顺序" -> corridor_input
+
+# corridor_hint
+系统: 真实时间线不是车祸开始，而是两个人从相遇开始，一步步走向契约。
+@jump corridor_enter
+
+# corridor_input
+@input "九宫格顺序：从上到下从左到右输入1-9" 123456789 corridor_unlock corridor_wrong
+
+# corridor_wrong
+系统: 照片第三块的位置错了。守夜人的影子在玻璃上晃了一下。
+@jump corridor_enter
+
+# corridor_unlock
+@progress "记忆值 30/60 | 记忆碎片 6/6 | 归位进度 96%"
+@objective "前往校门口，打开终局机关"
+@set memory_6 true
+系统: 完整班级照复原。第六记忆碎片归位。
+@cg memory_fragment
+系统: 车祸是假的。小满不是被撞失忆，而是主动忘记。
+@clear
+@char watchman watchman_cold right
+守夜人: 你已经知道得太多了。
+小满: 还不够。我要知道全部。
+守夜人: 那就去校门口。那里有你不该打开的时光胶囊。
+@hide watchman
+@choice "前往校门口" -> gate_enter
+

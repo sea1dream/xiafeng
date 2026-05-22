@@ -49,7 +49,7 @@
 
 # password_input
 @cg password_box_input
-@input "密码提示文字" 1234 password_success password_wrong
+@input_inline "密码提示文字" 1234 password_success password_wrong
 
 # password_wrong
 @cg password_box_focus

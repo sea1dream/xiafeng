@@ -89,6 +89,7 @@ namespace GalgameFramework
         public string compareValue;
         public string targetLabel;
         public string failureLabel;
+        public bool inlineInput;
         public float duration;
         public readonly List<NovelChoice> choices = new List<NovelChoice>();
         public readonly List<NovelHotspot> hotspots = new List<NovelHotspot>();

@@ -1,0 +1,36 @@
+﻿# shop_enter
+@progress "记忆值 35/60 | 记忆碎片 4/6 | 归位进度 64%"
+@objective "用零食账单推导三层密码盒"
+@bg desk_alt
+@cg password_box
+系统: 小卖部收银台上有一个三层密码盒。
+系统: 记账本：草莓酸奶 12 元，橘子糖 7 元，极光贴纸 17 元。
+系统: 墙上日历：6 月 21 日，夏至。
+@choice "分析三个数字的意义" -> shop_hint
+@choice "输入三层密码" -> shop_input
+
+# shop_hint
+系统: 12 是相遇，7 是约定，17 是牺牲。它们不是价格，是时间。
+@jump shop_enter
+
+# shop_input
+@cg password_box_input
+@input_inline "三层密码盒：相遇12、约定7、牺牲17" 12717 shop_unlock shop_wrong
+
+# shop_wrong
+系统: 密码盒第二层卡住。你漏掉了那个七年的约定。
+@jump shop_enter
+
+# shop_unlock
+@progress "记忆值 35/60 | 记忆碎片 5/6 | 归位进度 80%"
+@objective "把契约残页与走廊公告栏的照片拼回真实时间线"
+@set memory_5 true
+系统: 密码盒打开。获得【记忆捐献契约残页】。
+@cg password_box_focus
+系统: 签名是林小满，但最后一笔像是晓语帮她扶着手写完的。
+@clear
+@cg memory_contract_full
+系统: 这不是一份冷冰冰的合同，而是两个人一起承担的秘密。
+@clear
+@choice "前往走廊公告栏" -> corridor_enter
+

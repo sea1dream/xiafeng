@@ -1,0 +1,72 @@
+﻿# gate_enter
+@progress "记忆值 25/60 | 记忆碎片 6/6 | 归位进度 96%"
+@objective "完成终局三段机关：日期、方向、胶囊密码"
+@bg school_gate
+系统: 校门口马路被迷雾笼罩。中央有时光胶囊安放台。
+系统: 终局机关第一层：捐献日。
+@input "第一层日期密码：6月21日" 0621 gate_date_ok gate_date_wrong
+
+# gate_date_wrong
+系统: 胶囊安放台没有反应。日期被你读反了。
+@jump gate_enter
+
+# gate_date_ok
+系统: 第一层锁打开。雾里出现左右两条路。
+@choice "向左走：真实救援方向" -> gate_left
+@choice "向右走：伪造车祸方向" -> gate_right
+
+# gate_right
+系统: 右侧响起不存在的刹车声。那是被植入的假记忆。
+@jump gate_date_ok
+
+# gate_left
+系统: 你向左走。身体先于记忆做出了选择。
+@input "第三层胶囊密码：相遇12、约定7、牺牲17" 120717 final_contract final_wrong
+
+# final_wrong
+系统: 胶囊裂开一道缝，又重新合上。你还没有把三段时间连起来。
+@jump gate_left
+
+# final_contract
+@progress "记忆值 25/60 | 记忆碎片 6/6 | 归位进度 100%"
+@objective "做出终局抉择"
+@cg memory_contract_full
+系统: 时光胶囊打开。完整契约、晓语七年的日记、小满当年的绝笔信，一起落在你手里。
+小满: 「晓语，我把记忆给你，不是让你愧疚，是让你替我，好好活下去。」
+小满: 「如果有一天我回来了，请不要认我，让我带着空白，平安过完一生。」
+@clear
+@bg campus_day
+@char xiaoyu xiaoyu_unhappy right
+苏晓语: 对不起。我等了你五年，也骗了你五年。
+苏晓语: 如果你现在停下，你可以继续平安地活着。
+@char xiaoman xiaoman_sad left
+小满: 可如果我停下，你会再次失去记忆。
+@choice "记起一切，和晓语一起承担" -> true_end
+@choice "停下归位，让自己平安活下去" -> forget_end
+
+# forget_end
+@objective "结局：遗忘"
+@progress "记忆值 25/60 | 记忆碎片 6/6 | 归位失败"
+@bg campus_night
+@char xiaoyu xiaoyu_neutral right
+系统: 你松开了契约。校园的夕阳变成夜色。
+苏晓语: 这样也好。至少你不会再痛了。
+系统: 她的声音逐渐远去。你的名字重新变得陌生。
+系统: 【遗忘结局：空白平安】
+@end
+
+# true_end
+@objective "真结局：夏风里的我们"
+@progress "记忆值 25/60 | 记忆碎片 6/6 | 归位完成"
+@bg campus_day
+@char xiaoyu xiaoyu_smile right
+@char xiaoman xiaoman_smile left
+小满: 我把记忆给你一次。
+小满: 现在，我要把记忆拿回来，和你一起活下去。
+苏晓语: 那这一次，不许再一个人签字。
+系统: 夏风吹过校园。画背面写着：我忘记你，是为了让你记得我。
+系统: 校园不是现实，是记忆归位的仪式空间。
+系统: 当记忆完整，仪式结束。小满 17 岁，晓语 17 岁，一切重新开始。
+系统: 【真结局：夏风里的我们】
+@end
+

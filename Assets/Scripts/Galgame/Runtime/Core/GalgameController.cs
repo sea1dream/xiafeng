@@ -39,6 +39,8 @@ namespace GalgameFramework
         private const float FastTextMultiplier = 2f;
 
         public GalgameRuntimeState State => state;
+        public string CurrentScriptResourcePath => scriptResourcePath;
+        public int CurrentCommandIndex => currentIndex;
 
         private void Awake()
         {
@@ -197,6 +199,67 @@ namespace GalgameFramework
             return saveService != null && saveService.HasSave(slot);
         }
 
+        public string GetRuntimeVariable(string key)
+        {
+            return state.GetVariable(key);
+        }
+
+        public void SetRuntimeVariable(string key, string value)
+        {
+            state.SetVariable(key, value);
+        }
+
+        public bool TryPlayScriptResource(string resourcePath, string startLabel = null)
+        {
+            if (string.IsNullOrWhiteSpace(resourcePath))
+            {
+                return false;
+            }
+
+            scriptResourcePath = resourcePath;
+            scriptText = Resources.Load<TextAsset>(scriptResourcePath);
+            if (scriptText == null)
+            {
+                Debug.LogError($"Cannot load galgame script. Expected Resources/{scriptResourcePath}.txt");
+                return false;
+            }
+
+            storyEnded = false;
+            state.Clear();
+            script = LoadScript();
+            if (!string.IsNullOrWhiteSpace(startLabel) && script.TryGetLabelIndex(startLabel, out var requestedIndex))
+            {
+                currentIndex = requestedIndex;
+            }
+            else
+            {
+                currentIndex = ResolveStartIndex(script);
+            }
+
+            CloseModalViews();
+            RunUntilInput();
+            return true;
+        }
+
+        public bool TryJumpToLabel(string label)
+        {
+            if (script == null)
+            {
+                script = LoadScript();
+            }
+
+            if (script == null || !script.TryGetLabelIndex(label, out var index))
+            {
+                return false;
+            }
+
+            storyEnded = false;
+            currentIndex = index;
+            CloseModalViews();
+            RunUntilInput();
+            return true;
+        }
+
         public string GetSaveSlotSummary(int slot)
         {
             if (saveService == null || !saveService.HasSave(slot))
@@ -340,6 +403,7 @@ namespace GalgameFramework
                         {
                             waitingForHotspot = true;
                             SetDialogueAdvanceEnabled(false);
+                            HideDialogue();
                             SetModalInputBlockerActive(true, hotspotView.transform);
                             hotspotView.ShowHotspots(command.hotspots, state, HandleHotspotSelected);
                         }
@@ -370,8 +434,13 @@ namespace GalgameFramework
                         {
                             waitingForInput = true;
                             SetDialogueAdvanceEnabled(false);
+                            if (command.inlineInput)
+                            {
+                                HideDialogue();
+                            }
+
                             SetModalInputBlockerActive(true, inputView.transform);
-                            inputView.ShowInput(command.text, HandleInputSubmitted);
+                            inputView.ShowInput(command.text, HandleInputSubmitted, command.inlineInput);
                         }
                         return;
 
@@ -516,6 +585,38 @@ namespace GalgameFramework
 
             JumpTo(hotspot.targetLabel);
             RunUntilInput();
+        }
+
+        private void CloseModalViews()
+        {
+            waitingForChoice = false;
+            waitingForHotspot = false;
+            waitingForInput = false;
+            SetDialogueAdvanceEnabled(true);
+            SetModalInputBlockerActive(false, null);
+
+            if (choiceView != null)
+            {
+                choiceView.Hide();
+            }
+
+            if (hotspotView != null)
+            {
+                hotspotView.Hide();
+            }
+
+            if (inputView != null)
+            {
+                inputView.Hide();
+            }
+        }
+
+        private void HideDialogue()
+        {
+            if (dialogueView != null)
+            {
+                dialogueView.Hide();
+            }
         }
 
         private void HandleInputSubmitted(string value)

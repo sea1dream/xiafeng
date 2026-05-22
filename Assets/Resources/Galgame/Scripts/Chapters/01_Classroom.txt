@@ -1,0 +1,89 @@
+﻿# classroom_hub
+@hide classmate
+@clear
+@objective "点击黑板、课本扉页、同桌笔记三处线索"
+@bg desk
+@if c1_blackboard == true -> classroom_check_book
+@jump classroom_investigate
+
+# classroom_check_book
+@if c1_book == true -> classroom_check_notebook
+@jump classroom_investigate
+
+# classroom_check_notebook
+@if c1_notebook == true -> classroom_ready_password
+@jump classroom_investigate
+
+# classroom_investigate
+@hotspot "调查黑板" 0.24 0.58 0.50 0.25 -> c1_blackboard if c1_blackboard != true
+@hotspot "调查课本扉页" 0.42 0.00 0.18 0.18 -> c1_book if c1_book != true
+@hotspot "调查同桌笔记" 0.67 0.25 0.15 0.34 -> c1_notebook if c1_notebook != true
+
+# classroom_ready_password
+系统: 三处线索拼在一起，像把抽屉锁上的雾气一点点擦开。
+系统: 黑板上的 12 和 17，是两个残留学号，也是打开抽屉的顺序。
+@choice "查看密码箱" -> c1_password
+@choice "重新检查三处线索" -> classroom_investigate
+
+# c1_blackboard
+@objective "点击黑板右下角的值日栏"
+@bg blackboard
+@hotspot "值日栏" 0.70 0.05 0.15 0.46 -> c1_blackboard_code
+
+# c1_blackboard_code
+@bg blackboard_code
+系统: 值日生表被反复擦过，右下角只剩 12 号和 17 号。
+系统: 12 岁相遇，17 岁捐献。数字像被刻进了你的掌心。
+@set c1_blackboard true
+@jump classroom_hub
+
+# c1_book
+@bg desk
+系统: 课本扉页写着「林小满」。笔迹是你的，却像陌生人的签名。
+@set c1_book true
+@jump classroom_hub
+
+# c1_notebook
+系统: 同桌笔记写着：3 班两位画画担当——林小满、苏晓语。
+小满: 苏晓语。这个名字一出现就疼。
+@set c1_notebook true
+@jump classroom_hub
+
+# c1_note
+系统: 便利贴上写着：我们的学号，是打开一切的开始。
+小满: 这是五年前的我，写给现在的我留的活路。
+@set c1_note true
+@jump classroom_hub
+
+# c1_password
+@objective "点击密码箱右下角的锁扣"
+@cg password_box
+@hotspot "密码箱锁扣" 0.69 0.04 0.28 0.36 -> c1_password_input
+
+# c1_password_input
+@cg password_box_input
+@input_inline "抽屉密码：两个残留学号拼在一起" 1217 c1_unlock c1_wrong
+
+# c1_wrong
+@cg password_box_focus
+系统: 密码锁发出短促的金属声。顺序错了。
+@jump c1_password
+
+# c1_unlock
+@progress "记忆值 55/60 | 记忆碎片 1/6 | 归位进度 16%"
+@objective "读取第一记忆碎片，然后前往图书馆"
+@set memory_1 true
+@cg password_box_focus
+系统: 咔嗒——抽屉弹开，像打开一段被埋葬的时光。
+系统: 获得【速写本残页】。
+@cg sketchbook_page
+系统: 纸页背面的字迹像被夏风吹亮，一行行从空白里浮出来。
+系统: 记忆碎片：画室、阳光、画笔、笑声。
+苏晓语: 小满，我们一起当画家，一辈子都不分开。
+@clear
+@bg desk_alt
+@cg sticky_note_truth
+系统: 抽屉内侧刻着：我叫林小满，我在 17 岁那年，卖掉了自己的青春，换她活着。
+@clear
+@choice "去图书馆，追查苏晓语" -> library_enter
+

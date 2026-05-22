@@ -1,0 +1,48 @@
+﻿# playground_enter
+@progress "记忆值 40/60 | 记忆碎片 3/6 | 归位进度 48%"
+@objective "完成真伪记忆判定，找出车祸谎言"
+@bg campus_day
+系统: 操场秋千旁，地面有圆形光斑，中央有蝴蝶发夹形状的凹槽。
+系统: 一张纸条压在风里：记住逃跑的方向。
+@choice "查看秋千刻字" -> playground_left_right
+@choice "查看晓语纸条" -> playground_note
+@choice "进行真伪记忆判定" -> playground_truth
+
+# playground_left_right
+系统: 秋千架刻着：面朝夕阳，左三右四。
+@jump playground_enter
+
+# playground_note
+系统: 纸条背面是苏晓语的笔迹：真正的你，是向左冲过去救我的那个人。
+@jump playground_enter
+
+# playground_truth
+@choice "真实记忆：小满冲向左边救晓语" -> playground_real
+@choice "伪造记忆：小满被右边的车撞倒" -> playground_fake
+
+# playground_fake
+系统: 刹车声猛地炸开。你被假记忆推回起点。
+小满: 不对。那是他们塞给我的画面。
+@jump playground_enter
+
+# playground_real
+@input "影子踩踏顺序：左=1 右=2，左三右四" 1112222 playground_unlock playground_wrong
+
+# playground_wrong
+系统: 影子被你踩乱，光斑重新归位。
+@jump playground_enter
+
+# playground_unlock
+@progress "记忆值 40/60 | 记忆碎片 4/6 | 归位进度 64%"
+@objective "读取旧病历，前往小卖部核对牺牲日期"
+@set memory_4 true
+系统: 地面升起石板。获得【旧病历单】。
+@cg memory_fragment
+系统: 病历写着：记忆自毁症，无药可医。唯一解法：记忆代偿。
+@clear
+@char xiaoyu xiaoyu_neutral right
+苏晓语: 如果我有一天忘了你，不要难过。
+小满: 那我就把我的记忆分给你。分到你能活下去为止。
+@hide xiaoyu
+@choice "前往小卖部" -> shop_enter
+

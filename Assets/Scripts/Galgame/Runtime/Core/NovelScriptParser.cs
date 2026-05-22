@@ -21,7 +21,8 @@ namespace GalgameFramework
         public static NovelScript Parse(string name, string content)
         {
             var commands = new List<NovelCommand>();
-            var lines = (content ?? string.Empty).Replace("\r\n", "\n").Split('\n');
+            var expandedContent = ExpandIncludes(content, name, new HashSet<string>());
+            var lines = (expandedContent ?? string.Empty).Replace("\r\n", "\n").Split('\n');
             NovelCommand pendingChoice = null;
             NovelCommand pendingHotspot = null;
 
@@ -210,7 +211,13 @@ namespace GalgameFramework
                     break;
 
                 case "input":
-                    AddInput(tokens, lineNumber, commands);
+                    AddInput(tokens, lineNumber, commands, false);
+                    break;
+
+                case "input_inline":
+                case "inputinline":
+                case "inlineinput":
+                    AddInput(tokens, lineNumber, commands, true);
                     break;
 
                 case "objective":
@@ -382,7 +389,7 @@ namespace GalgameFramework
             });
         }
 
-        private static void AddInput(List<string> tokens, int lineNumber, List<NovelCommand> commands)
+        private static void AddInput(List<string> tokens, int lineNumber, List<NovelCommand> commands, bool inlineInput)
         {
             if (tokens.Count < 5)
             {
@@ -397,7 +404,8 @@ namespace GalgameFramework
                 text = tokens[1],
                 compareValue = tokens[2],
                 targetLabel = tokens[3],
-                failureLabel = tokens[4]
+                failureLabel = tokens[4],
+                inlineInput = inlineInput
             });
         }
 
@@ -489,6 +497,57 @@ namespace GalgameFramework
 
             AddToken(tokens, current);
             return tokens;
+        }
+
+        private static string ExpandIncludes(string content, string sourceName, HashSet<string> includeStack)
+        {
+            var builder = new StringBuilder();
+            var lines = (content ?? string.Empty).Replace("\r\n", "\n").Split('\n');
+
+            for (var i = 0; i < lines.Length; i++)
+            {
+                var rawLine = lines[i];
+                var line = rawLine.Trim();
+                if (!IsIncludeLine(line))
+                {
+                    builder.AppendLine(rawLine);
+                    continue;
+                }
+
+                var tokens = Tokenize(line);
+                if (tokens.Count < 2)
+                {
+                    Debug.LogWarning($"Invalid include command in {sourceName} at line {i + 1}. Use: @include \"Galgame/Scripts/Chapters/ChapterName\"");
+                    continue;
+                }
+
+                var includePath = tokens[1].Replace(".txt", string.Empty);
+                if (includeStack.Contains(includePath))
+                {
+                    Debug.LogError($"Circular galgame include detected: {includePath}");
+                    continue;
+                }
+
+                var includedAsset = Resources.Load<TextAsset>(includePath);
+                if (includedAsset == null)
+                {
+                    Debug.LogError($"Cannot include galgame script. Expected Resources/{includePath}.txt");
+                    continue;
+                }
+
+                includeStack.Add(includePath);
+                builder.AppendLine($"// begin include: {includePath}");
+                builder.AppendLine(ExpandIncludes(includedAsset.text, includePath, includeStack));
+                builder.AppendLine($"// end include: {includePath}");
+                includeStack.Remove(includePath);
+            }
+
+            return builder.ToString();
+        }
+
+        private static bool IsIncludeLine(string line)
+        {
+            return line.StartsWith("@include") || line.StartsWith("@Include");
         }
 
         private static void AddToken(List<string> tokens, StringBuilder current)

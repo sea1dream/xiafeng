@@ -92,6 +92,18 @@ namespace GalgameFramework
             }
         }
 
+        public void Hide()
+        {
+            if (typingCoroutine != null)
+            {
+                StopCoroutine(typingCoroutine);
+                typingCoroutine = null;
+            }
+
+            IsTyping = false;
+            gameObject.SetActive(false);
+        }
+
         public void SetAdvanceInteractable(bool interactable)
         {
             if (advanceButton != null)
