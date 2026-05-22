@@ -1,6 +1,4 @@
-// Galgame Framework demo script.
-// Put backgrounds under Resources/Galgame/Backgrounds and characters under Resources/Galgame/Characters.
-// Supported positions: farleft, left, center, right, farright.
+// Galgame 拿来测试的小demo
 
 # start
 @bg classroom

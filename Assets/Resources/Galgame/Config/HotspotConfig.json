@@ -10,7 +10,7 @@
       "enabled": true,
       "x": 0.20,
       "y": 0.50,
-      "width": 0.62,
+      "width": 0.78,
       "height": 0.36
     },
     {
@@ -35,7 +35,7 @@
       "id": "c1_blackboard_code",
       "displayName": "值日栏",
       "enabled": true,
-      "x": 0.70,
+      "x": 0.50,
       "y": 0.05,
       "width": 0.15,
       "height": 0.46
