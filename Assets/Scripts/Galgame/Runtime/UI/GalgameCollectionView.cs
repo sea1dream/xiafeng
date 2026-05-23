@@ -172,10 +172,7 @@ namespace GalgameFramework
             iconRect.anchorMax = new Vector2(0f, 1f);
             iconRect.pivot = new Vector2(0.5f, 0.5f);
             iconRect.sizeDelta = config.ResolveItemIconSize(item);
-            var iconOffset = config.ResolveItemIconOffset(item);
-            iconRect.anchoredPosition = new Vector2(
-                config.iconCenterX + iconOffset.x,
-                -config.firstIconTopY - config.iconSpacingY * index + iconOffset.y);
+            iconRect.anchoredPosition = config.ResolveItemIconPosition(item, index);
 
             var iconImage = iconObject.GetComponent<Image>();
             iconImage.sprite = iconSprite;

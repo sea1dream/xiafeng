@@ -27,7 +27,12 @@
       "compareValue": "true",
       "iconKey": "sketchbook",
       "iconWidth": 128,
-      "iconHeight": 128
+      "iconHeight": 128,
+      "useCustomSlotPosition": true,
+      "slotX": 136,
+      "slotTopY": 142,
+      "iconOffsetX": 0,
+      "iconOffsetY": 0
     },
     {
       "id": "sticky_note",
@@ -37,7 +42,12 @@
       "compareValue": "true",
       "iconKey": "sticky_note",
       "iconWidth": 126,
-      "iconHeight": 96
+      "iconHeight": 96,
+      "useCustomSlotPosition": true,
+      "slotX": 136,
+      "slotTopY": 284,
+      "iconOffsetX": 0,
+      "iconOffsetY": 0
     },
     {
       "id": "memory_fragment",
@@ -47,7 +57,12 @@
       "compareValue": "true",
       "iconKey": "memory_fragment_item",
       "iconWidth": 126,
-      "iconHeight": 126
+      "iconHeight": 126,
+      "useCustomSlotPosition": true,
+      "slotX": 136,
+      "slotTopY": 426,
+      "iconOffsetX": 0,
+      "iconOffsetY": 0
     },
     {
       "id": "little_prince_card",
@@ -57,7 +72,12 @@
       "compareValue": "true",
       "iconKey": "little_prince_card",
       "iconWidth": 104,
-      "iconHeight": 128
+      "iconHeight": 128,
+      "useCustomSlotPosition": true,
+      "slotX": 136,
+      "slotTopY": 568,
+      "iconOffsetX": 0,
+      "iconOffsetY": 0
     },
     {
       "id": "little_prince",
@@ -67,7 +87,12 @@
       "compareValue": "true",
       "iconKey": "little_prince",
       "iconWidth": 124,
-      "iconHeight": 124
+      "iconHeight": 124,
+      "useCustomSlotPosition": true,
+      "slotX": 136,
+      "slotTopY": 710,
+      "iconOffsetX": 0,
+      "iconOffsetY": 0
     },
     {
       "id": "library_key",
@@ -80,7 +105,12 @@
       "hideWhenCompareValue": "true",
       "iconKey": "key",
       "iconWidth": 112,
-      "iconHeight": 142
+      "iconHeight": 142,
+      "useCustomSlotPosition": true,
+      "slotX": 136,
+      "slotTopY": 852,
+      "iconOffsetX": 0,
+      "iconOffsetY": 0
     }
   ]
 }

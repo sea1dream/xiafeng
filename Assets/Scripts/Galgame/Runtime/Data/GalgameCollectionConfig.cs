@@ -107,6 +107,19 @@ namespace GalgameFramework
             return item != null ? new Vector2(item.iconOffsetX, item.iconOffsetY) : Vector2.zero;
         }
 
+        public Vector2 ResolveItemIconPosition(GalgameCollectionItem item, int index)
+        {
+            if (item != null && item.useCustomSlotPosition)
+            {
+                return new Vector2(item.slotX + item.iconOffsetX, -item.slotTopY + item.iconOffsetY);
+            }
+
+            var offset = ResolveItemIconOffset(item);
+            return new Vector2(
+                iconCenterX + offset.x,
+                -firstIconTopY - iconSpacingY * index + offset.y);
+        }
+
         private GalgameCollectionConfig WithDefaults()
         {
             if (string.IsNullOrWhiteSpace(closedPanelResourcePath))
@@ -204,6 +217,9 @@ namespace GalgameFramework
         public float iconHeight;
         public float iconOffsetX;
         public float iconOffsetY;
+        public bool useCustomSlotPosition;
+        public float slotX;
+        public float slotTopY;
 
         public bool IsUnlocked(GalgameRuntimeState state)
         {
