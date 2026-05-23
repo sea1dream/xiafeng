@@ -19,6 +19,7 @@
 - watchman_cold / watchman_smile / watchman_surprised = 记忆守夜人
 - classmate_girl = 女同学
 - library_admin = 图书馆管理员，用于第二章图书馆问答，和记忆守夜人分开显示
+- doctor = 校医，用于序章校医对白左下角立绘
 
 CG：
 - memory_contract_full = 新素材，完整记忆契约CG，用于契约揭露和终局
@@ -36,13 +37,22 @@ UI：
 - dialogue_frame = 对话框新素材，用于底部对话框参考图布局
 - choice_button = 对话选择新素材，用于居中纵向选项按钮
 - name_plate = 角色姓名框素材，用于对话框左上姓名显示
+- item_collection_closed / item_collection_open = 道具收集侧边栏收敛/打开状态
+
+道具收集：
+- sketchbook = 素描本，对应变量 c1_box_sketchbook
+- sticky_note = 便签，对应变量 c1_box_note
+- memory_fragment_item = 记忆碎片，对应变量 c1_box_fragment
+- little_prince_card = 小王子的借阅卡，对应变量 lib_card
+- little_prince = 《小王子》，对应变量 lib_code
+- key = 图书馆旧钥匙，对应变量 memory_2
 
 仅作阅读/示意，不接入运行时：
 - 记忆文字示意图.png
 - 记忆文字示意图 (2).png
 - 界面点击示意图.png
 - 交互(1).png：更像标题/加载/封面演出，不属于当前主流程关卡
-- 返回.png、设置.png、声音.png、声音关闭.png、存档.png、记忆.png、线索.png、聊天.png、收集物.png、道具收集.png、道具收集1.png：属于菜单、侧栏、设置或收藏系统，暂不强行接入主线
+- 返回.png、设置.png、声音.png、声音关闭.png、存档.png、记忆.png、线索.png、聊天.png、收集物.png、道具收集.png、道具收集1.png：旧版菜单、侧栏、设置或收藏系统素材；当前侧栏改用 道具收集_收敛.png / 道具收集_打开.png
 - 对话框.png、对话选择.png：属于 UI 皮肤替换候选；当前对话/选项系统已可运行，后续单独做 UI 换肤更稳
 - 存档图.png、存档图.psd、存档图.jpg：存档界面素材；当前存档布局已人工调整，暂不改动
 

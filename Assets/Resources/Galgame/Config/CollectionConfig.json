@@ -1,0 +1,71 @@
+{
+  "configVersion": "1",
+  "startOpen": false,
+  "closedPanelResourcePath": "Galgame/UI/item_collection_closed",
+  "openPanelResourcePath": "Galgame/UI/item_collection_open",
+  "itemIconResourcePath": "Galgame/Items",
+  "closedWidth": 71,
+  "openWidth": 223,
+  "panelHeight": 1056,
+  "panelOffsetX": 0,
+  "panelOffsetY": 0,
+  "toggleCenterX": 35,
+  "toggleCenterY": 0,
+  "toggleWidth": 70,
+  "toggleHeight": 170,
+  "iconCenterX": 136,
+  "firstIconTopY": 142,
+  "iconSpacingY": 142,
+  "iconSize": 82,
+  "maxVisibleItems": 7,
+  "items": [
+    {
+      "id": "sketchbook",
+      "displayName": "素描本",
+      "variableName": "c1_box_sketchbook",
+      "compareOperator": "==",
+      "compareValue": "true",
+      "iconKey": "sketchbook"
+    },
+    {
+      "id": "sticky_note",
+      "displayName": "便签",
+      "variableName": "c1_box_note",
+      "compareOperator": "==",
+      "compareValue": "true",
+      "iconKey": "sticky_note"
+    },
+    {
+      "id": "memory_fragment",
+      "displayName": "记忆碎片",
+      "variableName": "c1_box_fragment",
+      "compareOperator": "==",
+      "compareValue": "true",
+      "iconKey": "memory_fragment_item"
+    },
+    {
+      "id": "little_prince_card",
+      "displayName": "小王子的借阅卡",
+      "variableName": "lib_card",
+      "compareOperator": "==",
+      "compareValue": "true",
+      "iconKey": "little_prince_card"
+    },
+    {
+      "id": "little_prince",
+      "displayName": "《小王子》",
+      "variableName": "lib_code",
+      "compareOperator": "==",
+      "compareValue": "true",
+      "iconKey": "little_prince"
+    },
+    {
+      "id": "library_key",
+      "displayName": "图书馆旧钥匙",
+      "variableName": "memory_2",
+      "compareOperator": "==",
+      "compareValue": "true",
+      "iconKey": "key"
+    }
+  ]
+}

@@ -21,6 +21,7 @@ namespace GalgameFramework
         public GalgameStageView stageView;
         public GalgameQuickMenuView quickMenuView;
         public GalgameSaveLoadView saveLoadView;
+        public GalgameCollectionView collectionView;
 
         [Header("Services")]
         public GalgameAudioService audioService;
@@ -37,6 +38,7 @@ namespace GalgameFramework
         private Image modalInputBlocker;
         private GalgameCharacterPresentationConfig characterPresentationConfig;
         private GalgameHotspotPresentationConfig hotspotPresentationConfig;
+        private GalgameCollectionConfig collectionConfig;
         private readonly GalgameRuntimeState state = new GalgameRuntimeState();
 
         private const float FastTextMultiplier = 2f;
@@ -81,6 +83,7 @@ namespace GalgameFramework
             waitingForHotspot = false;
             waitingForInput = false;
             state.Clear();
+            RefreshCollectionView();
             script = LoadScript();
             currentIndex = ResolveStartIndex(script);
             SetDialogueAdvanceEnabled(true);
@@ -142,6 +145,7 @@ namespace GalgameFramework
             scriptText = Resources.Load<TextAsset>(scriptResourcePath);
             script = LoadScript();
             state.LoadFromSave(data);
+            RefreshCollectionView();
             currentIndex = Mathf.Clamp(data.commandIndex, 0, Mathf.Max(0, script.Count - 1));
             SetDialogueAdvanceEnabled(true);
             SetModalInputBlockerActive(false, null);
@@ -207,6 +211,7 @@ namespace GalgameFramework
         public void SetRuntimeVariable(string key, string value)
         {
             state.SetVariable(key, value);
+            RefreshCollectionView();
         }
 
         public bool TryPlayScriptResource(string resourcePath, string startLabel = null)
@@ -226,6 +231,7 @@ namespace GalgameFramework
 
             storyEnded = false;
             state.Clear();
+            RefreshCollectionView();
             script = LoadScript();
             if (!string.IsNullOrWhiteSpace(startLabel) && script.TryGetLabelIndex(startLabel, out var requestedIndex))
             {
@@ -422,6 +428,7 @@ namespace GalgameFramework
 
                     case NovelCommandType.SetVariable:
                         state.SetVariable(command.variableName, command.variableValue);
+                        RefreshCollectionView();
                         currentIndex++;
                         break;
 
@@ -930,6 +937,14 @@ namespace GalgameFramework
                 : hotspots;
         }
 
+        private void RefreshCollectionView()
+        {
+            if (collectionView != null)
+            {
+                collectionView.Refresh(state);
+            }
+        }
+
         private void EnsureReferences()
         {
             if (config == null)
@@ -944,6 +959,7 @@ namespace GalgameFramework
 
             characterPresentationConfig = GalgameCharacterPresentationConfig.Load(config.characterPresentationConfigPath);
             hotspotPresentationConfig = GalgameHotspotPresentationConfig.Load(config.hotspotPresentationConfigPath);
+            collectionConfig = GalgameCollectionConfig.Load(config.collectionConfigPath);
 
             if (dialogueView == null)
             {
@@ -985,6 +1001,11 @@ namespace GalgameFramework
                 saveLoadView = FindObjectOfType<GalgameSaveLoadView>(true);
             }
 
+            if (collectionView == null)
+            {
+                collectionView = FindObjectOfType<GalgameCollectionView>(true);
+            }
+
             if (audioService == null)
             {
                 audioService = FindObjectOfType<GalgameAudioService>();
@@ -1017,6 +1038,13 @@ namespace GalgameFramework
             if (audioService != null)
             {
                 audioService.Initialize(config);
+            }
+
+            EnsureCollectionView();
+            if (collectionView != null)
+            {
+                collectionView.Initialize(collectionConfig);
+                collectionView.Refresh(state);
             }
 
             if (dialogueView == null)
@@ -1063,6 +1091,32 @@ namespace GalgameFramework
             hotspotView = rootObject.AddComponent<GalgameHotspotView>();
             hotspotView.hotspotRoot = rootRect;
             rootObject.SetActive(false);
+        }
+
+        private void EnsureCollectionView()
+        {
+            if (collectionView != null)
+            {
+                return;
+            }
+
+            collectionView = FindObjectOfType<GalgameCollectionView>(true);
+            if (collectionView != null)
+            {
+                return;
+            }
+
+            var canvas = FindObjectOfType<Canvas>();
+            if (canvas == null)
+            {
+                Debug.LogError("GalgameController cannot create collection view without a Canvas.");
+                return;
+            }
+
+            var rootObject = new GameObject("CollectionPanel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            rootObject.transform.SetParent(canvas.transform, false);
+            collectionView = rootObject.AddComponent<GalgameCollectionView>();
+            rootObject.transform.SetAsLastSibling();
         }
 
         private void EnsureSaveLoadView()

@@ -91,6 +91,24 @@
       }
     },
     {
+      "actor": "doctor",
+      "speakerAliases": [ "校医" ],
+      "defaultPortraitKey": "doctor",
+      "showOnStage": true,
+      "focusStagePosition": "center",
+      "stageLayouts": [],
+      "dialoguePortrait": {
+        "rootX": 60,
+        "rootY": 6,
+        "rootWidth": 330,
+        "rootHeight": 300,
+        "imageX": 0,
+        "imageY": 16,
+        "imageWidth": 500,
+        "imageHeight": 790
+      }
+    },
+    {
       "actor": "watchman",
       "speakerAliases": [ "守夜人", "记忆守夜人" ],
       "defaultPortraitKey": "watchman_cold",

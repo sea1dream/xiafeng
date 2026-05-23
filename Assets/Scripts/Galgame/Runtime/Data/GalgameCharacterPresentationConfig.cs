@@ -213,6 +213,7 @@ namespace GalgameFramework
                 GalgameCharacterPresentationEntry.Create("xiaoyu", "xiaoyu_neutral", true, "center", new[] { "晓语", "苏晓语" }),
                 GalgameCharacterPresentationEntry.Create("classmate", "classmate_girl", true, "center", new[] { "同学", "女同学" }),
                 GalgameCharacterPresentationEntry.Create("librarian", "library_admin", true, "center", new[] { "管理员", "图书馆管理员" }),
+                GalgameCharacterPresentationEntry.Create("doctor", "doctor", true, "center", new[] { "校医" }),
                 GalgameCharacterPresentationEntry.Create("watchman", "watchman_cold", true, "center", new[] { "守夜人", "记忆守夜人" })
             };
         }
