@@ -94,6 +94,19 @@ namespace GalgameFramework
             return $"{root}/{item.iconKey.Trim()}";
         }
 
+        public Vector2 ResolveItemIconSize(GalgameCollectionItem item)
+        {
+            var baseSize = item != null && item.iconSize > 0f ? item.iconSize : iconSize;
+            var width = item != null && item.iconWidth > 0f ? item.iconWidth : baseSize;
+            var height = item != null && item.iconHeight > 0f ? item.iconHeight : baseSize;
+            return new Vector2(width, height);
+        }
+
+        public Vector2 ResolveItemIconOffset(GalgameCollectionItem item)
+        {
+            return item != null ? new Vector2(item.iconOffsetX, item.iconOffsetY) : Vector2.zero;
+        }
+
         private GalgameCollectionConfig WithDefaults()
         {
             if (string.IsNullOrWhiteSpace(closedPanelResourcePath))
@@ -181,11 +194,26 @@ namespace GalgameFramework
         public string variableName;
         public string compareOperator = "==";
         public string compareValue = "true";
+        public string hideWhenVariableName;
+        public string hideWhenCompareOperator = "==";
+        public string hideWhenCompareValue = "true";
         public string iconKey;
         public string iconResourcePath;
+        public float iconSize;
+        public float iconWidth;
+        public float iconHeight;
+        public float iconOffsetX;
+        public float iconOffsetY;
 
         public bool IsUnlocked(GalgameRuntimeState state)
         {
+            if (!string.IsNullOrWhiteSpace(hideWhenVariableName)
+                && state != null
+                && state.VariableMatches(hideWhenVariableName, hideWhenCompareOperator, hideWhenCompareValue))
+            {
+                return false;
+            }
+
             if (string.IsNullOrWhiteSpace(variableName))
             {
                 return true;
@@ -209,6 +237,16 @@ namespace GalgameFramework
             if (compareValue == null)
             {
                 compareValue = "true";
+            }
+
+            if (string.IsNullOrWhiteSpace(hideWhenCompareOperator))
+            {
+                hideWhenCompareOperator = "==";
+            }
+
+            if (hideWhenCompareValue == null)
+            {
+                hideWhenCompareValue = "true";
             }
 
             if (string.IsNullOrWhiteSpace(iconKey))

@@ -16,7 +16,7 @@
   "iconCenterX": 136,
   "firstIconTopY": 142,
   "iconSpacingY": 142,
-  "iconSize": 82,
+  "iconSize": 104,
   "maxVisibleItems": 7,
   "items": [
     {
@@ -25,7 +25,9 @@
       "variableName": "c1_box_sketchbook",
       "compareOperator": "==",
       "compareValue": "true",
-      "iconKey": "sketchbook"
+      "iconKey": "sketchbook",
+      "iconWidth": 128,
+      "iconHeight": 128
     },
     {
       "id": "sticky_note",
@@ -33,7 +35,9 @@
       "variableName": "c1_box_note",
       "compareOperator": "==",
       "compareValue": "true",
-      "iconKey": "sticky_note"
+      "iconKey": "sticky_note",
+      "iconWidth": 126,
+      "iconHeight": 96
     },
     {
       "id": "memory_fragment",
@@ -41,7 +45,9 @@
       "variableName": "c1_box_fragment",
       "compareOperator": "==",
       "compareValue": "true",
-      "iconKey": "memory_fragment_item"
+      "iconKey": "memory_fragment_item",
+      "iconWidth": 126,
+      "iconHeight": 126
     },
     {
       "id": "little_prince_card",
@@ -49,7 +55,9 @@
       "variableName": "lib_card",
       "compareOperator": "==",
       "compareValue": "true",
-      "iconKey": "little_prince_card"
+      "iconKey": "little_prince_card",
+      "iconWidth": 104,
+      "iconHeight": 128
     },
     {
       "id": "little_prince",
@@ -57,7 +65,9 @@
       "variableName": "lib_code",
       "compareOperator": "==",
       "compareValue": "true",
-      "iconKey": "little_prince"
+      "iconKey": "little_prince",
+      "iconWidth": 124,
+      "iconHeight": 124
     },
     {
       "id": "library_key",
@@ -65,7 +75,12 @@
       "variableName": "memory_2",
       "compareOperator": "==",
       "compareValue": "true",
-      "iconKey": "key"
+      "hideWhenVariableName": "library_key_consumed",
+      "hideWhenCompareOperator": "==",
+      "hideWhenCompareValue": "true",
+      "iconKey": "key",
+      "iconWidth": 112,
+      "iconHeight": 142
     }
   ]
 }

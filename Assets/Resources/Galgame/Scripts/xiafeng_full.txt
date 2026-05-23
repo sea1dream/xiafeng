@@ -199,6 +199,7 @@
 
 # basement_intro
 @bg memory_space
+@set library_key_consumed true
 系统: 旧钥匙转进图书馆地下室的锁孔。
 系统: 门开的瞬间，时光强行倒流五年。
 @char watchman watchman_cold center

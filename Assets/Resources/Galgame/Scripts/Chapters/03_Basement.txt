@@ -1,6 +1,7 @@
 ﻿# basement_enter
 @progress "记忆值 45/60 | 记忆碎片 2/6 | 归位进度 32%"
 @objective "点亮六格灯阵，打开时光胶囊"
+@set library_key_consumed true
 @bg memory_space
 系统: 钥匙插入地下室铁门。门开的瞬间，时光倒流五年。
 @char watchman watchman_cold center
