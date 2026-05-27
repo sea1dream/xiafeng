@@ -1,7 +1,9 @@
 ﻿# library_enter
-@progress "记忆值 50/60 | 记忆碎片 1/6 | 归位进度 16%"
+@bgm bgm_library_memory
+@progress "记忆值 50/60 | 记忆碎片 1/3 | 归位进度 33%"
 @objective "进入图书馆深处，找到 X-G-3 的含义"
 @bg library_shelves
+@sfx page_turn
 系统: 图书馆深处的书架被夕阳照得像一条封闭的走廊。
 @char librarian library_admin right
 管理员: 你终于来了。我知道你会回来。
@@ -35,26 +37,31 @@
 @choice "输入书架坐标" -> lib_password
 
 # lib_card
+@sfx page_turn
 系统: 借阅卡写着：林小满、苏晓语，《小王子》，五年前夏至。
 @set lib_card true
 @jump library_hub
 
 # lib_alphabet
+@sfx page_turn
 系统: 墙上的纸条写着：A=1，B=2，C=3……
 @set lib_alphabet true
 @jump library_hub
 
 # lib_shelf
+@sfx page_turn
 系统: 书架标签是 F、G、H、I。它们不是区域名，而是列号。
 @set lib_shelf true
 @jump library_hub
 
 # lib_table
+@sfx pen_write
 系统: 桌面刻着 W、X、Y、Z。X 是第 24 个字母。
 @set lib_table true
 @jump library_hub
 
 # lib_code
+@sfx page_turn
 系统: 被夹住的书扉页写着：X・G・3。
 系统: 24 排、7 列、3 层。答案自己浮了出来。
 @set lib_code true
@@ -64,17 +71,22 @@
 @input "书架坐标：X=24，G=7，3层" 2473 lib_unlock lib_wrong
 
 # lib_wrong
+@sfx metal_lock
 系统: 书架深处传来木头回弹声。不是这本。
 @jump library_hub
 
 # lib_unlock
-@progress "记忆值 50/60 | 记忆碎片 2/6 | 归位进度 32%"
+@progress "记忆值 50/60 | 记忆碎片 2/3 | 归位进度 66%"
 @objective "用图书馆钥匙打开地下室"
+@sfx page_turn
+@sfx key_metal
 @set memory_2 true
 系统: 书后暗格弹开。获得【图书馆旧钥匙】和一根细长黑发。
+@sfx collect
 系统: 你忽然明白：晓语不是消失了，她一直来过这里。
 系统: 书页夹层里没有照片，只有一段被封存的声音重新响起。
 @cg memory_fragment
+@sfx tear_drop
 系统: 记忆碎片：天台、晚风、星空、拥抱。
 苏晓语: 小满，我们约定，7 年后一起去看北极光。
 @clear

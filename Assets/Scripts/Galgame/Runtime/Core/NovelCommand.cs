@@ -24,6 +24,7 @@ namespace GalgameFramework
         Objective,
         Progress,
         Wait,
+        LoadScene,
         End
     }
 

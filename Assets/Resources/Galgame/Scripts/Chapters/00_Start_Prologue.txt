@@ -3,7 +3,8 @@
 // 设计结构：目标提示 -> 调查菜单 -> 解谜 -> 记忆归位。
 
 # start
-@progress "记忆值 60/60 | 记忆碎片 0/6 | 归位进度 0%"
+@bgm bgm_prologue_thinking
+@progress "记忆值 60/60 | 记忆碎片 0/3 | 归位进度 0%"
 @objective "醒来，确认自己为什么在校医务室"
 @bg memory_space
 系统: 【夏风里的我们：记忆归墟】
@@ -14,9 +15,15 @@
 
 # prologue
 @bg memory_space
+@sfx brake
+@wait 0.25
+@sfx impact
+@wait 0.2
+@sfx tinnitus
 系统: 黑暗里，刹车声刺破耳膜。车灯、围墙、倒地、捂眼、破碎。
 系统: 你在白光里听见有人说：不要让她记起来。
 @bg infirmary
+@sfx heartbeat
 系统: 意识终于被硬拉回水面。你睁开眼，校医务室的天花板熟悉得让人发冷。
 校医: 林小满，你醒了？头还疼吗？
 系统: 桌上没有医院病历，只有一本空白病历本。
@@ -31,25 +38,31 @@
 
 # prologue_blank
 校医: 车祸撞击导致暂时性失忆，很常见。越放松，越容易想起来。
+@sfx electric
 小满: 不像撞坏的。更像是被人强行拿走了。
 @jump prologue_join
 
 # prologue_hospital
 校医: 小碰擦，没必要去医院……校医室处理就够了。
+@sfx suspense
 小满: 她在隐瞒什么。车祸绝对不是全部真相。
 @jump prologue_join
 
 # prologue_join
+@sfx sigh
 校医: 先回教室吧，同学们都在等你。这几天不用上课，慢慢找回忆。
 系统: 获得状态【空白记忆】。
+@sfx collect
 系统: 获得物品【校园通行卡】。
 @set pass_card true
 @objective "前往高二（3）班，调查自己的课桌"
 @choice "离开医务室" -> classroom_enter
 
 # classroom_enter
+@bgm bgm_classroom
 @bg classroom
-@progress "记忆值 55/60 | 记忆碎片 0/6 | 归位进度 0%"
+@progress "记忆值 55/60 | 记忆碎片 0/3 | 归位进度 0%"
+@sfx door_creak
 系统: 一进门，心脏猛地一缩。身体比记忆更早认出了这里。
 小满: 我一定在这里，活过一整段滚烫的青春。
 @char classmate classmate_girl right
@@ -64,10 +77,12 @@
 
 # classmate_push
 女同学: 我没看清！真的只听见声音！
+@sfx clothes_rustle
 系统: 她被旁边的人拉走，脚步声仓促地远了。
 @jump classroom_hub
 
 # classmate_silent
+@sfx suspense
 系统: 全班忽然安静。所有人低下头。
 小满: 他们全都知道，却集体对我封口。
 @jump classroom_hub

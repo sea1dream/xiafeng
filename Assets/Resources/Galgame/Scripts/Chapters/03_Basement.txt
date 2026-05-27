@@ -1,8 +1,14 @@
 ﻿# basement_enter
-@progress "记忆值 45/60 | 记忆碎片 2/6 | 归位进度 32%"
+@bgm bgm_basement
+@progress "记忆值 45/60 | 记忆碎片 2/3 | 归位进度 66%"
 @objective "点亮六格灯阵，打开时光胶囊"
 @set library_key_consumed true
 @bg memory_space
+@sfx key_metal
+@wait 0.2
+@sfx door_creak
+@wait 0.35
+@sfx electric
 系统: 钥匙插入地下室铁门。门开的瞬间，时光倒流五年。
 @char watchman watchman_cold center
 守夜人: 这里是你亲手封存、亲手埋葬记忆的地方。
@@ -13,6 +19,7 @@
 @choice "输入灯阵顺序" -> basement_input
 
 # basement_hint
+@sfx pen_write
 系统: 相遇是画笔，陪伴是蝴蝶，日常是酸奶，约定是星星，封印是胶囊，最后是夏风。
 小满: 这些不是谜题，是我和她活过的顺序。
 @jump basement_enter
@@ -21,20 +28,32 @@
 @input "灯阵顺序：1画笔 2蝴蝶 3酸奶 4星星 5胶囊 6风" 123456 basement_unlock basement_wrong
 
 # basement_wrong
+@sfx electric
 系统: 灯阵亮到一半又全部熄灭。你把“封印”和“等待”的顺序弄错了。
 @jump basement_enter
 
 # basement_unlock
-@progress "记忆值 45/60 | 记忆碎片 3/6 | 归位进度 48%"
-@objective "确认契约存在，然后前往操场拆穿车祸谎言"
+@progress "记忆值 45/60 | 记忆碎片 3/3 | 归位进度 100%"
+@objective "确认契约存在，然后返回主界面"
 @set memory_3 true
+@sfx keypad_01
+@sfx keypad_02
+@sfx keypad_03
+@sfx keypad_04
+@sfx metal_lock
 系统: 六灯全亮，中央铁盒缓缓打开。
+@sfx collect
 系统: 获得【时光胶囊（未开封）】。
 @cg memory_contract_full
+@bgm bgm_truth_theme
+@sfx pen_write
 系统: 契约编号：MEM-14-SUMMER。
 系统: 缔约人：林小满。秘密缔约人：苏晓语。执行人：记忆守夜人。
 系统: 自愿献祭：12-17 岁与苏晓语的全部记忆、未来 7 年情感感知力、部分生命刻度。
+@sfx impact
 小满: 我不是被夺走的。我是签字的人。
 @clear
-@choice "前往操场，寻找车祸真伪" -> playground_enter
+系统: 第三记忆碎片收集完成，真相裂缝彻底打开。
+@wait 1.2
+@loadscene Cover
 

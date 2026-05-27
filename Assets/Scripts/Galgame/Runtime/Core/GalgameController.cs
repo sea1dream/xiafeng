@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace GalgameFramework
@@ -97,6 +98,8 @@ namespace GalgameFramework
             {
                 stageView.ApplyState(state);
             }
+
+            RestoreBgmFromState();
 
             if (choiceView != null)
             {
@@ -373,6 +376,7 @@ namespace GalgameFramework
                         break;
 
                     case NovelCommandType.Bgm:
+                        state.CurrentBgmKey = command.resourceKey;
                         if (audioService != null)
                         {
                             audioService.PlayBgm(command.resourceKey);
@@ -381,6 +385,7 @@ namespace GalgameFramework
                         break;
 
                     case NovelCommandType.StopBgm:
+                        state.CurrentBgmKey = string.Empty;
                         if (audioService != null)
                         {
                             audioService.StopBgm();
@@ -476,6 +481,10 @@ namespace GalgameFramework
 
                     case NovelCommandType.Wait:
                         StartWait(command.duration);
+                        return;
+
+                    case NovelCommandType.LoadScene:
+                        LoadSceneFromCommand(command.resourceKey);
                         return;
 
                     case NovelCommandType.End:
@@ -769,6 +778,30 @@ namespace GalgameFramework
             waitCoroutine = StartCoroutine(WaitAndContinue(seconds));
         }
 
+        private void LoadSceneFromCommand(string sceneName)
+        {
+            storyEnded = true;
+            if (audioService != null)
+            {
+                audioService.StopBgm();
+            }
+
+            if (string.IsNullOrWhiteSpace(sceneName))
+            {
+                Debug.LogWarning("LoadScene command requires a scene name.");
+                return;
+            }
+
+            try
+            {
+                SceneManager.LoadScene(sceneName.Trim());
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogError($"Failed to load scene '{sceneName}'. Make sure it is added to Build Settings. {exception.Message}");
+            }
+        }
+
         private IEnumerator WaitAndContinue(float seconds)
         {
             yield return new WaitForSeconds(Mathf.Max(0f, seconds));
@@ -787,6 +820,7 @@ namespace GalgameFramework
                 commandIndex = currentIndex,
                 backgroundKey = state.CurrentBackgroundKey,
                 cgKey = state.CurrentCgKey,
+                bgmKey = state.CurrentBgmKey,
                 objectiveText = statusView != null ? statusView.CurrentObjective : string.Empty,
                 progressText = statusView != null ? statusView.CurrentProgress : string.Empty
             };
@@ -857,6 +891,22 @@ namespace GalgameFramework
                     return;
                 }
             }
+        }
+
+        private void RestoreBgmFromState()
+        {
+            if (audioService == null)
+            {
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(state.CurrentBgmKey))
+            {
+                audioService.StopBgm();
+                return;
+            }
+
+            audioService.PlayBgm(state.CurrentBgmKey);
         }
 
         private static string ResolveThumbnailResourcePath(GalgameSaveData data)

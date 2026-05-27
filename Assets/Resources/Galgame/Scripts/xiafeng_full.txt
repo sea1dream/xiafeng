@@ -199,7 +199,10 @@
 
 # basement_intro
 @bg memory_space
+@bgm bgm_basement
 @set library_key_consumed true
+@sfx key_metal
+@sfx door_creak
 系统: 旧钥匙转进图书馆地下室的锁孔。
 系统: 门开的瞬间，时光强行倒流五年。
 @char watchman watchman_cold center
@@ -216,8 +219,11 @@
 
 # basement_unlock
 @set memory_3 true
+@sfx metal_lock
 系统: 画笔、蝴蝶、酸奶、星星、胶囊、风。六灯全亮，中央铁盒缓缓打开。
+@sfx collect
 系统: 获得道具【时光胶囊（未开封）】。
+@bgm bgm_truth_theme
 系统: 记忆碎片：白房间、面具人、冰冷契约。
 小满: 我愿意，用我的全部记忆、我的青春、我的未来，换她活下去。
 系统: 胶囊标签：未满 18 岁禁止打开。
@@ -227,15 +233,20 @@
 
 # c3_react_1
 小满: 她会忘记一切，直到死去。我是为了救她，才把青春全部送给她。
-@jump playground_intro
+@jump director_cut_return_cover
 
 # c3_react_2
 小满: 我没有被伤害。我是献祭者。我用我的人生，换她活着。
-@jump playground_intro
+@jump director_cut_return_cover
 
 # c3_react_3
 小满: 校医、老师、同学……他们在保护我，也在囚禁我。
-@jump playground_intro
+@jump director_cut_return_cover
+
+# director_cut_return_cover
+系统: 第三记忆碎片收集完成，真相裂缝彻底打开。
+@wait 1.2
+@loadscene Cover
 
 # playground_intro
 @bg campus_day

@@ -247,6 +247,16 @@ namespace GalgameFramework
                     });
                     break;
 
+                case "loadscene":
+                case "scene":
+                    AddIfEnough(tokens, 2, () => commands.Add(new NovelCommand
+                    {
+                        type = NovelCommandType.LoadScene,
+                        lineNumber = lineNumber,
+                        resourceKey = tokens[1]
+                    }));
+                    break;
+
                 case "end":
                     commands.Add(new NovelCommand
                     {

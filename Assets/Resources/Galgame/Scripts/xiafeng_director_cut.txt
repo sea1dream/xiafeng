@@ -6,7 +6,3 @@
 @include "Galgame/Scripts/Chapters/01_Classroom"
 @include "Galgame/Scripts/Chapters/02_Library"
 @include "Galgame/Scripts/Chapters/03_Basement"
-@include "Galgame/Scripts/Chapters/04_Playground"
-@include "Galgame/Scripts/Chapters/05_Shop"
-@include "Galgame/Scripts/Chapters/06_Corridor"
-@include "Galgame/Scripts/Chapters/07_Gate_Ending"

@@ -32,6 +32,7 @@
 
 # c1_blackboard_code
 @bg blackboard_code
+@sfx blackboard_rub
 系统: 值日生表被反复擦过，右下角只剩 12 号和 17 号。
 系统: 12 岁相遇，17 岁捐献。数字像被刻进了你的掌心。
 @set c1_blackboard true
@@ -39,17 +40,20 @@
 
 # c1_book
 @bg desk
+@sfx page_turn
 系统: 课本扉页写着「林小满」。笔迹是你的，却像陌生人的签名。
 @set c1_book true
 @jump classroom_hub
 
 # c1_notebook
+@sfx page_turn
 系统: 同桌笔记写着：3 班两位画画担当——林小满、苏晓语。
 小满: 苏晓语。这个名字一出现就疼。
 @set c1_notebook true
 @jump classroom_hub
 
 # c1_note
+@sfx sticky_note
 系统: 便利贴上写着：我们的学号，是打开一切的开始。
 小满: 这是五年前的我，写给现在的我留的活路。
 @set c1_note true
@@ -58,21 +62,29 @@
 # c1_password
 @objective "点击密码箱右下角的锁扣"
 @cg password_box
+@sfx metal_lock
 @hotspot "密码箱锁扣" 0.57 0.03 0.20 0.25 -> c1_password_input
 
 # c1_password_input
 @cg password_box_blank
 @objective "输入密码后按回车，或点击右侧锁轮确认"
+@sfx keypad_01
 @input_inline "抽屉密码：两个残留学号拼在一起" 1217 c1_unlock c1_wrong
 
 # c1_wrong
 @cg password_box_focus
+@sfx metal_lock
 系统: 密码锁发出短促的金属声。顺序错了。
 @jump c1_password
 
 # c1_unlock
-@progress "记忆值 55/60 | 记忆碎片 1/6 | 归位进度 16%"
+@progress "记忆值 55/60 | 记忆碎片 1/3 | 归位进度 33%"
 @objective "点击密码箱内的素描本、便签和记忆碎片"
+@sfx keypad_01
+@sfx keypad_02
+@sfx keypad_03
+@sfx keypad_04
+@sfx key_metal
 @set memory_1 true
 @cg password_box_open
 @jump c1_box_open_hub
@@ -97,6 +109,7 @@
 
 # c1_box_sketchbook
 @cg sketchbook_page
+@sfx page_turn
 系统: 纸页背面的字迹像被夏风吹亮，一行行从空白里浮出来。
 系统: 记忆碎片：画室、阳光、画笔、笑声。
 苏晓语: 小满，我们一起当画家，一辈子都不分开。
@@ -105,14 +118,17 @@
 
 # c1_box_note
 @cg sticky_note_truth
+@sfx sticky_note
 系统: 抽屉内侧刻着：我叫林小满，我在 17 岁那年，卖掉了自己的青春，换她活着。
 @set c1_box_note true
 @jump c1_box_open_hub
 
 # c1_box_fragment
 @cg memory_fragment
+@sfx electric
 系统: 记忆碎片贴回胸口时，空白处终于有了疼痛的形状。
 系统: 你确定这不是车祸后的遗忘，而是你亲手交换出去的青春。
+@sfx collect
 @set c1_box_fragment true
 @jump c1_box_open_hub
 

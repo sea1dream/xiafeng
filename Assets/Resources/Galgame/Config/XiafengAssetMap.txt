@@ -47,6 +47,20 @@ UI：
 - little_prince = 《小王子》，对应变量 lib_code
 - key = 图书馆旧钥匙，对应变量 memory_2
 
+音乐：
+- bgm_prologue_thinking = 01思索.wav，用于序章/校医室
+- bgm_classroom = 03通用.wav，用于第一章教室
+- bgm_library_memory = 02回忆.wav，用于第二章图书馆
+- bgm_basement = 04通用.wav，用于第三章地下室
+- bgm_truth_theme = 05主题.wav，用于第三章契约揭露与结尾
+
+音效：
+- brake / impact / tinnitus = 虚假车祸开场
+- heartbeat / electric / suspense / sigh = 苏醒、空白感与悬疑情绪
+- door_creak / key_metal / metal_lock / keypad_01-04 = 门、钥匙、密码锁
+- blackboard_rub / page_turn / sticky_note / pen_write = 教室与图书馆调查
+- collect / tear_drop / clothes_rustle / chair_fall = 收集、情绪与动作反馈
+
 仅作阅读/示意，不接入运行时：
 - 记忆文字示意图.png
 - 记忆文字示意图 (2).png
