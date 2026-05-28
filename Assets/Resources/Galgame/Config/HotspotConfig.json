@@ -32,6 +32,15 @@
       "height": 0.34
     },
     {
+      "id": "c1_note",
+      "displayName": "调查绿萝便签",
+      "enabled": true,
+      "x": 0.00,
+      "y": 0.72,
+      "width": 0.20,
+      "height": 0.28
+    },
+    {
       "id": "c1_blackboard_code",
       "displayName": "值日栏",
       "enabled": true,

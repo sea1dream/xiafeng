@@ -1,7 +1,7 @@
 ﻿# classroom_hub
 @hide classmate
 @clear
-@objective "点击黑板、课本扉页、同桌笔记三处线索"
+@objective "点击黑板、课本扉页、同桌笔记、左上窗台绿萝便签四处线索"
 @bg desk
 @if c1_blackboard == true -> classroom_check_book
 @jump classroom_investigate
@@ -11,19 +11,24 @@
 @jump classroom_investigate
 
 # classroom_check_notebook
-@if c1_notebook == true -> classroom_ready_password
+@if c1_notebook == true -> classroom_check_note
+@jump classroom_investigate
+
+# classroom_check_note
+@if c1_note == true -> classroom_ready_password
 @jump classroom_investigate
 
 # classroom_investigate
 @hotspot "调查黑板" 0.20 0.50 0.62 0.36 -> c1_blackboard
 @hotspot "调查课本扉页" 0.42 0.00 0.18 0.18 -> c1_book
 @hotspot "调查同桌笔记" 0.67 0.25 0.15 0.34 -> c1_notebook
+@hotspot "调查绿萝便签" 0.00 0.72 0.20 0.28 -> c1_note
 
 # classroom_ready_password
-系统: 三处线索拼在一起，像把抽屉锁上的雾气一点点擦开。
+系统: 四处线索拼在一起，像把抽屉锁上的雾气一点点擦开。
 系统: 黑板上的 12 和 17，是两个残留学号，也是打开抽屉的顺序。
 @choice "查看密码箱" -> c1_password
-@choice "重新检查三处线索" -> classroom_investigate
+@choice "重新检查线索" -> classroom_investigate
 
 # c1_blackboard
 @objective "点击黑板右下角的值日栏"
@@ -53,7 +58,9 @@
 @jump classroom_hub
 
 # c1_note
+@bg classroom_plant_note
 @sfx sticky_note
+系统: 绿萝盆下压着半张便利贴，纸角被阳光烤得发脆。
 系统: 便利贴上写着：我们的学号，是打开一切的开始。
 小满: 这是五年前的我，写给现在的我留的活路。
 @set c1_note true

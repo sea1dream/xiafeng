@@ -12,6 +12,9 @@
 - memory_space = 记忆空间/地下室/序章黑场替代
 - corridor = 走廊公告栏拼图
 - blackboard / blackboard_code = 黑板与数字线索
+- classroom_plant_note = 绿萝盆下便利贴近景，用于第一章第四处线索
+- library_entrance / library_service / library_aisle / library_restricted = 第二章图书馆入口、服务台、书架走廊和红绳禁区镜头
+- library_coordinate / library_alphabet / library_target_book = 第二章书架坐标、字母表便签和 X-G-3 目标书镜头
 
 角色：
 - xiaoman_sad / xiaoman_afraid / xiaoman_smile / xiaoman_talk = 林小满
@@ -46,6 +49,7 @@ UI：
 - little_prince_card = 小王子的借阅卡，对应变量 lib_card
 - little_prince = 《小王子》，对应变量 lib_code
 - key = 图书馆旧钥匙，对应变量 memory_2
+- plant_note = 绿萝便签，对应变量 c1_note
 
 音乐：
 - bgm_prologue_thinking = 01思索.wav，用于序章/校医室

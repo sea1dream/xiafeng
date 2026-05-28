@@ -30,7 +30,7 @@
       "iconHeight": 128,
       "useCustomSlotPosition": true,
       "slotX": 136,
-      "slotTopY": 142,
+      "slotTopY": 284,
       "iconOffsetX": 0,
       "iconOffsetY": 0
     },
@@ -45,7 +45,7 @@
       "iconHeight": 96,
       "useCustomSlotPosition": true,
       "slotX": 136,
-      "slotTopY": 284,
+      "slotTopY": 426,
       "iconOffsetX": 0,
       "iconOffsetY": 0
     },
@@ -60,7 +60,22 @@
       "iconHeight": 126,
       "useCustomSlotPosition": true,
       "slotX": 136,
-      "slotTopY": 426,
+      "slotTopY": 568,
+      "iconOffsetX": 0,
+      "iconOffsetY": 0
+    },
+    {
+      "id": "plant_note",
+      "displayName": "绿萝便签",
+      "variableName": "c1_note",
+      "compareOperator": "==",
+      "compareValue": "true",
+      "iconKey": "plant_note",
+      "iconWidth": 128,
+      "iconHeight": 72,
+      "useCustomSlotPosition": true,
+      "slotX": 136,
+      "slotTopY": 142,
       "iconOffsetX": 0,
       "iconOffsetY": 0
     },
@@ -75,7 +90,7 @@
       "iconHeight": 128,
       "useCustomSlotPosition": true,
       "slotX": 136,
-      "slotTopY": 568,
+      "slotTopY": 710,
       "iconOffsetX": 0,
       "iconOffsetY": 0
     },
@@ -90,7 +105,7 @@
       "iconHeight": 124,
       "useCustomSlotPosition": true,
       "slotX": 136,
-      "slotTopY": 710,
+      "slotTopY": 852,
       "iconOffsetX": 0,
       "iconOffsetY": 0
     },
@@ -104,11 +119,11 @@
       "hideWhenCompareOperator": "==",
       "hideWhenCompareValue": "true",
       "iconKey": "key",
-      "iconWidth": 112,
-      "iconHeight": 142,
+      "iconWidth": 148,
+      "iconHeight": 104,
       "useCustomSlotPosition": true,
       "slotX": 136,
-      "slotTopY": 852,
+      "slotTopY": 994,
       "iconOffsetX": 0,
       "iconOffsetY": 0
     }
