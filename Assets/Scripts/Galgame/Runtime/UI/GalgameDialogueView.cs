@@ -190,21 +190,7 @@ namespace GalgameFramework
         private void EnsureSpeakerNamePlate()
         {
             var config = ResolveUiConfig();
-            var existingPlate = transform.Find("SpeakerNamePlate");
-            if (speakerNamePlateImage == null)
-            {
-                if (existingPlate != null)
-                {
-                    speakerNamePlateImage = existingPlate.GetComponent<Image>();
-                }
-
-                if (speakerNamePlateImage == null)
-                {
-                    var plateObject = new GameObject("SpeakerNamePlate", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-                    plateObject.transform.SetParent(transform, false);
-                    speakerNamePlateImage = plateObject.GetComponent<Image>();
-                }
-            }
+            speakerNamePlateImage = GalgameDialogueUiBuilder.EnsureImageChild(transform, "SpeakerNamePlate", speakerNamePlateImage);
 
             var plateRect = speakerNamePlateImage.rectTransform;
             plateRect.SetAsLastSibling();
@@ -232,16 +218,7 @@ namespace GalgameFramework
 
             speakerNamePlateImage.raycastTarget = false;
 
-            if (speakerText == null)
-            {
-                var textObject = new GameObject("Speaker", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
-                textObject.transform.SetParent(plateRect, false);
-                speakerText = textObject.GetComponent<Text>();
-            }
-            else if (speakerText.transform.parent != plateRect)
-            {
-                speakerText.transform.SetParent(plateRect, false);
-            }
+            speakerText = GalgameDialogueUiBuilder.EnsureTextChild(plateRect, "Speaker", speakerText);
 
             var textRect = speakerText.rectTransform;
             textRect.anchorMin = Vector2.zero;
@@ -255,29 +232,8 @@ namespace GalgameFramework
 
         private void EnsureSpeakerPortrait()
         {
-            var existing = transform.Find("SpeakerPortrait");
-            if (speakerPortraitRoot == null)
-            {
-                if (existing != null)
-                {
-                    speakerPortraitRoot = existing.GetComponent<RectTransform>();
-                }
-
-                if (speakerPortraitRoot == null)
-                {
-                    var portraitObject = new GameObject("SpeakerPortrait", typeof(RectTransform), typeof(RectMask2D));
-                    portraitObject.transform.SetParent(transform, false);
-                    portraitObject.transform.SetAsFirstSibling();
-                    speakerPortraitRoot = portraitObject.GetComponent<RectTransform>();
-                }
-            }
-
+            speakerPortraitRoot = GalgameDialogueUiBuilder.EnsureMaskRoot(transform, "SpeakerPortrait", speakerPortraitRoot);
             speakerPortraitRoot.SetAsFirstSibling();
-
-            if (speakerPortraitRoot.GetComponent<RectMask2D>() == null)
-            {
-                speakerPortraitRoot.gameObject.AddComponent<RectMask2D>();
-            }
 
             var rootImage = speakerPortraitRoot.GetComponent<Image>();
             if (rootImage != null)
@@ -285,22 +241,11 @@ namespace GalgameFramework
                 rootImage.enabled = false;
             }
 
-            var imageTransform = speakerPortraitRoot.Find("PortraitImage");
-            if (speakerPortraitImage == null || speakerPortraitImage.transform == speakerPortraitRoot)
-            {
-                if (imageTransform == null)
-                {
-                    var imageObject = new GameObject("PortraitImage", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-                    imageObject.transform.SetParent(speakerPortraitRoot, false);
-                    imageTransform = imageObject.transform;
-                }
-
-                speakerPortraitImage = imageTransform.GetComponent<Image>();
-                if (speakerPortraitImage == null)
-                {
-                    speakerPortraitImage = imageTransform.gameObject.AddComponent<Image>();
-                }
-            }
+            speakerPortraitImage = GalgameDialogueUiBuilder.EnsureImageChild(
+                speakerPortraitRoot,
+                "PortraitImage",
+                speakerPortraitImage,
+                false);
 
             ApplySpeakerPortraitLayout(GalgameDialoguePortraitLayout.CreateDefault());
             speakerPortraitImage.preserveAspect = true;
@@ -364,21 +309,7 @@ namespace GalgameFramework
         private void EnsureActionButtons()
         {
             var config = ResolveUiConfig();
-            if (actionButtonRoot == null)
-            {
-                var existing = transform.Find("DialogueActions");
-                if (existing != null)
-                {
-                    actionButtonRoot = existing.GetComponent<RectTransform>();
-                }
-
-                if (actionButtonRoot == null)
-                {
-                    var rootObject = new GameObject("DialogueActions", typeof(RectTransform), typeof(HorizontalLayoutGroup));
-                    rootObject.transform.SetParent(transform, false);
-                    actionButtonRoot = rootObject.GetComponent<RectTransform>();
-                }
-            }
+            actionButtonRoot = GalgameDialogueUiBuilder.EnsureActionRoot(transform, actionButtonRoot);
 
             actionButtonRoot.SetAsLastSibling();
             actionButtonRoot.anchorMin = new Vector2(0f, 0f);
@@ -411,18 +342,7 @@ namespace GalgameFramework
         {
             if (current == null)
             {
-                var existing = actionButtonRoot.Find(name);
-                if (existing != null)
-                {
-                    current = existing.GetComponent<Button>();
-                }
-
-                if (current == null)
-                {
-                    var buttonObject = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
-                    buttonObject.transform.SetParent(actionButtonRoot, false);
-                    current = buttonObject.GetComponent<Button>();
-                }
+                current = GalgameDialogueUiBuilder.EnsureActionButton(actionButtonRoot, name, current);
             }
 
             var image = current.GetComponent<Image>();
@@ -435,13 +355,7 @@ namespace GalgameFramework
 
             if (labelText == null)
             {
-                labelText = current.GetComponentInChildren<Text>();
-                if (labelText == null)
-                {
-                    var textObject = new GameObject("Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
-                    textObject.transform.SetParent(current.transform, false);
-                    labelText = textObject.GetComponent<Text>();
-                }
+                labelText = GalgameDialogueUiBuilder.EnsureTextChild(current.transform, "Label", labelText);
             }
 
             var textRect = labelText.rectTransform;
