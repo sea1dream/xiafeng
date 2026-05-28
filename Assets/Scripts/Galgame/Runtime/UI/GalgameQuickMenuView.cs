@@ -9,9 +9,24 @@ namespace GalgameFramework
         public Button quickLoadButton;
         public Button restartButton;
         public int quickSlot = 0;
+        public bool showQuickMenu;
+
+        private void Awake()
+        {
+            if (!showQuickMenu)
+            {
+                HideQuickMenu();
+            }
+        }
 
         public void Bind(GalgameController controller)
         {
+            if (!showQuickMenu)
+            {
+                HideQuickMenu();
+                return;
+            }
+
             if (controller == null)
             {
                 return;
@@ -36,6 +51,22 @@ namespace GalgameFramework
                 ApplyButtonFont(restartButton);
                 restartButton.onClick.RemoveAllListeners();
                 restartButton.onClick.AddListener(controller.RestartStory);
+            }
+        }
+
+        private void HideQuickMenu()
+        {
+            RemoveButtonListeners(quickSaveButton);
+            RemoveButtonListeners(quickLoadButton);
+            RemoveButtonListeners(restartButton);
+            gameObject.SetActive(false);
+        }
+
+        private static void RemoveButtonListeners(Button button)
+        {
+            if (button != null)
+            {
+                button.onClick.RemoveAllListeners();
             }
         }
 

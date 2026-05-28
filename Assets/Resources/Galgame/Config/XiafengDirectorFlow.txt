@@ -6,7 +6,7 @@
 - 每一关都让玩家先理解线索，再输入答案，降低乱猜感。
 - 加入 HUD：当前目标、记忆归位进度、记忆值提示。
 - 使用新素材：
-  - classroom_plant_note：第一章绿萝盆下便利贴近景。
+  - classroom_plant_1 / classroom_plant_2 / classroom_plant_3：第一章绿萝线索三段点击推进。
   - library_shelves：图书馆深处书架。
   - library_entrance / library_service / library_aisle / library_restricted：第二章图书馆入口、服务台、书架走廊和红绳禁区。
   - library_coordinate / library_alphabet / library_target_book：第二章坐标书架、字母表便签和目标书。

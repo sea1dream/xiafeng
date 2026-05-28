@@ -12,7 +12,7 @@
 - memory_space = 记忆空间/地下室/序章黑场替代
 - corridor = 走廊公告栏拼图
 - blackboard / blackboard_code = 黑板与数字线索
-- classroom_plant_note = 绿萝盆下便利贴近景，用于第一章第四处线索
+- classroom_plant_1 / classroom_plant_2 / classroom_plant_3 = 绿萝线索三段镜头，用于第一章第四处线索
 - library_entrance / library_service / library_aisle / library_restricted = 第二章图书馆入口、服务台、书架走廊和红绳禁区镜头
 - library_coordinate / library_alphabet / library_target_book = 第二章书架坐标、字母表便签和 X-G-3 目标书镜头
 

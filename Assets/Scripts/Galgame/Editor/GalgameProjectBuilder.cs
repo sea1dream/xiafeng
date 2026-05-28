@@ -510,6 +510,8 @@ namespace GalgameFramework.Editor
             view.quickSaveButton = save;
             view.quickLoadButton = load;
             view.restartButton = restart;
+            view.showQuickMenu = false;
+            root.gameObject.SetActive(false);
             return view;
         }
 
