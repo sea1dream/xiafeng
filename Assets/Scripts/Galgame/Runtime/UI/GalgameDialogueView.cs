@@ -6,11 +6,7 @@ namespace GalgameFramework
 {
     public sealed class GalgameDialogueView : MonoBehaviour
     {
-        private const string DialogueFrameResourcePath = "Galgame/UI/dialogue_frame";
-        private const string NamePlateResourcePath = "Galgame/UI/name_plate";
-        private const float DialoguePanelHeight = 300f;
-        private const float DialoguePanelHorizontalInset = 120f;
-
+        public string dialogueUiConfigResourcePath = "Galgame/Config/DialogueUiConfig";
         public Text speakerText;
         public Text bodyText;
         public Image speakerNamePlateImage;
@@ -31,6 +27,7 @@ namespace GalgameFramework
         private Sprite dialogueFrameSprite;
         private Sprite namePlateSprite;
         private string currentSpeakerName;
+        private GalgameDialogueUiConfig uiConfig;
         private readonly GalgameTextTypewriter typewriter = new GalgameTextTypewriter();
 
         public event Action AdvanceRequested;
@@ -39,6 +36,14 @@ namespace GalgameFramework
         public event Action LoadRequested;
         public event Action SkipRequested;
         public bool IsTyping => typewriter.IsTyping;
+
+        public void Initialize(GalgameDialogueUiConfig config)
+        {
+            uiConfig = config ?? GalgameDialogueUiConfig.CreateDefault();
+            dialogueFrameSprite = null;
+            namePlateSprite = null;
+            EnsureVisualSetup();
+        }
 
         private void Awake()
         {
@@ -143,6 +148,7 @@ namespace GalgameFramework
 
         private void EnsureDialoguePanelStyle()
         {
+            var config = ResolveUiConfig();
             var rect = transform as RectTransform;
             if (rect != null)
             {
@@ -150,7 +156,7 @@ namespace GalgameFramework
                 rect.anchorMax = new Vector2(1f, 0f);
                 rect.pivot = new Vector2(0.5f, 0f);
                 rect.anchoredPosition = Vector2.zero;
-                rect.sizeDelta = new Vector2(-DialoguePanelHorizontalInset * 2f, DialoguePanelHeight);
+                rect.sizeDelta = new Vector2(-config.dialoguePanelHorizontalInset * 2f, config.dialoguePanelHeight);
             }
 
             if (dialoguePanelImage == null)
@@ -165,7 +171,7 @@ namespace GalgameFramework
 
             if (dialogueFrameSprite == null)
             {
-                dialogueFrameSprite = Resources.Load<Sprite>(DialogueFrameResourcePath);
+                dialogueFrameSprite = Resources.Load<Sprite>(config.dialogueFrameResourcePath);
             }
 
             if (dialogueFrameSprite != null)
@@ -177,12 +183,13 @@ namespace GalgameFramework
             }
             else
             {
-                dialoguePanelImage.color = new Color(0f, 0f, 0f, 0.62f);
+                dialoguePanelImage.color = new Color(0f, 0f, 0f, config.fallbackPanelAlpha);
             }
         }
 
         private void EnsureSpeakerNamePlate()
         {
+            var config = ResolveUiConfig();
             var existingPlate = transform.Find("SpeakerNamePlate");
             if (speakerNamePlateImage == null)
             {
@@ -204,11 +211,11 @@ namespace GalgameFramework
             plateRect.anchorMin = new Vector2(0f, 1f);
             plateRect.anchorMax = new Vector2(0f, 1f);
             plateRect.pivot = new Vector2(0f, 0f);
-            plateRect.anchoredPosition = new Vector2(340f, -32f);
-            plateRect.sizeDelta = new Vector2(190f, 54f);
+            plateRect.anchoredPosition = new Vector2(config.namePlateX, config.namePlateY);
+            plateRect.sizeDelta = new Vector2(config.namePlateWidth, config.namePlateHeight);
             if (namePlateSprite == null)
             {
-                namePlateSprite = Resources.Load<Sprite>(NamePlateResourcePath);
+                namePlateSprite = Resources.Load<Sprite>(config.namePlateResourcePath);
             }
 
             if (namePlateSprite != null)
@@ -239,9 +246,9 @@ namespace GalgameFramework
             var textRect = speakerText.rectTransform;
             textRect.anchorMin = Vector2.zero;
             textRect.anchorMax = Vector2.one;
-            textRect.offsetMin = new Vector2(16f, 4f);
-            textRect.offsetMax = new Vector2(-16f, -4f);
-            speakerText.fontSize = 28;
+            textRect.offsetMin = new Vector2(config.namePlateTextInsetX, config.namePlateTextInsetY);
+            textRect.offsetMax = new Vector2(-config.namePlateTextInsetX, -config.namePlateTextInsetY);
+            speakerText.fontSize = config.speakerFontSize;
             speakerText.alignment = TextAnchor.MiddleCenter;
             speakerText.raycastTarget = false;
         }
@@ -342,19 +349,21 @@ namespace GalgameFramework
 
         private void ApplyDialogueTextLayout(bool hasPortrait)
         {
-            var left = hasPortrait ? 430f : 220f;
+            var config = ResolveUiConfig();
+            var left = hasPortrait ? config.bodyLeftWithPortrait : config.bodyLeftWithoutPortrait;
             if (bodyText != null)
             {
                 var rect = bodyText.rectTransform;
                 rect.anchorMin = new Vector2(0f, 0f);
                 rect.anchorMax = new Vector2(1f, 1f);
-                rect.offsetMin = new Vector2(left, 88f);
-                rect.offsetMax = new Vector2(-120f, -112f);
+                rect.offsetMin = new Vector2(left, config.bodyBottom);
+                rect.offsetMax = new Vector2(-config.bodyRight, -config.bodyTop);
             }
         }
 
         private void EnsureActionButtons()
         {
+            var config = ResolveUiConfig();
             if (actionButtonRoot == null)
             {
                 var existing = transform.Find("DialogueActions");
@@ -375,8 +384,8 @@ namespace GalgameFramework
             actionButtonRoot.anchorMin = new Vector2(0f, 0f);
             actionButtonRoot.anchorMax = new Vector2(1f, 0f);
             actionButtonRoot.pivot = new Vector2(0.5f, 0f);
-            actionButtonRoot.anchoredPosition = new Vector2(0f, 20f);
-            actionButtonRoot.sizeDelta = new Vector2(0f, 46f);
+            actionButtonRoot.anchoredPosition = new Vector2(0f, config.actionRootY);
+            actionButtonRoot.sizeDelta = new Vector2(0f, config.actionRootHeight);
 
             var layout = actionButtonRoot.GetComponent<HorizontalLayoutGroup>();
             if (layout == null)
@@ -384,8 +393,8 @@ namespace GalgameFramework
                 layout = actionButtonRoot.gameObject.AddComponent<HorizontalLayoutGroup>();
             }
 
-            layout.padding = new RectOffset(260, 90, 0, 0);
-            layout.spacing = 110f;
+            layout.padding = new RectOffset(config.actionPaddingLeft, config.actionPaddingRight, 0, 0);
+            layout.spacing = config.actionSpacing;
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
@@ -449,6 +458,17 @@ namespace GalgameFramework
             }
 
             return current;
+        }
+
+        private GalgameDialogueUiConfig ResolveUiConfig()
+        {
+            if (uiConfig != null)
+            {
+                return uiConfig;
+            }
+
+            uiConfig = GalgameDialogueUiConfig.Load(dialogueUiConfigResourcePath);
+            return uiConfig;
         }
 
         private void BindActionButtons()

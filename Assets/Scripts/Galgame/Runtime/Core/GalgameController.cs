@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace GalgameFramework
 {
-    public sealed class GalgameController : MonoBehaviour
+    public sealed partial class GalgameController : MonoBehaviour
     {
         [Header("Config")]
         public GalgameConfig config;
@@ -29,6 +29,7 @@ namespace GalgameFramework
         public GalgameSaveService saveService;
 
         private NovelScript script;
+        private GalgameCommandExecutor commandExecutor;
         private int currentIndex;
         private bool storyEnded;
         private bool waitingForChoice;
@@ -40,6 +41,7 @@ namespace GalgameFramework
         private GalgameCharacterPresentationConfig characterPresentationConfig;
         private GalgameHotspotPresentationConfig hotspotPresentationConfig;
         private GalgameCollectionConfig collectionConfig;
+        private GalgameDialogueUiConfig dialogueUiConfig;
         private readonly GalgameRuntimeState state = new GalgameRuntimeState();
 
         private const float FastTextMultiplier = 2f;
@@ -294,214 +296,8 @@ namespace GalgameFramework
 
         private void RunUntilInput()
         {
-            if (script == null || storyEnded)
-            {
-                return;
-            }
-
-            var guard = 0;
-            while (currentIndex >= 0 && currentIndex < script.Count && guard++ < 10000)
-            {
-                var command = script[currentIndex];
-                switch (command.type)
-                {
-                    case NovelCommandType.Label:
-                        currentIndex++;
-                        break;
-
-                    case NovelCommandType.Say:
-                        state.AddHistory(command.speaker, command.text, config.maxHistoryLines);
-                        SetDialogueAdvanceEnabled(true);
-                        var speakerActor = ResolveSpeakerActor(command.speaker);
-                        if (dialogueView != null)
-                        {
-                            dialogueView.ShowLine(command.speaker, command.text, GetDialogueLettersPerSecond());
-                            dialogueView.SetSpeakerPortrait(
-                                ResolveSpeakerPortrait(speakerActor),
-                                ResolveSpeakerPortraitLayout(speakerActor));
-                        }
-
-                        if (stageView != null)
-                        {
-                            stageView.FocusCharacter(speakerActor);
-                        }
-                        return;
-
-                    case NovelCommandType.Background:
-                        state.CurrentBackgroundKey = command.resourceKey;
-                        if (stageView != null)
-                        {
-                            stageView.ShowBackground(command.resourceKey);
-                        }
-                        currentIndex++;
-                        break;
-
-                    case NovelCommandType.Character:
-                        state.SetCharacter(command.actor, command.resourceKey, command.position);
-                        if (stageView != null)
-                        {
-                            stageView.ShowCharacter(command.actor, command.resourceKey, command.position);
-                        }
-                        currentIndex++;
-                        break;
-
-                    case NovelCommandType.HideCharacter:
-                        state.RemoveCharacter(command.actor);
-                        if (stageView != null)
-                        {
-                            stageView.HideCharacter(command.actor);
-                        }
-                        currentIndex++;
-                        break;
-
-                    case NovelCommandType.ClearCharacters:
-                        state.ClearCharacters();
-                        state.CurrentCgKey = string.Empty;
-                        if (stageView != null)
-                        {
-                            stageView.ClearCharacters();
-                            stageView.HideCg();
-                        }
-                        currentIndex++;
-                        break;
-
-                    case NovelCommandType.Cg:
-                        state.CurrentCgKey = command.resourceKey;
-                        state.UnlockCg(command.resourceKey);
-                        if (stageView != null)
-                        {
-                            stageView.ShowCg(command.resourceKey);
-                        }
-                        currentIndex++;
-                        break;
-
-                    case NovelCommandType.Bgm:
-                        state.CurrentBgmKey = command.resourceKey;
-                        if (audioService != null)
-                        {
-                            audioService.PlayBgm(command.resourceKey);
-                        }
-                        currentIndex++;
-                        break;
-
-                    case NovelCommandType.StopBgm:
-                        state.CurrentBgmKey = string.Empty;
-                        if (audioService != null)
-                        {
-                            audioService.StopBgm();
-                        }
-                        currentIndex++;
-                        break;
-
-                    case NovelCommandType.Sfx:
-                        if (audioService != null)
-                        {
-                            audioService.PlaySfx(command.resourceKey);
-                        }
-                        currentIndex++;
-                        break;
-
-                    case NovelCommandType.Choice:
-                        if (choiceView != null)
-                        {
-                            waitingForChoice = true;
-                            SetDialogueAdvanceEnabled(false);
-                            SetModalInputBlockerActive(true, choiceView.transform);
-                            choiceView.ShowChoices(command.choices, state, HandleChoiceSelected);
-                        }
-                        return;
-
-                    case NovelCommandType.Hotspot:
-                        EnsureHotspotView();
-                        if (hotspotView != null)
-                        {
-                            waitingForHotspot = true;
-                            SetDialogueAdvanceEnabled(false);
-                            HideDialogue();
-                            SetModalInputBlockerActive(true, hotspotView.transform);
-                            var hotspots = ResolveHotspots(command.hotspots);
-                            var buttonAlpha = hotspotPresentationConfig != null
-                                ? hotspotPresentationConfig.ResolveButtonAlpha()
-                                : 0.001f;
-                            hotspotView.ShowHotspots(hotspots, state, HandleHotspotSelected, buttonAlpha);
-                        }
-                        return;
-
-                    case NovelCommandType.Jump:
-                        JumpTo(command.targetLabel);
-                        break;
-
-                    case NovelCommandType.SetVariable:
-                        state.SetVariable(command.variableName, command.variableValue);
-                        RefreshCollectionView();
-                        currentIndex++;
-                        break;
-
-                    case NovelCommandType.IfJump:
-                        if (state.VariableMatches(command.variableName, command.compareOperator, command.compareValue))
-                        {
-                            JumpTo(command.targetLabel);
-                        }
-                        else
-                        {
-                            currentIndex++;
-                        }
-                        break;
-
-                    case NovelCommandType.Input:
-                        if (inputView != null)
-                        {
-                            waitingForInput = true;
-                            SetDialogueAdvanceEnabled(false);
-                            if (command.inlineInput)
-                            {
-                                HideDialogue();
-                            }
-
-                            SetModalInputBlockerActive(true, inputView.transform);
-                            inputView.ShowInput(command.text, HandleInputSubmitted, command.inlineInput);
-                        }
-                        return;
-
-                    case NovelCommandType.Objective:
-                        if (statusView != null)
-                        {
-                            statusView.SetObjective(command.text);
-                        }
-                        currentIndex++;
-                        break;
-
-                    case NovelCommandType.Progress:
-                        if (statusView != null)
-                        {
-                            statusView.SetProgress(command.text);
-                        }
-                        currentIndex++;
-                        break;
-
-                    case NovelCommandType.Wait:
-                        StartWait(command.duration);
-                        return;
-
-                    case NovelCommandType.LoadScene:
-                        LoadSceneFromCommand(command.resourceKey);
-                        return;
-
-                    case NovelCommandType.End:
-                        storyEnded = true;
-                        if (dialogueView != null)
-                        {
-                            dialogueView.ShowLine(string.Empty, "完", 0f);
-                            dialogueView.SetSpeakerPortrait(null);
-                        }
-                        return;
-                }
-            }
-
-            if (guard >= 10000)
-            {
-                Debug.LogError("Galgame runner stopped because the script may contain an infinite command loop.");
-            }
+            commandExecutor ??= new GalgameCommandExecutor(this);
+            commandExecutor.RunUntilInput();
         }
 
         private NovelScript LoadScript()
@@ -904,6 +700,7 @@ namespace GalgameFramework
             characterPresentationConfig = GalgameCharacterPresentationConfig.Load(config.characterPresentationConfigPath);
             hotspotPresentationConfig = GalgameHotspotPresentationConfig.Load(config.hotspotPresentationConfigPath);
             collectionConfig = GalgameCollectionConfig.Load(config.collectionConfigPath);
+            dialogueUiConfig = GalgameDialogueUiConfig.Load(config.dialogueUiConfigPath);
 
             if (dialogueView == null)
             {
@@ -991,7 +788,11 @@ namespace GalgameFramework
                 collectionView.Refresh(state);
             }
 
-            if (dialogueView == null)
+            if (dialogueView != null)
+            {
+                dialogueView.Initialize(dialogueUiConfig);
+            }
+            else
             {
                 Debug.LogError("GalgameController requires a GalgameDialogueView. Use Galgame/Create Starter Scene to generate one.");
             }
