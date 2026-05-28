@@ -12,18 +12,6 @@ namespace GalgameFramework
         public InputField inputField;
         public Button submitButton;
 
-        private const float InlineImageAspect = 1452f / 1151f;
-        private static readonly Rect[] InlineDigitRects =
-        {
-            new Rect(0.112f, 0.700f, 0.108f, 0.170f),
-            new Rect(0.290f, 0.700f, 0.108f, 0.170f),
-            new Rect(0.452f, 0.700f, 0.108f, 0.170f),
-            new Rect(0.630f, 0.700f, 0.108f, 0.170f)
-        };
-
-        private static readonly Rect InlineInputRect = new Rect(0.08f, 0.55f, 0.70f, 0.36f);
-        private static readonly Rect InlineSubmitRect = new Rect(0.750f, 0.555f, 0.200f, 0.160f);
-
         private Action<string> submitted;
         private Image panelImage;
         private VerticalLayoutGroup layoutGroup;
@@ -281,12 +269,12 @@ namespace GalgameFramework
         {
             if (inputField != null)
             {
-                ApplyInlineRect(inputField.transform as RectTransform, InlineInputRect);
+                ApplyInlineRect(inputField.transform as RectTransform, GalgameInlineInputLayout.InputRect);
             }
 
             if (submitButton != null)
             {
-                ApplyInlineRect(submitButton.transform as RectTransform, InlineSubmitRect);
+                ApplyInlineRect(submitButton.transform as RectTransform, GalgameInlineInputLayout.SubmitRect);
             }
 
             if (inlineDigitTexts == null)
@@ -294,11 +282,11 @@ namespace GalgameFramework
                 return;
             }
 
-            for (var i = 0; i < inlineDigitTexts.Length && i < InlineDigitRects.Length; i++)
+            for (var i = 0; i < inlineDigitTexts.Length && i < GalgameInlineInputLayout.DigitRects.Length; i++)
             {
                 if (inlineDigitTexts[i] != null)
                 {
-                    ApplyInlineRect(inlineDigitTexts[i].rectTransform, InlineDigitRects[i]);
+                    ApplyInlineRect(inlineDigitTexts[i].rectTransform, GalgameInlineInputLayout.DigitRects[i]);
                 }
             }
         }
@@ -321,14 +309,14 @@ namespace GalgameFramework
             var imageX = 0f;
             var imageY = 0f;
 
-            if (rootAspect > InlineImageAspect)
+            if (rootAspect > GalgameInlineInputLayout.ImageAspect)
             {
-                imageWidth = imageHeight * InlineImageAspect;
+                imageWidth = imageHeight * GalgameInlineInputLayout.ImageAspect;
                 imageX = (rootWidth - imageWidth) * 0.5f;
             }
             else
             {
-                imageHeight = imageWidth / InlineImageAspect;
+                imageHeight = imageWidth / GalgameInlineInputLayout.ImageAspect;
                 imageY = (rootHeight - imageHeight) * 0.5f;
             }
 
@@ -343,12 +331,12 @@ namespace GalgameFramework
 
         private void EnsureInlineDigitTexts()
         {
-            if (inlineDigitTexts != null && inlineDigitTexts.Length == InlineDigitRects.Length)
+            if (inlineDigitTexts != null && inlineDigitTexts.Length == GalgameInlineInputLayout.DigitRects.Length)
             {
                 return;
             }
 
-            inlineDigitTexts = new Text[InlineDigitRects.Length];
+            inlineDigitTexts = new Text[GalgameInlineInputLayout.DigitRects.Length];
             for (var i = 0; i < inlineDigitTexts.Length; i++)
             {
                 var digitObject = new GameObject($"InlineDigit_{i + 1}", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));

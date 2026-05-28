@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Globalization;
-using System.Text;
 using UnityEngine;
 
 namespace GalgameFramework
@@ -21,7 +20,7 @@ namespace GalgameFramework
         public static NovelScript Parse(string name, string content)
         {
             var commands = new List<NovelCommand>();
-            var expandedContent = ExpandIncludes(content, name, new HashSet<string>());
+            var expandedContent = NovelScriptIncludeResolver.ExpandIncludes(content, name);
             var lines = (expandedContent ?? string.Empty).Replace("\r\n", "\n").Split('\n');
             NovelCommand pendingChoice = null;
             NovelCommand pendingHotspot = null;
@@ -83,7 +82,7 @@ namespace GalgameFramework
             ref NovelCommand pendingChoice,
             ref NovelCommand pendingHotspot)
         {
-            var tokens = Tokenize(line);
+            var tokens = NovelScriptTokenizer.Tokenize(line);
             if (tokens.Count == 0)
             {
                 return;
@@ -281,7 +280,7 @@ namespace GalgameFramework
                     type = NovelCommandType.Say,
                     lineNumber = lineNumber,
                     speaker = line.Substring(0, colonIndex).Trim(),
-                    text = Unquote(line.Substring(colonIndex + 1).Trim())
+                    text = NovelScriptTokenizer.Unquote(line.Substring(colonIndex + 1).Trim())
                 };
             }
 
@@ -289,7 +288,7 @@ namespace GalgameFramework
             {
                 type = NovelCommandType.Say,
                 lineNumber = lineNumber,
-                text = Unquote(line)
+                text = NovelScriptTokenizer.Unquote(line)
             };
         }
 
@@ -481,106 +480,5 @@ namespace GalgameFramework
                 : fallback;
         }
 
-        private static List<string> Tokenize(string line)
-        {
-            var tokens = new List<string>();
-            var current = new StringBuilder();
-            var inQuote = false;
-
-            for (var i = 0; i < line.Length; i++)
-            {
-                var c = line[i];
-                if (c == '"')
-                {
-                    inQuote = !inQuote;
-                    continue;
-                }
-
-                if (!inQuote && char.IsWhiteSpace(c))
-                {
-                    AddToken(tokens, current);
-                    continue;
-                }
-
-                current.Append(c);
-            }
-
-            AddToken(tokens, current);
-            return tokens;
-        }
-
-        private static string ExpandIncludes(string content, string sourceName, HashSet<string> includeStack)
-        {
-            var builder = new StringBuilder();
-            var lines = (content ?? string.Empty).Replace("\r\n", "\n").Split('\n');
-
-            for (var i = 0; i < lines.Length; i++)
-            {
-                var rawLine = lines[i];
-                var line = rawLine.Trim();
-                if (!IsIncludeLine(line))
-                {
-                    builder.AppendLine(rawLine);
-                    continue;
-                }
-
-                var tokens = Tokenize(line);
-                if (tokens.Count < 2)
-                {
-                    Debug.LogWarning($"Invalid include command in {sourceName} at line {i + 1}. Use: @include \"Galgame/Scripts/Chapters/ChapterName\"");
-                    continue;
-                }
-
-                var includePath = tokens[1].Replace(".txt", string.Empty);
-                if (includeStack.Contains(includePath))
-                {
-                    Debug.LogError($"Circular galgame include detected: {includePath}");
-                    continue;
-                }
-
-                var includedAsset = Resources.Load<TextAsset>(includePath);
-                if (includedAsset == null)
-                {
-                    Debug.LogError($"Cannot include galgame script. Expected Resources/{includePath}.txt");
-                    continue;
-                }
-
-                includeStack.Add(includePath);
-                builder.AppendLine($"// begin include: {includePath}");
-                builder.AppendLine(ExpandIncludes(includedAsset.text, includePath, includeStack));
-                builder.AppendLine($"// end include: {includePath}");
-                includeStack.Remove(includePath);
-            }
-
-            return builder.ToString();
-        }
-
-        private static bool IsIncludeLine(string line)
-        {
-            return line.StartsWith("@include") || line.StartsWith("@Include");
-        }
-
-        private static void AddToken(List<string> tokens, StringBuilder current)
-        {
-            if (current.Length == 0)
-            {
-                return;
-            }
-
-            tokens.Add(current.ToString());
-            current.Clear();
-        }
-
-        private static string Unquote(string value)
-        {
-            if (string.IsNullOrEmpty(value))
-            {
-                return string.Empty;
-            }
-
-            return value.Length >= 2 && value[0] == '"' && value[value.Length - 1] == '"'
-                ? value.Substring(1, value.Length - 2)
-                : value;
-        }
     }
 }

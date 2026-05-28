@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -28,19 +27,18 @@ namespace GalgameFramework
         public Text loadButtonText;
         public Text skipButtonText;
 
-        private Coroutine typingCoroutine;
         private Image dialoguePanelImage;
         private Sprite dialogueFrameSprite;
         private Sprite namePlateSprite;
-        private string fullText;
         private string currentSpeakerName;
+        private readonly GalgameTextTypewriter typewriter = new GalgameTextTypewriter();
 
         public event Action AdvanceRequested;
         public event Action SpeedRequested;
         public event Action SaveRequested;
         public event Action LoadRequested;
         public event Action SkipRequested;
-        public bool IsTyping { get; private set; }
+        public bool IsTyping => typewriter.IsTyping;
 
         private void Awake()
         {
@@ -58,49 +56,20 @@ namespace GalgameFramework
         {
             EnsureVisualSetup();
             gameObject.SetActive(true);
-            fullText = text ?? string.Empty;
             currentSpeakerName = NormalizeSpeakerName(speaker);
             ApplySpeakerNameState();
-
-            if (typingCoroutine != null)
-            {
-                StopCoroutine(typingCoroutine);
-            }
-
-            if (lettersPerSecond <= 0f)
-            {
-                CompleteTyping();
-                return;
-            }
-
-            typingCoroutine = StartCoroutine(TypeText(lettersPerSecond));
+            typewriter.Start(this, bodyText, text, lettersPerSecond);
         }
 
         public void CompleteTyping()
         {
             ApplyFonts();
-            if (typingCoroutine != null)
-            {
-                StopCoroutine(typingCoroutine);
-                typingCoroutine = null;
-            }
-
-            IsTyping = false;
-            if (bodyText != null)
-            {
-                bodyText.text = fullText;
-            }
+            typewriter.Complete(this, bodyText);
         }
 
         public void Hide()
         {
-            if (typingCoroutine != null)
-            {
-                StopCoroutine(typingCoroutine);
-                typingCoroutine = null;
-            }
-
-            IsTyping = false;
+            typewriter.Stop(this);
             gameObject.SetActive(false);
         }
 
@@ -141,30 +110,6 @@ namespace GalgameFramework
             {
                 speedButtonText.text = enabled ? "【倍速×2】" : "【倍速】";
             }
-        }
-
-        private IEnumerator TypeText(float lettersPerSecond)
-        {
-            ApplyFonts();
-            IsTyping = true;
-            if (bodyText != null)
-            {
-                bodyText.text = string.Empty;
-            }
-
-            var delay = 1f / Mathf.Max(1f, lettersPerSecond);
-            for (var i = 0; i < fullText.Length; i++)
-            {
-                if (bodyText != null)
-                {
-                    bodyText.text = fullText.Substring(0, i + 1);
-                }
-
-                yield return new WaitForSeconds(delay);
-            }
-
-            typingCoroutine = null;
-            IsTyping = false;
         }
 
         private void BindButton()
