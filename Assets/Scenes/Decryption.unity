@@ -430,7 +430,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1005824393}
         m_TargetAssemblyTypeName: UI.SceneMapController, Assembly-CSharp
-        m_MethodName: OpenCollections
+        m_MethodName: OnRabbit1Hotspot
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -559,7 +559,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 380120741}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1005824393}
+        m_TargetAssemblyTypeName: UI.SceneMapController, Assembly-CSharp
+        m_MethodName: OnRabbit2Hotspot
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &380120741
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1238,7 +1250,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1812346788}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1005824393}
+        m_TargetAssemblyTypeName: UI.SceneMapController, Assembly-CSharp
+        m_MethodName: OnKeyChainHotspot
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1812346788
 MonoBehaviour:
   m_ObjectHideFlags: 0
