@@ -35,10 +35,13 @@
       "id": "c1_note",
       "displayName": "调查绿萝便签",
       "enabled": true,
-      "x": 0.00,
-      "y": 0.72,
-      "width": 0.20,
-      "height": 0.28
+      "x": 0.02,
+      "y": 0.42,
+      "width": 0.10,
+      "height": 0.18,
+      "spriteResourcePath": "Galgame/CG/plant_arrow_y",
+      "buttonAlpha": 1.0,
+      "preserveSpriteAspect": true
     },
     {
       "id": "c1_blackboard_code",

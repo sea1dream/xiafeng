@@ -129,6 +129,9 @@ namespace GalgameFramework
                 y = source.y,
                 width = source.width,
                 height = source.height,
+                spriteResourcePath = source.spriteResourcePath,
+                buttonAlpha = source.buttonAlpha,
+                preserveSpriteAspect = source.preserveSpriteAspect,
                 conditionVariable = source.conditionVariable,
                 conditionOperator = source.conditionOperator,
                 conditionValue = source.conditionValue
@@ -152,6 +155,17 @@ namespace GalgameFramework
                 result.height = entry.height;
             }
 
+            if (!string.IsNullOrWhiteSpace(entry.spriteResourcePath))
+            {
+                result.spriteResourcePath = entry.spriteResourcePath;
+            }
+
+            if (entry.buttonAlpha >= 0f)
+            {
+                result.buttonAlpha = entry.buttonAlpha;
+            }
+
+            result.preserveSpriteAspect = entry.preserveSpriteAspect;
             return result;
         }
 
@@ -174,6 +188,9 @@ namespace GalgameFramework
         public float y;
         public float width;
         public float height;
+        public string spriteResourcePath;
+        public float buttonAlpha = -1f;
+        public bool preserveSpriteAspect = true;
 
         public void ApplyDefaults()
         {

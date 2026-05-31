@@ -84,13 +84,43 @@ namespace GalgameFramework
             rect.offsetMax = Vector2.zero;
 
             var image = buttonObject.GetComponent<Image>();
-            image.color = new Color(1f, 1f, 1f, Mathf.Clamp01(buttonAlpha));
+            var sprite = LoadHotspotSprite(hotspot.spriteResourcePath);
+            image.sprite = sprite;
+            image.preserveAspect = sprite != null && hotspot.preserveSpriteAspect;
+            image.color = new Color(1f, 1f, 1f, ResolveAlpha(hotspot, buttonAlpha, sprite != null));
             image.raycastTarget = true;
 
             var button = buttonObject.GetComponent<Button>();
             button.transition = Selectable.Transition.None;
             button.onClick.RemoveAllListeners();
             button.onClick.AddListener(() => onHotspotSelected?.Invoke(hotspot));
+        }
+
+        private static float ResolveAlpha(NovelHotspot hotspot, float defaultAlpha, bool hasSprite)
+        {
+            if (hotspot != null && hotspot.buttonAlpha >= 0f)
+            {
+                return Mathf.Clamp01(hotspot.buttonAlpha);
+            }
+
+            return hasSprite ? 1f : Mathf.Clamp01(defaultAlpha);
+        }
+
+        private static Sprite LoadHotspotSprite(string resourcePath)
+        {
+            if (string.IsNullOrWhiteSpace(resourcePath))
+            {
+                return null;
+            }
+
+            var path = resourcePath.Trim().Replace(".png", string.Empty).Replace(".jpg", string.Empty).Replace(".jpeg", string.Empty);
+            var sprite = Resources.Load<Sprite>(path);
+            if (sprite == null)
+            {
+                Debug.LogWarning($"Missing hotspot sprite Resources/{path}.");
+            }
+
+            return sprite;
         }
 
         private void ClearHotspots()
