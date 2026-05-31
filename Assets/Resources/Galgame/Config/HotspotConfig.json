@@ -44,6 +44,32 @@
       "preserveSpriteAspect": true
     },
     {
+      "id": "classroom_safe_down",
+      "displayName": "向下查看密码箱",
+      "enabled": true,
+      "x": 0.62,
+      "y": 0.18,
+      "width": 0.09,
+      "height": 0.13,
+      "spriteResourcePath": "Galgame/CG/plant_arrow_y",
+      "buttonAlpha": 1.0,
+      "preserveSpriteAspect": true,
+      "rotationZ": 90.0
+    },
+    {
+      "id": "classroom_safe_up",
+      "displayName": "向上返回课桌",
+      "enabled": true,
+      "x": 0.74,
+      "y": 0.50,
+      "width": 0.09,
+      "height": 0.13,
+      "spriteResourcePath": "Galgame/CG/plant_arrow_y",
+      "buttonAlpha": 1.0,
+      "preserveSpriteAspect": true,
+      "rotationZ": -90.0
+    },
+    {
       "id": "c1_blackboard_code",
       "displayName": "值日栏",
       "enabled": true,
