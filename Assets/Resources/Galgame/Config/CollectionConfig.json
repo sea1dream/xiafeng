@@ -17,6 +17,9 @@
   "firstIconTopY": 142,
   "iconSpacingY": 142,
   "iconSize": 104,
+  "detailBackdropAlpha": 0.55,
+  "detailWidth": 1280,
+  "detailHeight": 720,
   "maxVisibleItems": 7,
   "items": [
     {
@@ -92,7 +95,9 @@
       "slotX": 136,
       "slotTopY": 710,
       "iconOffsetX": 0,
-      "iconOffsetY": 0
+      "iconOffsetY": 0,
+      "clickSetVariableName": "lib_code",
+      "clickSetVariableValue": "true"
     },
     {
       "id": "little_prince",
@@ -107,7 +112,10 @@
       "slotX": 136,
       "slotTopY": 852,
       "iconOffsetX": 0,
-      "iconOffsetY": 0
+      "iconOffsetY": 0,
+      "detailResourcePath": "Galgame/Backgrounds/library_target_book",
+      "detailWidth": 1280,
+      "detailHeight": 720
     },
     {
       "id": "library_key",

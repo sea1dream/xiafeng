@@ -773,6 +773,25 @@ namespace GalgameFramework
             }
         }
 
+        private void HandleCollectionItemSelected(GalgameCollectionItem item)
+        {
+            if (item == null)
+            {
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(item.clickSetVariableName))
+            {
+                state.SetVariable(item.clickSetVariableName, item.clickSetVariableValue);
+                RefreshCollectionView();
+            }
+
+            if (collectionView != null && !string.IsNullOrWhiteSpace(item.detailResourcePath))
+            {
+                collectionView.ShowItemDetail(item);
+            }
+        }
+
         private void EnsureReferences()
         {
             if (config == null)
@@ -877,6 +896,8 @@ namespace GalgameFramework
             EnsureCollectionView();
             if (collectionView != null)
             {
+                collectionView.ItemSelected -= HandleCollectionItemSelected;
+                collectionView.ItemSelected += HandleCollectionItemSelected;
                 collectionView.Initialize(collectionConfig);
                 collectionView.Refresh(state);
             }

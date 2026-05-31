@@ -25,6 +25,9 @@ namespace GalgameFramework
         public float firstIconTopY = 142f;
         public float iconSpacingY = 142f;
         public float iconSize = 82f;
+        public float detailBackdropAlpha = 0.55f;
+        public float detailWidth = 1280f;
+        public float detailHeight = 720f;
         public int maxVisibleItems = 7;
         public GalgameCollectionItem[] items = Array.Empty<GalgameCollectionItem>();
 
@@ -172,6 +175,18 @@ namespace GalgameFramework
                 iconSpacingY = 142f;
             }
 
+            if (detailWidth <= 0f)
+            {
+                detailWidth = 1280f;
+            }
+
+            if (detailHeight <= 0f)
+            {
+                detailHeight = 720f;
+            }
+
+            detailBackdropAlpha = Mathf.Clamp01(detailBackdropAlpha);
+
             if (maxVisibleItems <= 0)
             {
                 maxVisibleItems = 7;
@@ -220,6 +235,11 @@ namespace GalgameFramework
         public bool useCustomSlotPosition;
         public float slotX;
         public float slotTopY;
+        public string clickSetVariableName;
+        public string clickSetVariableValue = "true";
+        public string detailResourcePath;
+        public float detailWidth;
+        public float detailHeight;
 
         public bool IsUnlocked(GalgameRuntimeState state)
         {
@@ -268,6 +288,11 @@ namespace GalgameFramework
             if (string.IsNullOrWhiteSpace(iconKey))
             {
                 iconKey = id;
+            }
+
+            if (clickSetVariableValue == null)
+            {
+                clickSetVariableValue = "true";
             }
         }
     }

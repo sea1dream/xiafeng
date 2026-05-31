@@ -68,7 +68,12 @@ namespace GalgameFramework
             }
         }
 
-        public static GameObject CreateItemIcon(RectTransform itemRoot, GalgameCollectionConfig config, GalgameCollectionItem item, int index)
+        public static GameObject CreateItemIcon(
+            RectTransform itemRoot,
+            GalgameCollectionConfig config,
+            GalgameCollectionItem item,
+            int index,
+            UnityAction clickAction)
         {
             if (itemRoot == null || config == null || item == null)
             {
@@ -83,7 +88,7 @@ namespace GalgameFramework
                 return null;
             }
 
-            var iconObject = new GameObject($"Item_{item.displayName}", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            var iconObject = new GameObject($"Item_{item.displayName}", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
             iconObject.transform.SetParent(itemRoot, false);
 
             var iconRect = iconObject.GetComponent<RectTransform>();
@@ -97,7 +102,16 @@ namespace GalgameFramework
             iconImage.sprite = iconSprite;
             iconImage.color = Color.white;
             iconImage.preserveAspect = true;
-            iconImage.raycastTarget = false;
+            iconImage.raycastTarget = true;
+
+            var button = iconObject.GetComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            button.onClick.RemoveAllListeners();
+            if (clickAction != null)
+            {
+                button.onClick.AddListener(clickAction);
+            }
+
             return iconObject;
         }
 

@@ -1,22 +1,22 @@
 ﻿# library_enter
 @bgm bgm_library_memory
 @progress "记忆值 50/60 | 记忆碎片 1/3 | 归位进度 33%"
-@objective "进入图书馆深处，找到 X-G-3 的含义"
+@objective "进入图书馆，和前台管理员交谈"
 @bg library_entrance
 @sfx door_creak
 系统: 图书馆的门被夕阳照得发白，像一段被封住的旧时光。
 @bg library_service
 @sfx page_turn
-系统: 服务台安静得只剩纸页摩擦声，旧书霉味从深处慢慢涌出来。
 @char librarian library_admin right
 管理员: 你终于来了。我知道你会回来。
-小满: 五年？你认识我？
-管理员: 深处书架，只有老常客能进。你以前天天来，和苏晓语一起。
-@bg library_aisle
-系统: 他侧身让开，书架尽头像被夕阳封住，只留下窄窄一条通路。
-@choice "苏晓语在哪里？" -> lib_ask_xiaoyu
-@choice "我们来这里藏了什么？" -> lib_ask_hidden
-@choice "你到底是谁？" -> lib_ask_watchman
+小满: 你认识我？
+管理员: 你以前总和苏晓语坐在靠窗的位置。她借书，你在旁边画画。
+管理员: 这张借阅卡一直夹在服务台里。现在，该还给你了。
+@set lib_card true
+@sfx collect
+系统: 获得【小王子的借阅卡】。可以打开右侧道具栏，点击借阅卡取得《小王子》。
+@hide librarian
+@jump library_hub
 
 # lib_ask_xiaoyu
 管理员: 她一直在这所学校里。她在等你记起她，也在等你不要记起她。
@@ -32,9 +32,9 @@
 
 # library_hub
 @hide librarian
-@objective "调查图书馆中的可疑位置，推导书架坐标"
+@objective "自由活动：调查图书馆线索；也可以从右侧道具栏点击借阅卡和《小王子》"
 @bg library_shelves
-@if lib_card == true -> library_check_alphabet
+@if lib_alphabet == true -> library_check_shelf
 @jump library_investigate
 
 # library_check_alphabet
@@ -54,11 +54,9 @@
 @jump library_investigate
 
 # library_investigate
-@hotspot "library_service_counter" 0.03 0.04 0.23 0.28 -> lib_card
 @hotspot "library_alphabet_note" 0.24 0.36 0.20 0.30 -> lib_alphabet
 @hotspot "library_shelf_label" 0.47 0.35 0.18 0.45 -> lib_shelf
 @hotspot "library_table_mark" 0.25 0.02 0.35 0.22 -> lib_table
-@hotspot "library_target_book" 0.68 0.30 0.24 0.48 -> lib_code
 
 # library_ready_coordinate
 @bg library_target_book
