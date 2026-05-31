@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6473a8832f8047289d1c2ad7a816df7b, type: 3}
+  m_Name: OpeningAnimationManifest
+  m_EditorClassIdentifier: 
+  layers:
+  - layerName: "1"
+    sprite: {fileID: 21300000, guid: b4886a06944c4e468ed69537142d041d, type: 3}
+  - layerName: "2"
+    sprite: {fileID: 21300000, guid: 5afb5925791644b5911b06a248c3ae60, type: 3}
+  - layerName: text1
+    sprite: {fileID: 21300000, guid: 29e5514220a344208726c71abfb3fe14, type: 3}
+  - layerName: "3"
+    sprite: {fileID: 21300000, guid: 9811b620147341d9aff3888998889259, type: 3}
+  - layerName: text2
+    sprite: {fileID: 21300000, guid: 2e0c972e391b4680be3a6c5eb6483f9b, type: 3}
+  - layerName: "4)"
+    sprite: {fileID: 21300000, guid: 942cde4eeaa845a2a29b0218bc79fbdb, type: 3}
+  - layerName: "5)"
+    sprite: {fileID: 21300000, guid: 6263e3d192074dc1b772ed0df2fccda6, type: 3}
+  - layerName: text3
+    sprite: {fileID: 21300000, guid: 0f6930e2c8484d5796e35f90b308150c, type: 3}
+  - layerName: "6)"
+    sprite: {fileID: 21300000, guid: 367700d036194b34ba09eea9e6d7ba1b, type: 3}
+  - layerName: "7)"
+    sprite: {fileID: 21300000, guid: 103a86d6656e4f5b8f61941cd157102a, type: 3}
+  - layerName: text4
+    sprite: {fileID: 21300000, guid: e8408bde3c674c41baefe1a9d84372f2, type: 3}

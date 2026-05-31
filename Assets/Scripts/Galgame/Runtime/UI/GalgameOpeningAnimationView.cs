@@ -21,6 +21,7 @@ namespace GalgameFramework
         private const float FinalLayerHoldSeconds = 1.15f;
         private const float EndingHoldSeconds = 0.75f;
         private const float EndingFadeSeconds = 0.5f;
+        private const string ManifestResourcePath = "Galgame/OpeningAnimation/OpeningAnimationManifest";
 
         private static readonly string[] LayerNames =
         {
@@ -56,6 +57,7 @@ namespace GalgameFramework
         private static readonly Dictionary<string, Sprite> RuntimeSpriteCache = new Dictionary<string, Sprite>(StringComparer.Ordinal);
         private static readonly Dictionary<string, Dictionary<string, Sprite>> RuntimeFolderSpriteCache = new Dictionary<string, Dictionary<string, Sprite>>(StringComparer.Ordinal);
         private static readonly Dictionary<string, Dictionary<string, Texture2D>> RuntimeFolderTextureCache = new Dictionary<string, Dictionary<string, Texture2D>>(StringComparer.Ordinal);
+        private static GalgameOpeningAnimationManifest runtimeManifest;
 
         private readonly List<GameObject> spawnedLayers = new List<GameObject>();
         private readonly List<GameObject> spawnedDialogueLayers = new List<GameObject>();
@@ -101,15 +103,18 @@ namespace GalgameFramework
                 backgroundImage.color = Color.black;
             }
 
-            playSfx?.Invoke("brake");
             SetSubtitle(string.Empty);
+            var layerSprites = new Dictionary<string, Sprite>(StringComparer.Ordinal);
+            PreloadLayerSprites(rootResourcePath, layerSprites);
+
+            playSfx?.Invoke("brake");
             yield return new WaitForSeconds(IntroBlackHoldSeconds);
             yield return FadeBackground(Color.black, Color.white, IntroFadeSeconds);
 
             for (var i = 0; i < LayerNames.Length; i++)
             {
                 var layerName = LayerNames[i];
-                var layer = CreateLayer(rootResourcePath, layerName);
+                var layer = CreateLayer(layerSprites, rootResourcePath, layerName);
                 if (layer == null)
                 {
                     continue;
@@ -191,9 +196,12 @@ namespace GalgameFramework
             EnsureSubtitleText();
         }
 
-        private CanvasGroup CreateLayer(string rootResourcePath, string layerName)
+        private CanvasGroup CreateLayer(
+            Dictionary<string, Sprite> layerSprites,
+            string rootResourcePath,
+            string layerName)
         {
-            var sprite = LoadSprite(rootResourcePath, layerName);
+            layerSprites.TryGetValue(layerName, out var sprite);
             if (sprite == null)
             {
                 Debug.LogWarning($"Missing opening animation layer: Resources/{rootResourcePath}/{layerName}.");
@@ -224,6 +232,25 @@ namespace GalgameFramework
             group.alpha = 0f;
             BringDialogueImagesToFront();
             return group;
+        }
+
+        private static void PreloadLayerSprites(string rootResourcePath, Dictionary<string, Sprite> layerSprites)
+        {
+            for (var i = 0; i < LayerNames.Length; i++)
+            {
+                var layerName = LayerNames[i];
+                var sprite = LoadSprite(rootResourcePath, layerName);
+
+                if (sprite != null && !layerSprites.ContainsKey(layerName))
+                {
+                    layerSprites.Add(layerName, sprite);
+                }
+            }
+
+            if (layerSprites.Count == 0)
+            {
+                Debug.LogError("Opening animation could not load any image from Resources or the opening manifest.");
+            }
         }
 
         private void EnsureSubtitleText()
@@ -367,6 +394,12 @@ namespace GalgameFramework
                 }
             }
 
+            var manifestSprite = LoadSpriteFromManifest(layerName);
+            if (manifestSprite != null)
+            {
+                return manifestSprite;
+            }
+
 #if UNITY_EDITOR
             return LoadEditorSprite(layerName);
 #else
@@ -382,6 +415,16 @@ namespace GalgameFramework
             }
 
             return new[] { layerName };
+        }
+
+        private static Sprite LoadSpriteFromManifest(string layerName)
+        {
+            if (runtimeManifest == null)
+            {
+                runtimeManifest = Resources.Load<GalgameOpeningAnimationManifest>(ManifestResourcePath);
+            }
+
+            return runtimeManifest != null ? runtimeManifest.ResolveSprite(layerName) : null;
         }
 
         private static Sprite LoadSpriteByResourcePath(string path)
