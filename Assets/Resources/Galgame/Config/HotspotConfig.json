@@ -44,6 +44,60 @@
       "preserveSpriteAspect": true
     },
     {
+      "id": "c1_plant_back_classroom",
+      "displayName": "返回教室",
+      "enabled": true,
+      "x": 0.02,
+      "y": 0.42,
+      "width": 0.10,
+      "height": 0.18,
+      "spriteResourcePath": "Galgame/CG/plant_arrow_y",
+      "buttonAlpha": 1.0,
+      "preserveSpriteAspect": true
+    },
+    {
+      "id": "c1_plant_close",
+      "displayName": "前往绿萝",
+      "enabled": true,
+      "x": 0.24,
+      "y": 0.24,
+      "width": 0.36,
+      "height": 0.44
+    },
+    {
+      "id": "c1_plant_back_corridor",
+      "displayName": "返回走廊",
+      "enabled": true,
+      "x": 0.02,
+      "y": 0.42,
+      "width": 0.10,
+      "height": 0.18,
+      "spriteResourcePath": "Galgame/CG/plant_arrow_y",
+      "buttonAlpha": 1.0,
+      "preserveSpriteAspect": true
+    },
+    {
+      "id": "c1_plant_note_reveal",
+      "displayName": "调查绿萝",
+      "enabled": true,
+      "x": 0.36,
+      "y": 0.25,
+      "width": 0.32,
+      "height": 0.50
+    },
+    {
+      "id": "c1_plant_back_corridor_from_note",
+      "displayName": "返回走廊",
+      "enabled": true,
+      "x": 0.02,
+      "y": 0.42,
+      "width": 0.10,
+      "height": 0.18,
+      "spriteResourcePath": "Galgame/CG/plant_arrow_y",
+      "buttonAlpha": 1.0,
+      "preserveSpriteAspect": true
+    },
+    {
       "id": "classroom_safe_down",
       "displayName": "向下查看密码箱",
       "enabled": true,

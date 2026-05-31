@@ -53,8 +53,24 @@
 
 # c1_note
 @bg classroom_plant_1
-系统: 窗台上的绿萝被夕阳照得发亮，叶片后面像藏着什么。
+@objective "点击走廊尽头进入绿萝处，或点击左侧箭头返回教室"
+@hotspot "返回教室" 0.02 0.42 0.10 0.18 -> c1_plant_back_classroom
+@hotspot "前往绿萝" 0.28 0.22 0.26 0.46 -> c1_plant_close
+
+# c1_plant_back_classroom
+@jump classroom_hub
+
+# c1_plant_close
 @bg classroom_plant_2
+@objective "点击窗台上的绿萝寻找线索，或点击左侧箭头返回走廊"
+@hotspot "返回走廊" 0.02 0.42 0.10 0.18 -> c1_plant_back_corridor
+@hotspot "调查绿萝" 0.36 0.25 0.32 0.50 -> c1_plant_note_reveal
+
+# c1_plant_back_corridor
+@jump c1_note
+
+# c1_plant_note_reveal
+系统: 窗台上的绿萝被夕阳照得发亮，叶片后面像藏着什么。
 @sfx sticky_note
 系统: 你轻轻挪开花盆，半张便利贴从盆底露了出来。
 @bg classroom_plant_3
@@ -62,7 +78,11 @@
 系统: 便利贴上写着：我们的学号，是打开一切的开始。
 小满: 这是五年前的我，写给现在的我留的活路。
 @set c1_note true
-@jump classroom_hub
+@objective "已发现绿萝便签，点击左侧箭头返回走廊"
+@hotspot "返回走廊" 0.02 0.42 0.10 0.18 -> c1_plant_back_corridor_from_note
+
+# c1_plant_back_corridor_from_note
+@jump c1_note
 
 # c1_password
 @jump classroom_safe_down
