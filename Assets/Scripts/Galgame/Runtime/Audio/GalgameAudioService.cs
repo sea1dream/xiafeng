@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 namespace GalgameFramework
@@ -6,9 +7,11 @@ namespace GalgameFramework
     {
         public AudioSource bgmSource;
         public AudioSource sfxSource;
+        [Min(0.1f)] public float pageTurnMaxSeconds = 1.1f;
 
         private GalgameConfig config;
         private string currentBgmKey;
+        private Coroutine managedSfxStopCoroutine;
 
         public void Initialize(GalgameConfig runtimeConfig)
         {
@@ -50,8 +53,56 @@ namespace GalgameFramework
             var clip = LoadClip(config.sfxResourcePath, resourceKey);
             if (clip != null)
             {
+                if (IsManagedShortSfx(resourceKey))
+                {
+                    PlayManagedSfx(clip, pageTurnMaxSeconds);
+                    return;
+                }
+
+                ClearManagedSfx();
                 sfxSource.PlayOneShot(clip);
             }
+        }
+
+        private void PlayManagedSfx(AudioClip clip, float maxSeconds)
+        {
+            ClearManagedSfx();
+            sfxSource.clip = clip;
+            sfxSource.loop = false;
+            sfxSource.Play();
+            managedSfxStopCoroutine = StartCoroutine(StopManagedSfxAfter(clip, maxSeconds));
+        }
+
+        private IEnumerator StopManagedSfxAfter(AudioClip expectedClip, float seconds)
+        {
+            yield return new WaitForSeconds(Mathf.Max(0.1f, seconds));
+            if (sfxSource != null && sfxSource.clip == expectedClip)
+            {
+                sfxSource.Stop();
+                sfxSource.clip = null;
+            }
+
+            managedSfxStopCoroutine = null;
+        }
+
+        private void ClearManagedSfx()
+        {
+            if (managedSfxStopCoroutine != null)
+            {
+                StopCoroutine(managedSfxStopCoroutine);
+                managedSfxStopCoroutine = null;
+            }
+
+            if (sfxSource != null && sfxSource.clip != null)
+            {
+                sfxSource.Stop();
+                sfxSource.clip = null;
+            }
+        }
+
+        private static bool IsManagedShortSfx(string resourceKey)
+        {
+            return string.Equals((resourceKey ?? string.Empty).Trim(), "page_turn", System.StringComparison.OrdinalIgnoreCase);
         }
 
         private void EnsureSources()
@@ -65,6 +116,13 @@ namespace GalgameFramework
             {
                 sfxSource = gameObject.AddComponent<AudioSource>();
             }
+
+            bgmSource.playOnAwake = false;
+            bgmSource.spatialBlend = 0f;
+
+            sfxSource.playOnAwake = false;
+            sfxSource.loop = false;
+            sfxSource.spatialBlend = 0f;
         }
 
         private AudioClip LoadClip(string root, string resourceKey)
