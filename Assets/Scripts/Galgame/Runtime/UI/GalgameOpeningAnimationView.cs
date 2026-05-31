@@ -13,6 +13,14 @@ namespace GalgameFramework
     public sealed class GalgameOpeningAnimationView : MonoBehaviour
     {
         private const string DefaultRootResourcePath = "Galgame/OpeningAnimation";
+        private const float IntroBlackHoldSeconds = 0.35f;
+        private const float IntroFadeSeconds = 0.65f;
+        private const float LayerFadeSeconds = 0.35f;
+        private const float NormalLayerHoldSeconds = 0.38f;
+        private const float DialogueLayerHoldSeconds = 0.8f;
+        private const float FinalLayerHoldSeconds = 1.15f;
+        private const float EndingHoldSeconds = 0.75f;
+        private const float EndingFadeSeconds = 0.5f;
 
         private static readonly string[] LayerNames =
         {
@@ -29,11 +37,20 @@ namespace GalgameFramework
             "text4"
         };
 
+        private static readonly Dictionary<string, string> LayerDialogueTexts = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            { "text1", "\u6653\u96e8\uff01" },
+            { "text2", "\u5c0f\u5fc3\uff01" },
+            { "text3", "\uff1f\uff01" },
+            { "text4", "\u5c0f\u6ee1\uff01" }
+        };
+
         private readonly List<GameObject> spawnedLayers = new List<GameObject>();
 
         private RectTransform rootRect;
         private CanvasGroup rootGroup;
         private Image backgroundImage;
+        private Text subtitleText;
         private Coroutine playCoroutine;
 
         public void Play(string rootResourcePath, Action<string> playSfx, Action onComplete)
@@ -55,6 +72,7 @@ namespace GalgameFramework
             }
 
             ClearLayers();
+            SetSubtitle(string.Empty);
             if (rootGroup != null)
             {
                 rootGroup.alpha = 1f;
@@ -71,8 +89,9 @@ namespace GalgameFramework
             }
 
             playSfx?.Invoke("brake");
-            yield return new WaitForSeconds(0.15f);
-            yield return FadeBackground(Color.black, Color.white, 0.35f);
+            SetSubtitle(string.Empty);
+            yield return new WaitForSeconds(IntroBlackHoldSeconds);
+            yield return FadeBackground(Color.black, Color.white, IntroFadeSeconds);
 
             for (var i = 0; i < LayerNames.Length; i++)
             {
@@ -88,16 +107,26 @@ namespace GalgameFramework
                     playSfx?.Invoke("impact");
                 }
 
-                yield return FadeLayer(layer, 0f, 1f, 0.18f);
-                yield return new WaitForSeconds(i == LayerNames.Length - 1 ? 0.45f : 0.16f);
+                if (LayerDialogueTexts.TryGetValue(layerName, out var dialogueText))
+                {
+                    SetSubtitle(dialogueText);
+                }
+                else
+                {
+                    SetSubtitle(string.Empty);
+                }
+
+                yield return FadeLayer(layer, 0f, 1f, LayerFadeSeconds);
+                yield return new WaitForSeconds(GetLayerHoldSeconds(layerName, i == LayerNames.Length - 1));
             }
 
             playSfx?.Invoke("tinnitus");
-            yield return new WaitForSeconds(0.55f);
-            yield return FadeCanvasGroup(rootGroup, 1f, 0f, 0.35f);
+            yield return new WaitForSeconds(EndingHoldSeconds);
+            yield return FadeCanvasGroup(rootGroup, 1f, 0f, EndingFadeSeconds);
 
             playCoroutine = null;
             ClearLayers();
+            SetSubtitle(string.Empty);
             gameObject.SetActive(false);
             if (rootGroup != null)
             {
@@ -145,6 +174,8 @@ namespace GalgameFramework
             rootGroup.blocksRaycasts = true;
             rootGroup.interactable = false;
             rootGroup.alpha = 1f;
+
+            EnsureSubtitleText();
         }
 
         private CanvasGroup CreateLayer(string rootResourcePath, string layerName)
@@ -175,6 +206,59 @@ namespace GalgameFramework
             var group = layerObject.GetComponent<CanvasGroup>();
             group.alpha = 0f;
             return group;
+        }
+
+        private void EnsureSubtitleText()
+        {
+            if (subtitleText == null)
+            {
+                var subtitleObject = new GameObject("OpeningSubtitle", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text), typeof(Outline));
+                subtitleObject.transform.SetParent(transform, false);
+                subtitleText = subtitleObject.GetComponent<Text>();
+
+                var outline = subtitleObject.GetComponent<Outline>();
+                outline.effectColor = new Color(1f, 1f, 1f, 0.75f);
+                outline.effectDistance = new Vector2(2f, -2f);
+            }
+
+            var rect = subtitleText.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0.2f, 0.05f);
+            rect.anchorMax = new Vector2(0.8f, 0.16f);
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+
+            subtitleText.alignment = TextAnchor.MiddleCenter;
+            subtitleText.color = new Color(0.08f, 0.08f, 0.08f, 1f);
+            subtitleText.fontSize = 46;
+            subtitleText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            subtitleText.verticalOverflow = VerticalWrapMode.Overflow;
+            subtitleText.raycastTarget = false;
+            GalgameFontUtility.Apply(subtitleText, GalgameFontRole.Heavy, 1.1f);
+            subtitleText.transform.SetAsLastSibling();
+        }
+
+        private void SetSubtitle(string text)
+        {
+            if (subtitleText == null)
+            {
+                return;
+            }
+
+            subtitleText.text = text;
+            subtitleText.enabled = !string.IsNullOrEmpty(text);
+            subtitleText.transform.SetAsLastSibling();
+        }
+
+        private static float GetLayerHoldSeconds(string layerName, bool isFinalLayer)
+        {
+            if (isFinalLayer)
+            {
+                return FinalLayerHoldSeconds;
+            }
+
+            return LayerDialogueTexts.ContainsKey(layerName)
+                ? DialogueLayerHoldSeconds
+                : NormalLayerHoldSeconds;
         }
 
         private static IEnumerator FadeLayer(CanvasGroup group, float from, float to, float seconds)
