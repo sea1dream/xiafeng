@@ -574,6 +574,28 @@ namespace GalgameFramework
             waitCoroutine = StartCoroutine(WaitAndContinue(seconds));
         }
 
+        private void ShowEndingCard(string text, float seconds, string returnSceneName)
+        {
+            storyEnded = true;
+            CloseModalViews();
+            HideDialogue();
+            SetDialogueAdvanceEnabled(false);
+
+            if (audioService != null)
+            {
+                audioService.StopBgm();
+            }
+
+            var sceneName = string.IsNullOrWhiteSpace(returnSceneName) ? "Cover" : returnSceneName;
+            if (stageView != null)
+            {
+                stageView.ShowEndingCard(text, seconds, () => LoadSceneFromCommand(sceneName));
+                return;
+            }
+
+            StartCoroutine(LoadSceneAfterDelay(seconds, sceneName));
+        }
+
         private void LoadSceneFromCommand(string sceneName)
         {
             storyEnded = true;
@@ -604,6 +626,12 @@ namespace GalgameFramework
             waitCoroutine = null;
             currentIndex++;
             RunUntilInput();
+        }
+
+        private IEnumerator LoadSceneAfterDelay(float seconds, string sceneName)
+        {
+            yield return new WaitForSeconds(Mathf.Max(0.1f, seconds));
+            LoadSceneFromCommand(sceneName);
         }
 
         private GalgameSaveData CreateSaveData()

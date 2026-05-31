@@ -25,6 +25,7 @@ namespace GalgameFramework
         Objective,
         Progress,
         Wait,
+        EndingCard,
         LoadScene,
         End
     }

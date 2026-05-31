@@ -257,6 +257,10 @@ namespace GalgameFramework
                         controller.StartWait(command.duration);
                         return CommandExecutionResult.Pause;
 
+                    case NovelCommandType.EndingCard:
+                        controller.ShowEndingCard(command.text, command.duration, command.resourceKey);
+                        return CommandExecutionResult.Pause;
+
                     case NovelCommandType.LoadScene:
                         controller.LoadSceneFromCommand(command.resourceKey);
                         return CommandExecutionResult.Pause;

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,6 +20,8 @@ namespace GalgameFramework
         private GalgameConfig config;
         private GalgameCharacterPresentationConfig presentationConfig;
         private Coroutine backgroundFadeCoroutine;
+        private Coroutine endingCardCoroutine;
+        private Text endingCardText;
 
         public void Initialize(GalgameConfig runtimeConfig, GalgameCharacterPresentationConfig characterPresentationConfig = null)
         {
@@ -35,6 +38,11 @@ namespace GalgameFramework
             if (cgImage != null)
             {
                 cgImage.gameObject.SetActive(false);
+            }
+
+            if (endingCardText != null)
+            {
+                endingCardText.gameObject.SetActive(false);
             }
         }
 
@@ -89,6 +97,45 @@ namespace GalgameFramework
             SetFadeOverlayAlpha(to);
         }
 
+        public void ShowEndingCard(string text, float holdSeconds, Action completed)
+        {
+            EnsureFadeOverlay();
+            EnsureEndingCardText();
+
+            if (endingCardCoroutine != null)
+            {
+                StopCoroutine(endingCardCoroutine);
+            }
+
+            endingCardCoroutine = StartCoroutine(ShowEndingCardRoutine(text, holdSeconds, completed));
+        }
+
+        private IEnumerator ShowEndingCardRoutine(string text, float holdSeconds, Action completed)
+        {
+            if (backgroundFadeCoroutine != null)
+            {
+                StopCoroutine(backgroundFadeCoroutine);
+                backgroundFadeCoroutine = null;
+            }
+
+            if (fadeOverlayImage != null)
+            {
+                fadeOverlayImage.transform.SetAsLastSibling();
+                fadeOverlayImage.gameObject.SetActive(true);
+                fadeOverlayImage.raycastTarget = true;
+                SetFadeOverlayAlpha(1f);
+            }
+
+            if (endingCardText != null)
+            {
+                endingCardText.text = string.IsNullOrWhiteSpace(text) ? "未完待续" : text;
+                endingCardText.gameObject.SetActive(true);
+            }
+
+            yield return new WaitForSeconds(Mathf.Max(0.1f, holdSeconds));
+            completed?.Invoke();
+        }
+
         private void ApplyBackgroundSprite(Sprite sprite)
         {
             backgroundImage.sprite = sprite;
@@ -116,6 +163,39 @@ namespace GalgameFramework
             fadeOverlayImage = go.GetComponent<Image>();
             fadeOverlayImage.color = Color.black;
             fadeOverlayImage.raycastTarget = false;
+        }
+
+        private void EnsureEndingCardText()
+        {
+            if (endingCardText != null || fadeOverlayImage == null)
+            {
+                return;
+            }
+
+            var textObject = new GameObject("EndingCardText", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text), typeof(Outline));
+            textObject.transform.SetParent(fadeOverlayImage.transform, false);
+
+            var rect = textObject.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+
+            endingCardText = textObject.GetComponent<Text>();
+            endingCardText.alignment = TextAnchor.MiddleCenter;
+            endingCardText.color = Color.white;
+            endingCardText.fontSize = 128;
+            endingCardText.resizeTextForBestFit = true;
+            endingCardText.resizeTextMinSize = 72;
+            endingCardText.resizeTextMaxSize = 160;
+            endingCardText.raycastTarget = false;
+            GalgameFontUtility.Apply(endingCardText, GalgameFontRole.Heavy, 1f);
+
+            var outline = textObject.GetComponent<Outline>();
+            outline.effectColor = new Color(0f, 0f, 0f, 0.75f);
+            outline.effectDistance = new Vector2(2f, -2f);
+
+            endingCardText.gameObject.SetActive(false);
         }
 
         private void SetFadeOverlayAlpha(float alpha)
