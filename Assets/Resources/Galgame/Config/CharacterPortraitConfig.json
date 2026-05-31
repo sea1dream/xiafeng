@@ -8,7 +8,7 @@
     { "id": "farright", "x": 620, "y": -260, "width": 728, "height": 1260 }
   ],
   "dialoguePortraitDefault": {
-    "rootX": -180,
+    "rootX": -60,
     "rootY": 6,
     "rootWidth": 429,
     "rootHeight": 390,
@@ -26,7 +26,7 @@
       "focusStagePosition": "center",
       "stageLayouts": [],
       "dialoguePortrait": {
-        "rootX": -180,
+        "rootX": -60,
         "rootY": 6,
         "rootWidth": 429,
         "rootHeight": 390,
@@ -44,7 +44,7 @@
       "focusStagePosition": "center",
       "stageLayouts": [],
       "dialoguePortrait": {
-        "rootX": -180,
+        "rootX": -60,
         "rootY": 6,
         "rootWidth": 429,
         "rootHeight": 390,
@@ -60,9 +60,17 @@
       "defaultPortraitKey": "classmate_girl",
       "showOnStage": true,
       "focusStagePosition": "center",
-      "stageLayouts": [],
+      "stageLayouts": [
+        {
+          "id": "center",
+          "x": 0,
+          "y": -120,
+          "width": 902,
+          "height": 1562
+        }
+      ],
       "dialoguePortrait": {
-        "rootX": -180,
+        "rootX": -60,
         "rootY": 6,
         "rootWidth": 429,
         "rootHeight": 390,
@@ -80,7 +88,7 @@
       "focusStagePosition": "center",
       "stageLayouts": [],
       "dialoguePortrait": {
-        "rootX": -180,
+        "rootX": -60,
         "rootY": 6,
         "rootWidth": 429,
         "rootHeight": 390,
@@ -98,7 +106,7 @@
       "focusStagePosition": "center",
       "stageLayouts": [],
       "dialoguePortrait": {
-        "rootX": -180,
+        "rootX": -60,
         "rootY": 6,
         "rootWidth": 429,
         "rootHeight": 390,
@@ -114,9 +122,17 @@
       "defaultPortraitKey": "watchman_cold",
       "showOnStage": true,
       "focusStagePosition": "center",
-      "stageLayouts": [],
+      "stageLayouts": [
+        {
+          "id": "center",
+          "x": 0,
+          "y": -550,
+          "width": 820,
+          "height": 1420
+        }
+      ],
       "dialoguePortrait": {
-        "rootX": -180,
+        "rootX": -60,
         "rootY": 6,
         "rootWidth": 429,
         "rootHeight": 390,
