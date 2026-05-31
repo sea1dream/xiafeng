@@ -1,4 +1,6 @@
 ﻿# basement_enter
+@set library_key_consumed true
+@endingcard "未完待续" 3.5 Cover
 @bgm bgm_basement
 @progress "记忆值 45/60 | 记忆碎片 2/3 | 归位进度 66%"
 @objective "点亮六格灯阵，打开时光胶囊"

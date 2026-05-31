@@ -256,6 +256,18 @@ namespace GalgameFramework
                     });
                     break;
 
+                case "endingcard":
+                case "titlecard":
+                    AddIfEnough(tokens, 2, () => commands.Add(new NovelCommand
+                    {
+                        type = NovelCommandType.EndingCard,
+                        lineNumber = lineNumber,
+                        text = tokens[1],
+                        duration = ReadFloat(tokens, 2, 3f),
+                        resourceKey = tokens.Count > 3 ? tokens[3] : "Cover"
+                    }));
+                    break;
+
                 case "loadscene":
                 case "scene":
                     AddIfEnough(tokens, 2, () => commands.Add(new NovelCommand

@@ -146,5 +146,5 @@
 系统: 记忆碎片：天台、晚风、星空、拥抱。
 苏晓语: 小满，我们约定，7 年后一起去看北极光。
 @clear
-@choice "用旧钥匙打开地下室" -> basement_enter
+@choice "进入地下室" -> basement_enter
 
