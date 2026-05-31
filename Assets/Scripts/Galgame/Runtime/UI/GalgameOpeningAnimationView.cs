@@ -54,6 +54,8 @@ namespace GalgameFramework
         };
 
         private static readonly Dictionary<string, Sprite> RuntimeSpriteCache = new Dictionary<string, Sprite>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, Dictionary<string, Sprite>> RuntimeFolderSpriteCache = new Dictionary<string, Dictionary<string, Sprite>>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, Dictionary<string, Texture2D>> RuntimeFolderTextureCache = new Dictionary<string, Dictionary<string, Texture2D>>(StringComparer.Ordinal);
 
         private readonly List<GameObject> spawnedLayers = new List<GameObject>();
         private readonly List<GameObject> spawnedDialogueLayers = new List<GameObject>();
@@ -357,7 +359,8 @@ namespace GalgameFramework
         {
             foreach (var candidateName in GetResourceNameCandidates(layerName))
             {
-                var sprite = LoadSpriteByResourcePath($"{rootResourcePath}/{candidateName}");
+                var sprite = LoadSpriteByResourcePath($"{rootResourcePath}/{candidateName}")
+                    ?? LoadSpriteByFolderResource(rootResourcePath, candidateName);
                 if (sprite != null)
                 {
                     return sprite;
@@ -403,6 +406,75 @@ namespace GalgameFramework
             sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f);
             RuntimeSpriteCache[path] = sprite;
             return sprite;
+        }
+
+        private static Sprite LoadSpriteByFolderResource(string rootResourcePath, string candidateName)
+        {
+            var sprites = LoadFolderSprites(rootResourcePath);
+            if (sprites.TryGetValue(candidateName, out var sprite) && sprite != null)
+            {
+                return sprite;
+            }
+
+            var textures = LoadFolderTextures(rootResourcePath);
+            if (!textures.TryGetValue(candidateName, out var texture) || texture == null)
+            {
+                return null;
+            }
+
+            var cacheKey = $"{rootResourcePath}/{candidateName}";
+            if (RuntimeSpriteCache.TryGetValue(cacheKey, out sprite) && sprite != null)
+            {
+                return sprite;
+            }
+
+            sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f);
+            RuntimeSpriteCache[cacheKey] = sprite;
+            return sprite;
+        }
+
+        private static Dictionary<string, Sprite> LoadFolderSprites(string rootResourcePath)
+        {
+            if (RuntimeFolderSpriteCache.TryGetValue(rootResourcePath, out var sprites))
+            {
+                return sprites;
+            }
+
+            sprites = new Dictionary<string, Sprite>(StringComparer.OrdinalIgnoreCase);
+            var loadedSprites = Resources.LoadAll<Sprite>(rootResourcePath);
+            for (var i = 0; i < loadedSprites.Length; i++)
+            {
+                var sprite = loadedSprites[i];
+                if (sprite != null && !sprites.ContainsKey(sprite.name))
+                {
+                    sprites.Add(sprite.name, sprite);
+                }
+            }
+
+            RuntimeFolderSpriteCache[rootResourcePath] = sprites;
+            return sprites;
+        }
+
+        private static Dictionary<string, Texture2D> LoadFolderTextures(string rootResourcePath)
+        {
+            if (RuntimeFolderTextureCache.TryGetValue(rootResourcePath, out var textures))
+            {
+                return textures;
+            }
+
+            textures = new Dictionary<string, Texture2D>(StringComparer.OrdinalIgnoreCase);
+            var loadedTextures = Resources.LoadAll<Texture2D>(rootResourcePath);
+            for (var i = 0; i < loadedTextures.Length; i++)
+            {
+                var texture = loadedTextures[i];
+                if (texture != null && !textures.ContainsKey(texture.name))
+                {
+                    textures.Add(texture.name, texture);
+                }
+            }
+
+            RuntimeFolderTextureCache[rootResourcePath] = textures;
+            return textures;
         }
 
         private void BringDialogueImagesToFront()
