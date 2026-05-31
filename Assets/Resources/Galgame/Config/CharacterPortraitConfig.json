@@ -10,12 +10,12 @@
   "dialoguePortraitDefault": {
     "rootX": 60,
     "rootY": 6,
-    "rootWidth": 330,
-    "rootHeight": 300,
+    "rootWidth": 429,
+    "rootHeight": 390,
     "imageX": 0,
-    "imageY": 16,
-    "imageWidth": 500,
-    "imageHeight": 790
+    "imageY": 20,
+    "imageWidth": 650,
+    "imageHeight": 1027
   },
   "characters": [
     {
@@ -28,12 +28,12 @@
       "dialoguePortrait": {
         "rootX": 60,
         "rootY": 6,
-        "rootWidth": 330,
-        "rootHeight": 300,
+        "rootWidth": 429,
+        "rootHeight": 390,
         "imageX": 0,
-        "imageY": 16,
-        "imageWidth": 500,
-        "imageHeight": 790
+        "imageY": 20,
+        "imageWidth": 650,
+        "imageHeight": 1027
       }
     },
     {
@@ -46,12 +46,12 @@
       "dialoguePortrait": {
         "rootX": 60,
         "rootY": 6,
-        "rootWidth": 330,
-        "rootHeight": 300,
+        "rootWidth": 429,
+        "rootHeight": 390,
         "imageX": 0,
-        "imageY": 16,
-        "imageWidth": 500,
-        "imageHeight": 790
+        "imageY": 20,
+        "imageWidth": 650,
+        "imageHeight": 1027
       }
     },
     {
@@ -64,12 +64,12 @@
       "dialoguePortrait": {
         "rootX": 60,
         "rootY": 6,
-        "rootWidth": 330,
-        "rootHeight": 300,
+        "rootWidth": 429,
+        "rootHeight": 390,
         "imageX": 0,
-        "imageY": 16,
-        "imageWidth": 500,
-        "imageHeight": 790
+        "imageY": 20,
+        "imageWidth": 650,
+        "imageHeight": 1027
       }
     },
     {
@@ -82,12 +82,12 @@
       "dialoguePortrait": {
         "rootX": 60,
         "rootY": 6,
-        "rootWidth": 330,
-        "rootHeight": 300,
+        "rootWidth": 429,
+        "rootHeight": 390,
         "imageX": 0,
-        "imageY": 16,
-        "imageWidth": 500,
-        "imageHeight": 790
+        "imageY": 20,
+        "imageWidth": 650,
+        "imageHeight": 1027
       }
     },
     {
@@ -100,12 +100,12 @@
       "dialoguePortrait": {
         "rootX": 60,
         "rootY": 6,
-        "rootWidth": 330,
-        "rootHeight": 300,
+        "rootWidth": 429,
+        "rootHeight": 390,
         "imageX": 0,
-        "imageY": 16,
-        "imageWidth": 500,
-        "imageHeight": 790
+        "imageY": 20,
+        "imageWidth": 650,
+        "imageHeight": 1027
       }
     },
     {
@@ -118,12 +118,12 @@
       "dialoguePortrait": {
         "rootX": 60,
         "rootY": 6,
-        "rootWidth": 330,
-        "rootHeight": 300,
+        "rootWidth": 429,
+        "rootHeight": 390,
         "imageX": 0,
-        "imageY": 16,
-        "imageWidth": 500,
-        "imageHeight": 790
+        "imageY": 20,
+        "imageWidth": 650,
+        "imageHeight": 1027
       }
     }
   ]

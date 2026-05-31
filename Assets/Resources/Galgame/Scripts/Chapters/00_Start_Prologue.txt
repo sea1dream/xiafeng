@@ -24,6 +24,7 @@
 系统: 你在白光里听见有人说：不要让她记起来。
 @bg infirmary
 @sfx heartbeat
+@char doctor doctor center
 系统: 意识终于被硬拉回水面。你睁开眼，校医务室的天花板熟悉得让人发冷。
 校医: 林小满，你醒了？头还疼吗？
 系统: 桌上没有医院病历，只有一本空白病历本。
@@ -59,6 +60,7 @@
 @choice "离开医务室" -> classroom_enter
 
 # classroom_enter
+@hide doctor
 @bgm bgm_classroom
 @bg classroom
 @progress "记忆值 55/60 | 记忆碎片 0/3 | 归位进度 0%"
