@@ -91,6 +91,34 @@ namespace GalgameFramework
             return rootObject.AddComponent<GalgameCollectionView>();
         }
 
+        public static GalgameOpeningAnimationView EnsureOpeningAnimationView(GalgameOpeningAnimationView current)
+        {
+            if (current != null)
+            {
+                return current;
+            }
+
+            current = Object.FindObjectOfType<GalgameOpeningAnimationView>(true);
+            if (current != null)
+            {
+                return current;
+            }
+
+            var canvas = Object.FindObjectOfType<Canvas>();
+            if (canvas == null)
+            {
+                Debug.LogError("GalgameController cannot create opening animation without a Canvas.");
+                return null;
+            }
+
+            var rootObject = new GameObject("OpeningAnimation", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(CanvasGroup));
+            rootObject.transform.SetParent(canvas.transform, false);
+            rootObject.transform.SetAsLastSibling();
+            Stretch(rootObject.GetComponent<RectTransform>());
+            rootObject.SetActive(false);
+            return rootObject.AddComponent<GalgameOpeningAnimationView>();
+        }
+
         public static GalgameSaveLoadView EnsureSaveLoadView(GalgameSaveLoadView current, GalgameController controller)
         {
             if (current != null)

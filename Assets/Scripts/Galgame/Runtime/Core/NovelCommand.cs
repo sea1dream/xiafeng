@@ -12,6 +12,7 @@ namespace GalgameFramework
         HideCharacter,
         ClearCharacters,
         Cg,
+        OpeningAnimation,
         Bgm,
         StopBgm,
         Sfx,

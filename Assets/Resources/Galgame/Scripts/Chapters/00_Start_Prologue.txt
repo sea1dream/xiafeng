@@ -3,15 +3,11 @@
 // 设计结构：目标提示 -> 调查菜单 -> 解谜 -> 记忆归位。
 
 # start
+@opening Galgame/OpeningAnimation
 @bgm bgm_prologue_thinking
 @progress "记忆值 60/60 | 记忆碎片 0/3 | 归位进度 0%"
 @objective "醒来，确认自己为什么在校医务室"
-@bg memory_space
-系统: 【夏风里的我们：记忆归墟】
-系统: 世界规则：记忆不是回忆，而是可以被提取、封存、转让的实体。
-系统: 这个世界存在秘密组织「记忆守夜人」。他们负责回收、封存、销毁会带来痛苦的记忆。
-系统: 你叫林小满。至少，所有人都这么告诉你。
-@choice "开始序章：虚假车祸" -> prologue
+@jump infirmary_wake
 
 # prologue
 @bg memory_space
@@ -22,6 +18,8 @@
 @sfx tinnitus
 系统: 黑暗里，刹车声刺破耳膜。车灯、围墙、倒地、捂眼、破碎。
 系统: 你在白光里听见有人说：不要让她记起来。
+
+# infirmary_wake
 @bg infirmary
 @sfx heartbeat
 @char doctor doctor center
