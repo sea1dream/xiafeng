@@ -32,12 +32,14 @@ namespace GalgameFramework
             isOpen = config.startOpen;
             EnsureView();
             ApplyPanelState();
+            BringToFront();
         }
 
         public void Refresh(GalgameRuntimeState state)
         {
             lastState = state;
             EnsureView();
+            BringToFront();
             ClearItems();
 
             if (!isOpen || config == null || itemRoot == null)
@@ -91,6 +93,16 @@ namespace GalgameFramework
             detailImage.rectTransform.sizeDelta = new Vector2(detailWidth, detailHeight);
             detailRoot.gameObject.SetActive(true);
             detailRoot.SetAsLastSibling();
+        }
+
+        public void BringToFront()
+        {
+            transform.SetAsLastSibling();
+
+            if (detailRoot != null && detailRoot.gameObject.activeSelf)
+            {
+                detailRoot.SetAsLastSibling();
+            }
         }
 
         private void ToggleOpen()

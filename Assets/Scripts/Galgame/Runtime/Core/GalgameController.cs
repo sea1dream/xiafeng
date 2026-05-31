@@ -540,6 +540,11 @@ namespace GalgameFramework
 
             modalInputBlocker.raycastTarget = active;
             modalInputBlocker.gameObject.SetActive(active);
+
+            if (active && collectionView != null)
+            {
+                collectionView.BringToFront();
+            }
         }
 
         private void EnsureModalInputBlocker()
