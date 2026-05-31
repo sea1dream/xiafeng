@@ -121,6 +121,16 @@ namespace GalgameFramework
                     }));
                     break;
 
+                case "opening":
+                case "openinganimation":
+                    commands.Add(new NovelCommand
+                    {
+                        type = NovelCommandType.OpeningAnimation,
+                        lineNumber = lineNumber,
+                        resourceKey = tokens.Count > 1 ? tokens[1] : "Galgame/OpeningAnimation"
+                    });
+                    break;
+
                 case "char":
                 case "character":
                     AddIfEnough(tokens, 4, () => commands.Add(new NovelCommand

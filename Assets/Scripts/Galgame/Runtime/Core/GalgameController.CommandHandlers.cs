@@ -123,6 +123,10 @@ namespace GalgameFramework
             {
                 switch (command.type)
                 {
+                    case NovelCommandType.OpeningAnimation:
+                        controller.StartOpeningAnimation(command.resourceKey);
+                        return CommandExecutionResult.Pause;
+
                     case NovelCommandType.Say:
                         controller.state.AddHistory(command.speaker, command.text, controller.config.maxHistoryLines);
                         controller.SetDialogueAdvanceEnabled(true);

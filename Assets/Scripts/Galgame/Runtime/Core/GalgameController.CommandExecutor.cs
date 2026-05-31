@@ -58,6 +58,7 @@ namespace GalgameFramework
                         return stageCommands.Execute(command);
 
                     case NovelCommandType.Say:
+                    case NovelCommandType.OpeningAnimation:
                     case NovelCommandType.Choice:
                     case NovelCommandType.Hotspot:
                     case NovelCommandType.Input:

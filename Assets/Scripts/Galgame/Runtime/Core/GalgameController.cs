@@ -23,6 +23,7 @@ namespace GalgameFramework
         public GalgameQuickMenuView quickMenuView;
         public GalgameSaveLoadView saveLoadView;
         public GalgameCollectionView collectionView;
+        public GalgameOpeningAnimationView openingAnimationView;
 
         [Header("Services")]
         public GalgameAudioService audioService;
@@ -118,6 +119,11 @@ namespace GalgameFramework
                 inputView.Hide();
             }
 
+            if (openingAnimationView != null)
+            {
+                openingAnimationView.HideImmediate();
+            }
+
             RunUntilInput();
         }
 
@@ -174,6 +180,11 @@ namespace GalgameFramework
             if (inputView != null)
             {
                 inputView.Hide();
+            }
+
+            if (openingAnimationView != null)
+            {
+                openingAnimationView.HideImmediate();
             }
 
             RunUntilInput();
@@ -416,6 +427,54 @@ namespace GalgameFramework
             {
                 dialogueView.Hide();
             }
+        }
+
+        private void StartOpeningAnimation(string resourcePath)
+        {
+            EnsureOpeningAnimationView();
+            SetDialogueAdvanceEnabled(false);
+            HideDialogue();
+            SetModalInputBlockerActive(false, null);
+
+            if (choiceView != null)
+            {
+                choiceView.Hide();
+            }
+
+            if (hotspotView != null)
+            {
+                hotspotView.Hide();
+            }
+
+            if (inputView != null)
+            {
+                inputView.Hide();
+            }
+
+            if (openingAnimationView == null)
+            {
+                Debug.LogWarning("Opening animation view is missing; continuing the story.");
+                HandleOpeningAnimationCompleted();
+                return;
+            }
+
+            openingAnimationView.Play(
+                resourcePath,
+                key =>
+                {
+                    if (audioService != null)
+                    {
+                        audioService.PlaySfx(key);
+                    }
+                },
+                HandleOpeningAnimationCompleted);
+        }
+
+        private void HandleOpeningAnimationCompleted()
+        {
+            currentIndex++;
+            SetDialogueAdvanceEnabled(true);
+            RunUntilInput();
         }
 
         private void HandleInputSubmitted(string value)
@@ -747,6 +806,11 @@ namespace GalgameFramework
                 collectionView = FindObjectOfType<GalgameCollectionView>(true);
             }
 
+            if (openingAnimationView == null)
+            {
+                openingAnimationView = FindObjectOfType<GalgameOpeningAnimationView>(true);
+            }
+
             if (audioService == null)
             {
                 audioService = FindObjectOfType<GalgameAudioService>();
@@ -816,6 +880,11 @@ namespace GalgameFramework
         private void EnsureCollectionView()
         {
             collectionView = GalgameRuntimeUiFactory.EnsureCollectionView(collectionView);
+        }
+
+        private void EnsureOpeningAnimationView()
+        {
+            openingAnimationView = GalgameRuntimeUiFactory.EnsureOpeningAnimationView(openingAnimationView);
         }
 
         private void EnsureSaveLoadView()
