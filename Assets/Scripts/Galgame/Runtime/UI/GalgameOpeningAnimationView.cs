@@ -45,7 +45,18 @@ namespace GalgameFramework
             { "text4", "\u5c0f\u6ee1\uff01" }
         };
 
+        private static readonly Dictionary<string, string[]> LayerResourceAliases = new Dictionary<string, string[]>(StringComparer.Ordinal)
+        {
+            { "text1", new[] { "text1", "\u65871)" } },
+            { "text2", new[] { "text2", "\u65872)" } },
+            { "text3", new[] { "text3", "\u65873" } },
+            { "text4", new[] { "text4", "\u65874)" } }
+        };
+
+        private static readonly Dictionary<string, Sprite> RuntimeSpriteCache = new Dictionary<string, Sprite>(StringComparer.Ordinal);
+
         private readonly List<GameObject> spawnedLayers = new List<GameObject>();
+        private readonly List<GameObject> spawnedDialogueLayers = new List<GameObject>();
 
         private RectTransform rootRect;
         private CanvasGroup rootGroup;
@@ -190,6 +201,10 @@ namespace GalgameFramework
             var layerObject = new GameObject($"Opening_{layerName}", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(CanvasGroup));
             layerObject.transform.SetParent(transform, false);
             spawnedLayers.Add(layerObject);
+            if (LayerDialogueTexts.ContainsKey(layerName))
+            {
+                spawnedDialogueLayers.Add(layerObject);
+            }
 
             var rect = layerObject.GetComponent<RectTransform>();
             rect.anchorMin = Vector2.zero;
@@ -205,6 +220,7 @@ namespace GalgameFramework
 
             var group = layerObject.GetComponent<CanvasGroup>();
             group.alpha = 0f;
+            BringDialogueImagesToFront();
             return group;
         }
 
@@ -327,6 +343,7 @@ namespace GalgameFramework
             }
 
             spawnedLayers.Clear();
+            spawnedDialogueLayers.Clear();
         }
 
         private static string NormalizeRoot(string rootResourcePath)
@@ -338,10 +355,13 @@ namespace GalgameFramework
 
         private static Sprite LoadSprite(string rootResourcePath, string layerName)
         {
-            var sprite = Resources.Load<Sprite>($"{rootResourcePath}/{layerName}");
-            if (sprite != null)
+            foreach (var candidateName in GetResourceNameCandidates(layerName))
             {
-                return sprite;
+                var sprite = LoadSpriteByResourcePath($"{rootResourcePath}/{candidateName}");
+                if (sprite != null)
+                {
+                    return sprite;
+                }
             }
 
 #if UNITY_EDITOR
@@ -351,16 +371,76 @@ namespace GalgameFramework
 #endif
         }
 
+        private static IEnumerable<string> GetResourceNameCandidates(string layerName)
+        {
+            if (LayerResourceAliases.TryGetValue(layerName, out var aliases))
+            {
+                return aliases;
+            }
+
+            return new[] { layerName };
+        }
+
+        private static Sprite LoadSpriteByResourcePath(string path)
+        {
+            var sprite = Resources.Load<Sprite>(path);
+            if (sprite != null)
+            {
+                return sprite;
+            }
+
+            if (RuntimeSpriteCache.TryGetValue(path, out sprite))
+            {
+                return sprite;
+            }
+
+            var texture = Resources.Load<Texture2D>(path);
+            if (texture == null)
+            {
+                return null;
+            }
+
+            sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f);
+            RuntimeSpriteCache[path] = sprite;
+            return sprite;
+        }
+
+        private void BringDialogueImagesToFront()
+        {
+            for (var i = 0; i < spawnedDialogueLayers.Count; i++)
+            {
+                if (spawnedDialogueLayers[i] != null)
+                {
+                    spawnedDialogueLayers[i].transform.SetAsLastSibling();
+                }
+            }
+
+            if (subtitleText != null)
+            {
+                subtitleText.transform.SetAsLastSibling();
+            }
+        }
+
 #if UNITY_EDITOR
         private static Sprite LoadEditorSprite(string layerName)
         {
             var extensions = new[] { ".png", ".jpg", ".jpeg" };
-            for (var i = 0; i < extensions.Length; i++)
+            foreach (var candidateName in GetResourceNameCandidates(layerName))
             {
-                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Arts/OpeningAnimation/{layerName}{extensions[i]}");
-                if (sprite != null)
+                for (var i = 0; i < extensions.Length; i++)
                 {
-                    return sprite;
+                    var path = $"Assets/Arts/OpeningAnimation/{candidateName}{extensions[i]}";
+                    var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                    if (sprite != null)
+                    {
+                        return sprite;
+                    }
+
+                    var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+                    if (texture != null)
+                    {
+                        return Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f);
+                    }
                 }
             }
 
