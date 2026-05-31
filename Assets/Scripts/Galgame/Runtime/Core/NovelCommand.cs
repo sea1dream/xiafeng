@@ -58,6 +58,9 @@ namespace GalgameFramework
         public float y;
         public float width;
         public float height;
+        public string spriteResourcePath;
+        public float buttonAlpha = -1f;
+        public bool preserveSpriteAspect = true;
         public string conditionVariable;
         public string conditionOperator = "==";
         public string conditionValue;
