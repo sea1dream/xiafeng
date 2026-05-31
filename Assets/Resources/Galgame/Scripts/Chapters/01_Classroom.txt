@@ -59,10 +59,12 @@
 
 # c1_note
 @bg classroom_plant_1
+@cg plant_arrow_y
 系统: 窗台上的绿萝被夕阳照得发亮，叶片后面像藏着什么。
 @bg classroom_plant_2
 @sfx sticky_note
 系统: 你轻轻挪开花盆，半张便利贴从盆底露了出来。
+@clear
 @bg classroom_plant_3
 系统: 便利贴纸角被阳光烤得发脆，字迹却还清楚。
 系统: 便利贴上写着：我们的学号，是打开一切的开始。
