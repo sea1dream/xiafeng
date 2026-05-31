@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GalgameFramework;
 using UnityEngine;
@@ -25,8 +26,54 @@ namespace UI
         private static readonly Rect CollectionContentRect = NormalizedRect(575f, 176f, 1379f, 878f);
         private static readonly Rect CollectionPlusRect = NormalizedRect(658f, 660f, 772f, 779f);
         private static readonly Rect CollectibleDetailContentRect = NormalizedRect(575f, 160f, 1405f, 845f);
-        private static readonly Rect MemoryContentRect = NormalizedRect(291f, 60f, 1629f, 1020f);
+        private static readonly Rect MemoryContentRect = NormalizedRect(280f, 158f, 1640f, 923f);
         private static readonly Rect PhoneContentRect = NormalizedRect(612f, 79f, 1210f, 1008f);
+        private static readonly Rect MemorySchoolPartOneHeaderRect = NormalizedRect(1055f, 298f, 1510f, 336f);
+        private static readonly Rect MemorySchoolPartTwoHeaderRect = NormalizedRect(1055f, 514f, 1510f, 552f);
+        private static readonly Rect MemoryFamilyHeaderRect = NormalizedRect(712f, 610f, 1005f, 648f);
+
+        private static readonly Rect[] MemorySchoolChapterRects =
+        {
+            NormalizedRect(1088f, 340f, 1490f, 376f),
+            NormalizedRect(1088f, 382f, 1490f, 418f),
+            NormalizedRect(1088f, 424f, 1490f, 468f),
+            NormalizedRect(1088f, 472f, 1490f, 508f),
+            NormalizedRect(1088f, 556f, 1490f, 592f),
+            NormalizedRect(1088f, 598f, 1490f, 634f),
+            NormalizedRect(1088f, 640f, 1490f, 676f)
+        };
+
+        private static readonly Rect[] MemoryFamilyChapterRects =
+        {
+            NormalizedRect(736f, 654f, 995f, 688f),
+            NormalizedRect(736f, 690f, 995f, 724f),
+            NormalizedRect(736f, 726f, 995f, 760f),
+            NormalizedRect(736f, 762f, 995f, 796f)
+        };
+
+        private static readonly string[] SchoolChapterLabels =
+        {
+            "第一章 教室",
+            "第二章 图书馆",
+            "第三章 图书馆地下室",
+            "第四章 操场",
+            "第五章 小卖部",
+            "第六章 走廊",
+            "第七章 校门口"
+        };
+
+        private static readonly string[] FamilyChapterLabels =
+        {
+            "第一章 玄关",
+            "第二章 客厅",
+            "第三章 卧室",
+            "第四章 阳台"
+        };
+
+        private static readonly Color MemoryChapterUnlockedColor = new Color(0.43f, 0.22f, 0.25f, 1f);
+        private static readonly Color MemoryChapterLockedColor = new Color(0.58f, 0.58f, 0.58f, 0.95f);
+        private static readonly Color MemoryHeaderColor = new Color(0.56f, 0.27f, 0.32f, 1f);
+        private static readonly Color MemoryFamilyColor = new Color(0.64f, 0.64f, 0.64f, 0.68f);
 
         private static readonly Rect[] CollectionSlotRects =
         {
@@ -34,6 +81,13 @@ namespace UI
             NormalizedRect(841f, 300f, 957f, 422f),
             NormalizedRect(1016f, 300f, 1132f, 422f)
         };
+
+        [Serializable]
+        private sealed class ChapterEntryView
+        {
+            public Button button;
+            public Text text;
+        }
 
         private enum CollectibleType
         {
@@ -55,6 +109,10 @@ namespace UI
         private Text confirmDialogText;
         private Button confirmYesButton;
         private Button confirmNoButton;
+        [SerializeField, Range(0, 7)] private int unlockedSchoolChapterCount = 7;
+        private GameObject memoryChapterRoot;
+        private readonly List<ChapterEntryView> schoolChapterEntries = new List<ChapterEntryView>();
+        private readonly List<Text> familyChapterTexts = new List<Text>();
         private readonly Image[] collectionSlotImages = new Image[CollectionSlotRects.Length];
         private readonly Button[] collectionSlotButtons = new Button[CollectionSlotRects.Length];
         private readonly CollectibleType?[] displayedSlotCollectibles = new CollectibleType?[CollectionSlotRects.Length];
@@ -96,6 +154,7 @@ namespace UI
         {
             collectionAddModeActive = false;
             ShowPopup(memoryPopupSprite, MemoryContentRect, false, false);
+            ShowMemoryJournal();
         }
 
         public void OpenChat()
@@ -119,6 +178,41 @@ namespace UI
             HandleCollectibleClick(CollectibleType.KeyChain);
         }
 
+        public void OnSchoolChapter1Clicked()
+        {
+            HandleSchoolChapterSelected("第一章 教室");
+        }
+
+        public void OnSchoolChapter2Clicked()
+        {
+            HandleSchoolChapterSelected("第二章 图书馆");
+        }
+
+        public void OnSchoolChapter3Clicked()
+        {
+            HandleSchoolChapterSelected("第三章 图书馆地下室");
+        }
+
+        public void OnSchoolChapter4Clicked()
+        {
+            HandleSchoolChapterSelected("第四章 操场");
+        }
+
+        public void OnSchoolChapter5Clicked()
+        {
+            HandleSchoolChapterSelected("第五章 小卖部");
+        }
+
+        public void OnSchoolChapter6Clicked()
+        {
+            HandleSchoolChapterSelected("第六章 走廊");
+        }
+
+        public void OnSchoolChapter7Clicked()
+        {
+            HandleSchoolChapterSelected("第七章 校门口");
+        }
+
         private void HandleCollectibleClick(CollectibleType collectibleType)
         {
             if (collectionAddModeActive)
@@ -135,6 +229,11 @@ namespace UI
             }
 
             OpenCollections();
+        }
+
+        private void HandleSchoolChapterSelected(string chapterName)
+        {
+            Debug.Log($"TODO: 进入剧情关卡 -> {chapterName}");
         }
 
         private void EnableCollectionAddMode()
@@ -206,6 +305,7 @@ namespace UI
                 return;
             }
 
+            HideMemoryJournal();
             popupRoot.SetActive(false);
         }
 
@@ -279,6 +379,7 @@ namespace UI
             }
 
             CreateConfirmDialog();
+            EnsureMemoryJournalUi();
         }
 
         private Button CreateDismissButton(string buttonName)
@@ -318,6 +419,7 @@ namespace UI
             popupImage.sprite = sprite;
             popupImage.color = sprite != null ? Color.white : Color.clear;
             HideConfirmDialog();
+            HideMemoryJournal();
             SetDismissButtonsActive(true);
 
             ConfigureDismissAreas(contentRect);
@@ -332,6 +434,175 @@ namespace UI
             }
 
             RefreshCollectionSlots(showCollectionItems);
+        }
+
+        private void EnsureMemoryJournalUi()
+        {
+            if (popupRoot == null || memoryChapterRoot != null)
+            {
+                return;
+            }
+
+            memoryChapterRoot = CreateUiObject("MemoryChapterOverlay", popupRoot.transform);
+            memoryChapterRoot.SetActive(false);
+
+            CreateMemoryHeader("SchoolPartOneHeader", "学校篇章（1）：", MemorySchoolPartOneHeaderRect);
+            CreateMemoryHeader("SchoolPartTwoHeader", "学校篇章（二）：", MemorySchoolPartTwoHeaderRect);
+            CreateMemoryHeader("FamilyHeader", "家庭篇章", MemoryFamilyHeaderRect);
+
+            Action[] schoolCallbacks =
+            {
+                OnSchoolChapter1Clicked,
+                OnSchoolChapter2Clicked,
+                OnSchoolChapter3Clicked,
+                OnSchoolChapter4Clicked,
+                OnSchoolChapter5Clicked,
+                OnSchoolChapter6Clicked,
+                OnSchoolChapter7Clicked
+            };
+
+            for (var i = 0; i < SchoolChapterLabels.Length && i < MemorySchoolChapterRects.Length; i++)
+            {
+                schoolChapterEntries.Add(CreateMemoryChapterButton(
+                    $"SchoolChapter_{i + 1}",
+                    SchoolChapterLabels[i],
+                    MemorySchoolChapterRects[i],
+                    schoolCallbacks[i]));
+            }
+
+            for (var i = 0; i < FamilyChapterLabels.Length && i < MemoryFamilyChapterRects.Length; i++)
+            {
+                familyChapterTexts.Add(CreateMemoryBlurredLabel(
+                    $"FamilyChapter_{i + 1}",
+                    FamilyChapterLabels[i],
+                    MemoryFamilyChapterRects[i]));
+            }
+        }
+
+        private void ShowMemoryJournal()
+        {
+            EnsureMemoryJournalUi();
+            if (memoryChapterRoot == null)
+            {
+                return;
+            }
+
+            RefreshMemoryJournalState();
+            memoryChapterRoot.SetActive(true);
+            memoryChapterRoot.transform.SetAsLastSibling();
+        }
+
+        private void HideMemoryJournal()
+        {
+            if (memoryChapterRoot != null)
+            {
+                memoryChapterRoot.SetActive(false);
+            }
+        }
+
+        private void RefreshMemoryJournalState()
+        {
+            var unlockedCount = Mathf.Clamp(unlockedSchoolChapterCount, 0, SchoolChapterLabels.Length);
+            for (var i = 0; i < schoolChapterEntries.Count; i++)
+            {
+                var entry = schoolChapterEntries[i];
+                if (entry == null || entry.text == null)
+                {
+                    continue;
+                }
+
+                var unlocked = i < unlockedCount;
+                entry.text.color = unlocked ? MemoryChapterUnlockedColor : MemoryChapterLockedColor;
+                if (entry.button != null)
+                {
+                    entry.button.interactable = unlocked;
+                }
+            }
+
+            foreach (var familyText in familyChapterTexts)
+            {
+                if (familyText != null)
+                {
+                    familyText.color = MemoryFamilyColor;
+                }
+            }
+        }
+
+        private void CreateMemoryHeader(string objectName, string label, Rect rect)
+        {
+            var text = CreateMemoryLabel(objectName, label, rect, 30, MemoryHeaderColor, GalgameFontRole.Heavy);
+            text.alignment = TextAnchor.MiddleLeft;
+        }
+
+        private ChapterEntryView CreateMemoryChapterButton(string objectName, string label, Rect rect, Action onClick)
+        {
+            var buttonObject = CreateUiObject(objectName, memoryChapterRoot.transform);
+            ApplyRect(buttonObject.GetComponent<RectTransform>(), rect);
+
+            var image = buttonObject.AddComponent<Image>();
+            image.color = new Color(1f, 1f, 1f, 0.001f);
+            image.raycastTarget = true;
+
+            var button = buttonObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            if (onClick != null)
+            {
+                button.onClick.AddListener(() => onClick());
+            }
+
+            var text = CreateMemoryLabel(
+                $"{objectName}_Label",
+                label,
+                Rect.MinMaxRect(0f, 0f, 1f, 1f),
+                28,
+                MemoryChapterUnlockedColor,
+                GalgameFontRole.Bold,
+                buttonObject.transform);
+
+            return new ChapterEntryView
+            {
+                button = button,
+                text = text
+            };
+        }
+
+        private Text CreateMemoryBlurredLabel(string objectName, string label, Rect rect)
+        {
+            var text = CreateMemoryLabel(objectName, label, rect, 24, MemoryFamilyColor, GalgameFontRole.Regular);
+            var outline = text.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0.85f, 0.85f, 0.85f, 0.25f);
+            outline.effectDistance = new Vector2(1.5f, -1.5f);
+
+            var shadow = text.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0.7f, 0.7f, 0.7f, 0.18f);
+            shadow.effectDistance = new Vector2(-1.5f, 1.5f);
+            return text;
+        }
+
+        private Text CreateMemoryLabel(
+            string objectName,
+            string label,
+            Rect rect,
+            int fontSize,
+            Color color,
+            GalgameFontRole fontRole,
+            Transform parentOverride = null)
+        {
+            var parent = parentOverride != null ? parentOverride : memoryChapterRoot.transform;
+            var textObject = CreateUiObject(objectName, parent);
+            var textRect = textObject.GetComponent<RectTransform>();
+            ApplyRect(textRect, rect);
+
+            var text = textObject.AddComponent<Text>();
+            text.text = label;
+            text.alignment = TextAnchor.MiddleLeft;
+            text.fontSize = fontSize;
+            text.color = color;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            text.raycastTarget = false;
+            GalgameFontUtility.Apply(text, fontRole, 1.1f);
+            return text;
         }
 
         private void CreateConfirmDialog()
