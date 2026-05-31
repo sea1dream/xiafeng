@@ -1,21 +1,17 @@
 ﻿# classroom_hub
 @hide classmate
 @clear
-@objective "点击黑板、课本扉页、同桌笔记、左上窗台绿萝便签四处线索"
+@objective "点击黑板、课本扉页、同桌笔记、左上窗台绿萝便签四处线索；也可以点击右下箭头查看密码箱"
 @bg desk
-@if c1_blackboard == true -> classroom_check_book
 @jump classroom_investigate
 
 # classroom_check_book
-@if c1_book == true -> classroom_check_notebook
 @jump classroom_investigate
 
 # classroom_check_notebook
-@if c1_notebook == true -> classroom_check_note
 @jump classroom_investigate
 
 # classroom_check_note
-@if c1_note == true -> classroom_ready_password
 @jump classroom_investigate
 
 # classroom_investigate
@@ -23,12 +19,10 @@
 @hotspot "调查课本扉页" 0.42 0.00 0.18 0.18 -> c1_book
 @hotspot "调查同桌笔记" 0.67 0.25 0.15 0.34 -> c1_notebook
 @hotspot "调查绿萝便签" 0.00 0.72 0.20 0.28 -> c1_note
+@hotspot "向下查看密码箱" 0.62 0.18 0.09 0.13 -> classroom_safe_down
 
 # classroom_ready_password
-系统: 四处线索拼在一起，像把抽屉锁上的雾气一点点擦开。
-系统: 黑板上的 12 和 17，是两个残留学号，也是打开抽屉的顺序。
-@choice "查看密码箱" -> c1_password
-@choice "重新检查线索" -> classroom_investigate
+@jump classroom_safe_down
 
 # c1_blackboard
 @objective "点击黑板右下角的值日栏"
@@ -71,10 +65,20 @@
 @jump classroom_hub
 
 # c1_password
+@jump classroom_safe_down
+
+# classroom_safe_down
 @objective "点击密码箱右下角的锁扣"
 @cg password_box
 @sfx metal_lock
 @hotspot "密码箱锁扣" 0.57 0.03 0.20 0.25 -> c1_password_input
+@hotspot "向上返回课桌" 0.74 0.50 0.09 0.13 -> classroom_safe_up
+
+# classroom_safe_up
+@clear
+@bg desk
+@objective "点击黑板、课本扉页、同桌笔记、左上窗台绿萝便签四处线索；也可以点击右下箭头查看密码箱"
+@jump classroom_investigate
 
 # c1_password_input
 @cg password_box_blank

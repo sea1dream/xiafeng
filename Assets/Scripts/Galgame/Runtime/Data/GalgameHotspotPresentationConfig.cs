@@ -132,6 +132,7 @@ namespace GalgameFramework
                 spriteResourcePath = source.spriteResourcePath,
                 buttonAlpha = source.buttonAlpha,
                 preserveSpriteAspect = source.preserveSpriteAspect,
+                rotationZ = source.rotationZ,
                 conditionVariable = source.conditionVariable,
                 conditionOperator = source.conditionOperator,
                 conditionValue = source.conditionValue
@@ -166,6 +167,7 @@ namespace GalgameFramework
             }
 
             result.preserveSpriteAspect = entry.preserveSpriteAspect;
+            result.rotationZ = entry.rotationZ;
             return result;
         }
 
@@ -191,6 +193,7 @@ namespace GalgameFramework
         public string spriteResourcePath;
         public float buttonAlpha = -1f;
         public bool preserveSpriteAspect = true;
+        public float rotationZ;
 
         public void ApplyDefaults()
         {

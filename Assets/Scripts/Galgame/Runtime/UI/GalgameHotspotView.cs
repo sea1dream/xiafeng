@@ -82,6 +82,7 @@ namespace GalgameFramework
             rect.anchorMax = new Vector2(Mathf.Clamp01(x + width), Mathf.Clamp01(y + height));
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
+            rect.localEulerAngles = new Vector3(0f, 0f, hotspot.rotationZ);
 
             var image = buttonObject.GetComponent<Image>();
             var sprite = LoadHotspotSprite(hotspot.spriteResourcePath);
