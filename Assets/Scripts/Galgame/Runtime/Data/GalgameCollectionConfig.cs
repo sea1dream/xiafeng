@@ -237,6 +237,11 @@ namespace GalgameFramework
         public float slotTopY;
         public string clickSetVariableName;
         public string clickSetVariableValue = "true";
+        public string clickConsumeVariableName;
+        public string clickConsumeVariableValue = "true";
+        public string clickConfirmText;
+        public string clickConfirmYesText = "是";
+        public string clickConfirmNoText = "否";
         public string detailResourcePath;
         public float detailWidth;
         public float detailHeight;
@@ -293,6 +298,21 @@ namespace GalgameFramework
             if (clickSetVariableValue == null)
             {
                 clickSetVariableValue = "true";
+            }
+
+            if (clickConsumeVariableValue == null)
+            {
+                clickConsumeVariableValue = "true";
+            }
+
+            if (string.IsNullOrWhiteSpace(clickConfirmYesText))
+            {
+                clickConfirmYesText = "是";
+            }
+
+            if (string.IsNullOrWhiteSpace(clickConfirmNoText))
+            {
+                clickConfirmNoText = "否";
             }
         }
     }

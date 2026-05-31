@@ -788,6 +788,15 @@ namespace GalgameFramework
             if (!string.IsNullOrWhiteSpace(item.clickSetVariableName))
             {
                 state.SetVariable(item.clickSetVariableName, item.clickSetVariableValue);
+            }
+
+            if (!string.IsNullOrWhiteSpace(item.clickConsumeVariableName))
+            {
+                state.SetVariable(item.clickConsumeVariableName, item.clickConsumeVariableValue);
+            }
+
+            if (!string.IsNullOrWhiteSpace(item.clickSetVariableName) || !string.IsNullOrWhiteSpace(item.clickConsumeVariableName))
+            {
                 RefreshCollectionView();
             }
 

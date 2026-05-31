@@ -14,12 +14,18 @@ namespace GalgameFramework
         public RectTransform detailRoot;
         public Image detailImage;
         public Button detailDismissButton;
+        public RectTransform confirmRoot;
+        public Text confirmText;
+        public Button confirmYesButton;
+        public Button confirmNoButton;
 
         private readonly List<GameObject> itemObjects = new List<GameObject>();
         private GalgameCollectionConfig config;
         private GalgameRuntimeState lastState;
         private Sprite closedPanelSprite;
         private Sprite openPanelSprite;
+        private Sprite choiceButtonSprite;
+        private GalgameCollectionItem pendingConfirmItem;
         private bool isOpen;
 
         public event Action<GalgameCollectionItem> ItemSelected;
@@ -103,6 +109,11 @@ namespace GalgameFramework
             {
                 detailRoot.SetAsLastSibling();
             }
+
+            if (confirmRoot != null && confirmRoot.gameObject.activeSelf)
+            {
+                confirmRoot.SetAsLastSibling();
+            }
         }
 
         private void ToggleOpen()
@@ -114,6 +125,17 @@ namespace GalgameFramework
 
         private void HandleItemSelected(GalgameCollectionItem item)
         {
+            if (item == null)
+            {
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(item.clickConfirmText))
+            {
+                ShowConfirm(item);
+                return;
+            }
+
             ItemSelected?.Invoke(item);
         }
 
@@ -179,6 +201,163 @@ namespace GalgameFramework
             if (detailRoot != null)
             {
                 detailRoot.gameObject.SetActive(false);
+            }
+        }
+
+        private void ShowConfirm(GalgameCollectionItem item)
+        {
+            EnsureConfirmView();
+            if (confirmRoot == null || confirmText == null)
+            {
+                return;
+            }
+
+            pendingConfirmItem = item;
+            confirmText.text = item.clickConfirmText;
+            SetConfirmButtonText(confirmYesButton, item.clickConfirmYesText);
+            SetConfirmButtonText(confirmNoButton, item.clickConfirmNoText);
+            confirmRoot.gameObject.SetActive(true);
+            BringToFront();
+        }
+
+        private void EnsureConfirmView()
+        {
+            if (confirmRoot != null)
+            {
+                return;
+            }
+
+            var parent = panelRoot != null && panelRoot.parent != null ? panelRoot.parent : transform.parent;
+            if (parent == null)
+            {
+                parent = transform;
+            }
+
+            var rootObject = new GameObject("CollectionConfirm", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            rootObject.transform.SetParent(parent, false);
+            confirmRoot = rootObject.GetComponent<RectTransform>();
+            confirmRoot.anchorMin = Vector2.zero;
+            confirmRoot.anchorMax = Vector2.one;
+            confirmRoot.offsetMin = Vector2.zero;
+            confirmRoot.offsetMax = Vector2.zero;
+            confirmRoot.gameObject.SetActive(false);
+
+            var backdrop = rootObject.GetComponent<Image>();
+            backdrop.color = new Color(0f, 0f, 0f, 0.28f);
+            backdrop.raycastTarget = true;
+
+            var panelObject = new GameObject("ConfirmPanel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            panelObject.transform.SetParent(confirmRoot, false);
+            var panelRect = panelObject.GetComponent<RectTransform>();
+            panelRect.anchorMin = new Vector2(0.5f, 0.5f);
+            panelRect.anchorMax = new Vector2(0.5f, 0.5f);
+            panelRect.pivot = new Vector2(0.5f, 0.5f);
+            panelRect.anchoredPosition = Vector2.zero;
+            panelRect.sizeDelta = new Vector2(680f, 260f);
+
+            var panelImage = panelObject.GetComponent<Image>();
+            panelImage.color = new Color(0.08f, 0.08f, 0.08f, 0.82f);
+            panelImage.raycastTarget = true;
+
+            var textObject = new GameObject("ConfirmText", typeof(RectTransform), typeof(Text));
+            textObject.transform.SetParent(panelRect, false);
+            confirmText = textObject.GetComponent<Text>();
+            confirmText.alignment = TextAnchor.MiddleCenter;
+            confirmText.color = Color.white;
+            confirmText.fontSize = 32;
+            confirmText.raycastTarget = false;
+            GalgameFontUtility.Apply(confirmText, GalgameFontRole.Bold, 1.15f);
+
+            var textRect = confirmText.rectTransform;
+            textRect.anchorMin = new Vector2(0f, 0.42f);
+            textRect.anchorMax = new Vector2(1f, 1f);
+            textRect.offsetMin = new Vector2(32f, 0f);
+            textRect.offsetMax = new Vector2(-32f, -24f);
+
+            confirmYesButton = CreateConfirmButton(panelRect, "ConfirmYes", new Vector2(-150f, -74f), HandleConfirmYes);
+            confirmNoButton = CreateConfirmButton(panelRect, "ConfirmNo", new Vector2(150f, -74f), HideConfirm);
+        }
+
+        private Button CreateConfirmButton(Transform parent, string name, Vector2 position, UnityEngine.Events.UnityAction clickAction)
+        {
+            var buttonObject = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            buttonObject.transform.SetParent(parent, false);
+
+            var rect = buttonObject.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0.5f, 0.5f);
+            rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = new Vector2(220f, 58f);
+
+            var image = buttonObject.GetComponent<Image>();
+            if (choiceButtonSprite == null)
+            {
+                choiceButtonSprite = GalgameCollectionUiBuilder.LoadSprite("Galgame/UI/choice_button");
+            }
+
+            if (choiceButtonSprite != null)
+            {
+                image.sprite = choiceButtonSprite;
+                image.type = Image.Type.Simple;
+                image.color = Color.white;
+            }
+            else
+            {
+                image.color = new Color(1f, 1f, 1f, 0.86f);
+            }
+
+            image.raycastTarget = true;
+
+            var labelObject = new GameObject("Text", typeof(RectTransform), typeof(Text));
+            labelObject.transform.SetParent(rect, false);
+            var label = labelObject.GetComponent<Text>();
+            label.alignment = TextAnchor.MiddleCenter;
+            label.color = new Color(0.08f, 0.08f, 0.08f, 1f);
+            label.fontSize = 26;
+            label.raycastTarget = false;
+            GalgameFontUtility.Apply(label, GalgameFontRole.Bold, 1.1f);
+
+            var labelRect = label.rectTransform;
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = Vector2.zero;
+            labelRect.offsetMax = Vector2.zero;
+
+            var button = buttonObject.GetComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            button.onClick.RemoveAllListeners();
+            button.onClick.AddListener(clickAction);
+            return button;
+        }
+
+        private void SetConfirmButtonText(Button button, string text)
+        {
+            if (button == null)
+            {
+                return;
+            }
+
+            var label = button.GetComponentInChildren<Text>();
+            if (label != null)
+            {
+                label.text = string.IsNullOrWhiteSpace(text) ? string.Empty : text;
+            }
+        }
+
+        private void HandleConfirmYes()
+        {
+            var item = pendingConfirmItem;
+            HideConfirm();
+            ItemSelected?.Invoke(item);
+        }
+
+        private void HideConfirm()
+        {
+            pendingConfirmItem = null;
+            if (confirmRoot != null)
+            {
+                confirmRoot.gameObject.SetActive(false);
             }
         }
 

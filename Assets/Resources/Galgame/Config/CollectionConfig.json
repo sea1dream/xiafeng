@@ -96,8 +96,16 @@
       "slotTopY": 710,
       "iconOffsetX": 0,
       "iconOffsetY": 0,
+      "hideWhenVariableName": "lib_card_used",
+      "hideWhenCompareOperator": "==",
+      "hideWhenCompareValue": "true",
       "clickSetVariableName": "lib_code",
-      "clickSetVariableValue": "true"
+      "clickSetVariableValue": "true",
+      "clickConsumeVariableName": "lib_card_used",
+      "clickConsumeVariableValue": "true",
+      "clickConfirmText": "是否使用【借阅卡】",
+      "clickConfirmYesText": "是",
+      "clickConfirmNoText": "否"
     },
     {
       "id": "little_prince",
