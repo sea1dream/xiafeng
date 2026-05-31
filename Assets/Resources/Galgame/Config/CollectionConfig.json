@@ -88,7 +88,7 @@
       "variableName": "lib_card",
       "compareOperator": "==",
       "compareValue": "true",
-      "iconKey": "little_prince_card",
+      "iconKey": "little_prince_card_new",
       "iconWidth": 104,
       "iconHeight": 128,
       "useCustomSlotPosition": true,
