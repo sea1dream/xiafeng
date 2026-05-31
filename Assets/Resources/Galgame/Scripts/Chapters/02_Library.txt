@@ -32,8 +32,8 @@
 
 # library_hub
 @hide librarian
-@objective "调查图书馆五个线索，推导书架坐标"
-@bg library_restricted
+@objective "调查图书馆中的可疑位置，推导书架坐标"
+@bg library_shelves
 @if lib_card == true -> library_check_alphabet
 @jump library_investigate
 
@@ -54,14 +54,17 @@
 @jump library_investigate
 
 # library_investigate
-@choice "查看借阅卡" -> lib_card
-@choice "查看字母表 A=1" -> lib_alphabet
-@choice "查看书架标签 F/G/H/I" -> lib_shelf
-@choice "查看桌面刻字 W/X/Y/Z" -> lib_table
-@choice "查看夹着的书 X・G・3" -> lib_code
+@hotspot "library_service_counter" 0.03 0.04 0.23 0.28 -> lib_card
+@hotspot "library_alphabet_note" 0.24 0.36 0.20 0.30 -> lib_alphabet
+@hotspot "library_shelf_label" 0.47 0.35 0.18 0.45 -> lib_shelf
+@hotspot "library_table_mark" 0.25 0.02 0.35 0.22 -> lib_table
+@hotspot "library_target_book" 0.68 0.30 0.24 0.48 -> lib_code
 
 # library_ready_coordinate
 @bg library_target_book
+@hotspot "observe_coordinate_result" 0.00 0.00 1.00 1.00 -> library_ready_coordinate_text
+
+# library_ready_coordinate_text
 系统: 五处线索已经拼到一起，X・G・3 指向 24 排、7 列、3 层。
 @choice "输入书架坐标" -> lib_password
 @choice "重新检查图书馆线索" -> library_investigate
@@ -69,6 +72,9 @@
 # lib_card
 @bg library_service
 @sfx page_turn
+@hotspot "observe_library_card" 0.00 0.00 1.00 1.00 -> lib_card_text
+
+# lib_card_text
 系统: 借阅卡写着：林小满、苏晓语，《小王子》，五年前夏至。
 @set lib_card true
 @jump library_hub
@@ -76,6 +82,9 @@
 # lib_alphabet
 @bg library_alphabet
 @sfx page_turn
+@hotspot "observe_library_alphabet" 0.00 0.00 1.00 1.00 -> lib_alphabet_text
+
+# lib_alphabet_text
 系统: 纸条被贴在书架中央，写着：A=1，B=2，C=3……
 @set lib_alphabet true
 @jump library_hub
@@ -83,6 +92,9 @@
 # lib_shelf
 @bg library_coordinate
 @sfx page_turn
+@hotspot "observe_library_shelf" 0.00 0.00 1.00 1.00 -> lib_shelf_text
+
+# lib_shelf_text
 系统: 深处书架按 F、G、H、I 分列。它们不是区域名，而是列号。
 @set lib_shelf true
 @jump library_hub
@@ -90,6 +102,9 @@
 # lib_table
 @bg library_coordinate
 @sfx pen_write
+@hotspot "observe_library_table" 0.00 0.00 1.00 1.00 -> lib_table_text
+
+# lib_table_text
 系统: 横排标记从 W 到 Z。X 是第 24 个字母。
 @set lib_table true
 @jump library_hub
@@ -97,6 +112,9 @@
 # lib_code
 @bg library_target_book
 @sfx page_turn
+@hotspot "observe_library_book" 0.00 0.00 1.00 1.00 -> lib_code_text
+
+# lib_code_text
 系统: 发光的书脊藏在 X 排、G 列附近，像专门等你看见。
 系统: 被夹住的书扉页写着：X・G・3。
 系统: 24 排、7 列、3 层。答案自己浮了出来。
@@ -105,7 +123,7 @@
 
 # lib_password
 @bg library_target_book
-@input "书架坐标：X=24，G=7，3层" 2473 lib_unlock lib_wrong
+@input "输入书架坐标" 2473 lib_unlock lib_wrong
 
 # lib_wrong
 @sfx metal_lock
