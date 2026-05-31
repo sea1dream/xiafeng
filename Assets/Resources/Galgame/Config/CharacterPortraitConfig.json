@@ -8,7 +8,7 @@
     { "id": "farright", "x": 620, "y": -260, "width": 728, "height": 1260 }
   ],
   "dialoguePortraitDefault": {
-    "rootX": 60,
+    "rootX": -180,
     "rootY": 6,
     "rootWidth": 429,
     "rootHeight": 390,
@@ -26,7 +26,7 @@
       "focusStagePosition": "center",
       "stageLayouts": [],
       "dialoguePortrait": {
-        "rootX": 60,
+        "rootX": -180,
         "rootY": 6,
         "rootWidth": 429,
         "rootHeight": 390,
@@ -44,7 +44,7 @@
       "focusStagePosition": "center",
       "stageLayouts": [],
       "dialoguePortrait": {
-        "rootX": 60,
+        "rootX": -180,
         "rootY": 6,
         "rootWidth": 429,
         "rootHeight": 390,
@@ -62,7 +62,7 @@
       "focusStagePosition": "center",
       "stageLayouts": [],
       "dialoguePortrait": {
-        "rootX": 60,
+        "rootX": -180,
         "rootY": 6,
         "rootWidth": 429,
         "rootHeight": 390,
@@ -80,7 +80,7 @@
       "focusStagePosition": "center",
       "stageLayouts": [],
       "dialoguePortrait": {
-        "rootX": 60,
+        "rootX": -180,
         "rootY": 6,
         "rootWidth": 429,
         "rootHeight": 390,
@@ -98,7 +98,7 @@
       "focusStagePosition": "center",
       "stageLayouts": [],
       "dialoguePortrait": {
-        "rootX": 60,
+        "rootX": -180,
         "rootY": 6,
         "rootWidth": 429,
         "rootHeight": 390,
@@ -116,7 +116,7 @@
       "focusStagePosition": "center",
       "stageLayouts": [],
       "dialoguePortrait": {
-        "rootX": 60,
+        "rootX": -180,
         "rootY": 6,
         "rootWidth": 429,
         "rootHeight": 390,
