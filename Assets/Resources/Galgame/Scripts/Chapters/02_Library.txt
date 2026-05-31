@@ -195,5 +195,5 @@
 
 # library_to_be_continued
 @set library_key_consumed true
-@endingcard "未完待续" 3.5 Cover
+@endingcard "未完待续" 3.5 Decryption
 
