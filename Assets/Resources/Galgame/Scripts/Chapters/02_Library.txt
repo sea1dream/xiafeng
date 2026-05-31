@@ -65,7 +65,7 @@
 @hotspot "observe_coordinate_result" 0.00 0.00 1.00 1.00 -> library_ready_coordinate_text
 
 # library_ready_coordinate_text
-系统: 五处线索已经拼到一起，X・G・3 指向 24 排、7 列、3 层。
+系统: 五处线索已经拼到一起，请输入线索所在书架。
 @choice "输入书架坐标" -> lib_password
 @choice "重新检查图书馆线索" -> library_investigate
 
