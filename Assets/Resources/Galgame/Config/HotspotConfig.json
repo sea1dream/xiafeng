@@ -167,6 +167,77 @@
       "y": 0.31,
       "width": 0.18,
       "height": 0.31
+    },
+    {
+      "id": "library_entry_to_3",
+      "displayName": "前往图书馆深处",
+      "enabled": true,
+      "x": 0.90,
+      "y": 0.42,
+      "width": 0.08,
+      "height": 0.16,
+      "spriteResourcePath": "Galgame/CG/plant_arrow_y",
+      "buttonAlpha": 1.0,
+      "preserveSpriteAspect": true,
+      "rotationZ": 180.0
+    },
+    {
+      "id": "library_3_back_entry",
+      "displayName": "返回前台",
+      "enabled": true,
+      "x": 0.02,
+      "y": 0.42,
+      "width": 0.08,
+      "height": 0.16,
+      "spriteResourcePath": "Galgame/CG/plant_arrow_y",
+      "buttonAlpha": 1.0,
+      "preserveSpriteAspect": true
+    },
+    {
+      "id": "library_3_to_4",
+      "displayName": "前往图书馆4",
+      "enabled": true,
+      "x": 0.90,
+      "y": 0.42,
+      "width": 0.08,
+      "height": 0.16,
+      "spriteResourcePath": "Galgame/CG/plant_arrow_y",
+      "buttonAlpha": 1.0,
+      "preserveSpriteAspect": true,
+      "rotationZ": 180.0
+    },
+    {
+      "id": "library_4_back_3",
+      "displayName": "返回图书馆3",
+      "enabled": true,
+      "x": 0.02,
+      "y": 0.42,
+      "width": 0.08,
+      "height": 0.16,
+      "spriteResourcePath": "Galgame/CG/plant_arrow_y",
+      "buttonAlpha": 1.0,
+      "preserveSpriteAspect": true
+    },
+    {
+      "id": "library_4_to_5",
+      "displayName": "进入图书馆5",
+      "enabled": true,
+      "x": 0.30,
+      "y": 0.18,
+      "width": 0.40,
+      "height": 0.62
+    },
+    {
+      "id": "library_5_back_4",
+      "displayName": "返回图书馆4",
+      "enabled": true,
+      "x": 0.02,
+      "y": 0.42,
+      "width": 0.08,
+      "height": 0.16,
+      "spriteResourcePath": "Galgame/CG/plant_arrow_y",
+      "buttonAlpha": 1.0,
+      "preserveSpriteAspect": true
     }
   ]
 }

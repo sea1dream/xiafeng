@@ -33,9 +33,40 @@
 # library_hub
 @hide librarian
 @objective "自由活动：调查图书馆线索；也可以从右侧道具栏点击借阅卡和《小王子》"
-@bg library_shelves
-@if lib_alphabet == true -> library_check_shelf
-@jump library_investigate
+@bg library_service
+@hotspot "前往图书馆深处" 0.88 0.42 0.10 0.18 -> library_entry_to_3
+
+# library_entry_to_3
+@jump library_3
+
+# library_3
+@bg library_3
+@hotspot "返回前台" 0.02 0.42 0.10 0.18 -> library_3_back_entry
+@hotspot "前往图书馆4" 0.88 0.42 0.10 0.18 -> library_3_to_4
+
+# library_3_back_entry
+@jump library_hub
+
+# library_3_to_4
+@jump library_4
+
+# library_4
+@bg library_4
+@hotspot "返回图书馆3" 0.02 0.42 0.10 0.18 -> library_4_back_3
+@hotspot "进入图书馆5" 0.30 0.18 0.40 0.62 -> library_4_to_5
+
+# library_4_back_3
+@jump library_3
+
+# library_4_to_5
+@jump library_5
+
+# library_5
+@bg library_5
+@hotspot "返回图书馆4" 0.02 0.42 0.10 0.18 -> library_5_back_4
+
+# library_5_back_4
+@jump library_4
 
 # library_check_alphabet
 @if lib_alphabet == true -> library_check_shelf
