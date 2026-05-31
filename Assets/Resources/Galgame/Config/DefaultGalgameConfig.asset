@@ -23,6 +23,7 @@ MonoBehaviour:
   dialogueUiConfigPath: Galgame/Config/DialogueUiConfig
   bgmResourcePath: Galgame/Audio/BGM
   sfxResourcePath: Galgame/Audio/SFX
+  openingAnimationManifest: {fileID: 11400000, guid: 1b81251c144448e3b76a2996e5f6f4cd, type: 2}
   defaultLettersPerSecond: 45
   maxHistoryLines: 120
   maxSaveSlots: 12

@@ -67,6 +67,12 @@ namespace GalgameFramework
         private Image backgroundImage;
         private Text subtitleText;
         private Coroutine playCoroutine;
+        private GalgameOpeningAnimationManifest configuredManifest;
+
+        public void SetManifest(GalgameOpeningAnimationManifest manifest)
+        {
+            configuredManifest = manifest;
+        }
 
         public void Play(string rootResourcePath, Action<string> playSfx, Action onComplete)
         {
@@ -234,7 +240,7 @@ namespace GalgameFramework
             return group;
         }
 
-        private static void PreloadLayerSprites(string rootResourcePath, Dictionary<string, Sprite> layerSprites)
+        private void PreloadLayerSprites(string rootResourcePath, Dictionary<string, Sprite> layerSprites)
         {
             for (var i = 0; i < LayerNames.Length; i++)
             {
@@ -250,6 +256,10 @@ namespace GalgameFramework
             if (layerSprites.Count == 0)
             {
                 Debug.LogError("Opening animation could not load any image from Resources or the opening manifest.");
+            }
+            else if (layerSprites.Count < LayerNames.Length)
+            {
+                Debug.LogWarning($"Opening animation loaded {layerSprites.Count}/{LayerNames.Length} layers.");
             }
         }
 
@@ -382,7 +392,7 @@ namespace GalgameFramework
                 : rootResourcePath.Trim().TrimEnd('/');
         }
 
-        private static Sprite LoadSprite(string rootResourcePath, string layerName)
+        private Sprite LoadSprite(string rootResourcePath, string layerName)
         {
             foreach (var candidateName in GetResourceNameCandidates(layerName))
             {
@@ -417,8 +427,17 @@ namespace GalgameFramework
             return new[] { layerName };
         }
 
-        private static Sprite LoadSpriteFromManifest(string layerName)
+        private Sprite LoadSpriteFromManifest(string layerName)
         {
+            if (configuredManifest != null)
+            {
+                var configuredSprite = configuredManifest.ResolveSprite(layerName);
+                if (configuredSprite != null)
+                {
+                    return configuredSprite;
+                }
+            }
+
             if (runtimeManifest == null)
             {
                 runtimeManifest = Resources.Load<GalgameOpeningAnimationManifest>(ManifestResourcePath);

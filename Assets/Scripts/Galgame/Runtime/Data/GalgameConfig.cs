@@ -20,6 +20,9 @@ namespace GalgameFramework
         public string bgmResourcePath = "Galgame/Audio/BGM";
         public string sfxResourcePath = "Galgame/Audio/SFX";
 
+        [Header("Opening")]
+        public GalgameOpeningAnimationManifest openingAnimationManifest;
+
         [Header("Text")]
         [Min(0f)] public float defaultLettersPerSecond = 45f;
         [Min(1)] public int maxHistoryLines = 120;

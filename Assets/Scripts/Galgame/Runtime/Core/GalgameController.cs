@@ -458,6 +458,7 @@ namespace GalgameFramework
                 return;
             }
 
+            openingAnimationView.SetManifest(config != null ? config.openingAnimationManifest : null);
             openingAnimationView.Play(
                 resourcePath,
                 key =>
