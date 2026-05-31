@@ -64,9 +64,30 @@
 # library_5
 @bg library_5
 @hotspot "返回图书馆4" 0.02 0.42 0.10 0.18 -> library_5_back_4
+@hotspot "查看便签" 0.30 0.69 0.08 0.14 -> library_5_note
+@hotspot "输入书架坐标" 0.50 0.29 0.20 0.36 -> lib_password
 
 # library_5_back_4
 @jump library_4
+
+# library_5_note
+@bg library_6
+@hotspot "关闭便签" 0.00 0.00 1.00 0.23 -> library_6_back_5_bottom
+@hotspot "关闭便签" 0.00 0.80 1.00 0.20 -> library_6_back_5_top
+@hotspot "关闭便签" 0.00 0.23 0.34 0.57 -> library_6_back_5_left
+@hotspot "关闭便签" 0.66 0.23 0.34 0.57 -> library_6_back_5_right
+
+# library_6_back_5_bottom
+@jump library_5
+
+# library_6_back_5_top
+@jump library_5
+
+# library_6_back_5_left
+@jump library_5
+
+# library_6_back_5_right
+@jump library_5
 
 # library_check_alphabet
 @if lib_alphabet == true -> library_check_shelf
@@ -151,29 +172,28 @@
 @jump library_hub
 
 # lib_password
-@bg library_target_book
 @input "输入书架坐标" 2473 lib_unlock lib_wrong
 
 # lib_wrong
 @sfx metal_lock
 系统: 书架深处传来木头回弹声。不是这本。
-@jump library_hub
+@jump library_5
 
 # lib_unlock
 @progress "记忆值 50/60 | 记忆碎片 2/3 | 归位进度 66%"
-@objective "用图书馆钥匙打开地下室"
-@bg library_target_book
+@objective "点击发光的书架，取得地下室钥匙"
+@bg library_7
 @sfx page_turn
+@hotspot "发光书架" 0.64 0.31 0.06 0.17 -> library_7_get_key
+
+# library_7_get_key
 @sfx key_metal
 @set memory_2 true
-系统: 书后暗格弹开。获得【图书馆旧钥匙】和一根细长黑发。
 @sfx collect
-系统: 你忽然明白：晓语不是消失了，她一直来过这里。
-系统: 书页夹层里没有照片，只有一段被封存的声音重新响起。
-@cg memory_fragment
-@sfx tear_drop
-系统: 记忆碎片：天台、晚风、星空、拥抱。
-苏晓语: 小满，我们约定，7 年后一起去看北极光。
-@clear
-@choice "进入地下室" -> basement_enter
+系统: 发光的书脊后方弹出一把旧钥匙。获得【图书馆地下室钥匙】。
+@choice "进入图书馆地下室" -> library_to_be_continued
+
+# library_to_be_continued
+@set library_key_consumed true
+@endingcard "未完待续" 3.5 Cover
 
