@@ -22,6 +22,7 @@ namespace GalgameFramework
         private Coroutine backgroundFadeCoroutine;
         private Coroutine endingCardCoroutine;
         private Text endingCardText;
+        private Text endingCardSubtitleText;
 
         public void Initialize(GalgameConfig runtimeConfig, GalgameCharacterPresentationConfig characterPresentationConfig = null)
         {
@@ -43,6 +44,11 @@ namespace GalgameFramework
             if (endingCardText != null)
             {
                 endingCardText.gameObject.SetActive(false);
+            }
+
+            if (endingCardSubtitleText != null)
+            {
+                endingCardSubtitleText.gameObject.SetActive(false);
             }
         }
 
@@ -123,17 +129,40 @@ namespace GalgameFramework
                 fadeOverlayImage.transform.SetAsLastSibling();
                 fadeOverlayImage.gameObject.SetActive(true);
                 fadeOverlayImage.raycastTarget = true;
-                SetFadeOverlayAlpha(1f);
+                SetFadeOverlayAlpha(0f);
             }
 
             if (endingCardText != null)
             {
-                endingCardText.text = string.IsNullOrWhiteSpace(text) ? "未完待续" : text;
+                endingCardText.text = string.IsNullOrWhiteSpace(text) ? "第一章目已结束" : text;
                 endingCardText.gameObject.SetActive(true);
             }
 
+            if (endingCardSubtitleText != null)
+            {
+                endingCardSubtitleText.text = "敬请期待";
+                endingCardSubtitleText.gameObject.SetActive(true);
+            }
+
+            SetEndingCardTextAlpha(0f);
+            yield return FadeOverlay(0f, 1f, 0.85f);
+            yield return FadeEndingCardText(0f, 1f, 0.45f);
             yield return new WaitForSeconds(Mathf.Max(0.1f, holdSeconds));
             completed?.Invoke();
+        }
+
+        private IEnumerator FadeEndingCardText(float from, float to, float duration)
+        {
+            var elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                var t = Mathf.Clamp01(elapsed / duration);
+                SetEndingCardTextAlpha(Mathf.Lerp(from, to, t));
+                yield return null;
+            }
+
+            SetEndingCardTextAlpha(to);
         }
 
         private void ApplyBackgroundSprite(Sprite sprite)
@@ -167,35 +196,68 @@ namespace GalgameFramework
 
         private void EnsureEndingCardText()
         {
-            if (endingCardText != null || fadeOverlayImage == null)
+            if (endingCardText != null && endingCardSubtitleText != null || fadeOverlayImage == null)
             {
                 return;
             }
 
-            var textObject = new GameObject("EndingCardText", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text), typeof(Outline));
-            textObject.transform.SetParent(fadeOverlayImage.transform, false);
+            if (endingCardText == null)
+            {
+                var textObject = new GameObject("EndingCardText", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text), typeof(Outline));
+                textObject.transform.SetParent(fadeOverlayImage.transform, false);
 
-            var rect = textObject.GetComponent<RectTransform>();
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
+                var rect = textObject.GetComponent<RectTransform>();
+                rect.anchorMin = new Vector2(0f, 0.50f);
+                rect.anchorMax = new Vector2(1f, 0.62f);
+                rect.offsetMin = Vector2.zero;
+                rect.offsetMax = Vector2.zero;
 
-            endingCardText = textObject.GetComponent<Text>();
-            endingCardText.alignment = TextAnchor.MiddleCenter;
-            endingCardText.color = Color.white;
-            endingCardText.fontSize = 128;
-            endingCardText.resizeTextForBestFit = true;
-            endingCardText.resizeTextMinSize = 72;
-            endingCardText.resizeTextMaxSize = 160;
-            endingCardText.raycastTarget = false;
-            GalgameFontUtility.Apply(endingCardText, GalgameFontRole.Heavy, 1f);
+                endingCardText = textObject.GetComponent<Text>();
+                endingCardText.alignment = TextAnchor.MiddleCenter;
+                endingCardText.color = Color.white;
+                endingCardText.fontSize = 128;
+                endingCardText.resizeTextForBestFit = true;
+                endingCardText.resizeTextMinSize = 72;
+                endingCardText.resizeTextMaxSize = 160;
+                endingCardText.raycastTarget = false;
+                GalgameFontUtility.Apply(endingCardText, GalgameFontRole.Heavy, 1f);
 
-            var outline = textObject.GetComponent<Outline>();
-            outline.effectColor = new Color(0f, 0f, 0f, 0.75f);
-            outline.effectDistance = new Vector2(2f, -2f);
+                var outline = textObject.GetComponent<Outline>();
+                outline.effectColor = new Color(0f, 0f, 0f, 0.75f);
+                outline.effectDistance = new Vector2(2f, -2f);
 
-            endingCardText.gameObject.SetActive(false);
+                endingCardText.gameObject.SetActive(false);
+            }
+
+            if (endingCardSubtitleText == null)
+            {
+                var subtitleObject = new GameObject("EndingCardSubtitleText", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text), typeof(Outline));
+                subtitleObject.transform.SetParent(fadeOverlayImage.transform, false);
+
+                var subtitleRect = subtitleObject.GetComponent<RectTransform>();
+                subtitleRect.anchorMin = new Vector2(0f, 0.40f);
+                subtitleRect.anchorMax = new Vector2(1f, 0.49f);
+                subtitleRect.offsetMin = Vector2.zero;
+                subtitleRect.offsetMax = Vector2.zero;
+
+                endingCardSubtitleText = subtitleObject.GetComponent<Text>();
+                endingCardSubtitleText.alignment = TextAnchor.MiddleCenter;
+                endingCardSubtitleText.color = Color.white;
+                endingCardSubtitleText.fontSize = 56;
+                endingCardSubtitleText.resizeTextForBestFit = true;
+                endingCardSubtitleText.resizeTextMinSize = 32;
+                endingCardSubtitleText.resizeTextMaxSize = 72;
+                endingCardSubtitleText.raycastTarget = false;
+                GalgameFontUtility.Apply(endingCardSubtitleText, GalgameFontRole.Bold, 1f);
+
+                var subtitleOutline = subtitleObject.GetComponent<Outline>();
+                subtitleOutline.effectColor = new Color(0f, 0f, 0f, 0.75f);
+                subtitleOutline.effectDistance = new Vector2(1.5f, -1.5f);
+
+                endingCardSubtitleText.gameObject.SetActive(false);
+            }
+
+            SetEndingCardTextAlpha(0f);
         }
 
         private void SetFadeOverlayAlpha(float alpha)
@@ -211,6 +273,25 @@ namespace GalgameFramework
             color.b = 0f;
             color.a = Mathf.Clamp01(alpha);
             fadeOverlayImage.color = color;
+        }
+
+        private void SetEndingCardTextAlpha(float alpha)
+        {
+            var safeAlpha = Mathf.Clamp01(alpha);
+            SetTextAlpha(endingCardText, safeAlpha);
+            SetTextAlpha(endingCardSubtitleText, safeAlpha);
+        }
+
+        private static void SetTextAlpha(Text text, float alpha)
+        {
+            if (text == null)
+            {
+                return;
+            }
+
+            var color = text.color;
+            color.a = alpha;
+            text.color = color;
         }
 
         public void ShowCg(string resourceKey)
