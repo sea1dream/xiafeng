@@ -523,6 +523,7 @@ MonoBehaviour:
   startSceneName: XiafengDirectorCut
   settingsPanel: {fileID: 0}
   loadHintPanel: {fileID: 0}
+  loadPanelPrefab: {fileID: 8934121829647804160, guid: 20b700bad39449743b998dd9a3fc437c, type: 3}
 --- !u!4 &743474604
 Transform:
   m_ObjectHideFlags: 0

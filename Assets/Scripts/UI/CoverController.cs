@@ -14,6 +14,7 @@ namespace UI
         [SerializeField] private string startSceneName = "XiafengDirectorCut";
         [SerializeField] private GameObject settingsPanel;
         [SerializeField] private GameObject loadHintPanel;
+        [SerializeField] private GalgameSaveLoadView loadPanelPrefab;
 
         private Canvas canvas;
         private Slider soundVolumeSlider;
@@ -178,13 +179,53 @@ namespace UI
 
         private void EnsureCoverLoadView()
         {
-            coverLoadView = GalgameRuntimeUiFactory.EnsureSaveLoadView(coverLoadView, null);
+            if (coverLoadView != null)
+            {
+                BindCoverLoadSlots();
+                return;
+            }
+
+            coverLoadView = FindObjectOfType<GalgameSaveLoadView>(true);
+            if (coverLoadView == null)
+            {
+                coverLoadView = CreateCoverLoadViewFromPrefab();
+            }
+
+            if (coverLoadView == null)
+            {
+                coverLoadView = GalgameRuntimeUiFactory.EnsureSaveLoadView(null, null);
+            }
+
             if (coverLoadView == null)
             {
                 return;
             }
 
+            coverLoadView.Bind(null);
             BindCoverLoadSlots();
+        }
+
+        private GalgameSaveLoadView CreateCoverLoadViewFromPrefab()
+        {
+            if (loadPanelPrefab == null)
+            {
+                return null;
+            }
+
+            if (canvas == null)
+            {
+                canvas = FindObjectOfType<Canvas>();
+            }
+
+            if (canvas == null)
+            {
+                Debug.LogWarning("CoverController cannot create load UI without a Canvas.");
+                return null;
+            }
+
+            var view = Instantiate(loadPanelPrefab, canvas.transform, false);
+            view.name = loadPanelPrefab.name;
+            return view;
         }
 
         private void BindCoverLoadSlots()
