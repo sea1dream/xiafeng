@@ -12,11 +12,24 @@ namespace GalgameFramework
         private GalgameConfig config;
         private string currentBgmKey;
         private Coroutine managedSfxStopCoroutine;
+        private DataManager dataManager;
 
         public void Initialize(GalgameConfig runtimeConfig)
         {
             config = runtimeConfig;
             EnsureSources();
+            BindDataManager();
+        }
+
+        private void OnDestroy()
+        {
+            if (dataManager == null)
+            {
+                return;
+            }
+
+            dataManager.SoundVolumeChanged -= HandleSoundVolumeChanged;
+            dataManager.SfxVolumeChanged -= HandleSfxVolumeChanged;
         }
 
         public void PlayBgm(string resourceKey)
@@ -123,6 +136,55 @@ namespace GalgameFramework
             sfxSource.playOnAwake = false;
             sfxSource.loop = false;
             sfxSource.spatialBlend = 0f;
+
+            ApplyVolumes();
+        }
+
+        private void BindDataManager()
+        {
+            if (dataManager != null)
+            {
+                return;
+            }
+
+            dataManager = DataManager.Instance;
+            dataManager.SoundVolumeChanged += HandleSoundVolumeChanged;
+            dataManager.SfxVolumeChanged += HandleSfxVolumeChanged;
+            ApplyVolumes();
+        }
+
+        private void ApplyVolumes()
+        {
+            if (dataManager == null)
+            {
+                dataManager = DataManager.Instance;
+            }
+
+            if (bgmSource != null)
+            {
+                bgmSource.volume = dataManager.SoundVolume;
+            }
+
+            if (sfxSource != null)
+            {
+                sfxSource.volume = dataManager.SfxVolume;
+            }
+        }
+
+        private void HandleSoundVolumeChanged(float volume)
+        {
+            if (bgmSource != null)
+            {
+                bgmSource.volume = volume;
+            }
+        }
+
+        private void HandleSfxVolumeChanged(float volume)
+        {
+            if (sfxSource != null)
+            {
+                sfxSource.volume = volume;
+            }
         }
 
         private AudioClip LoadClip(string root, string resourceKey)
