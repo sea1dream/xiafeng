@@ -10,6 +10,7 @@ namespace GalgameFramework
         public RectTransform hotspotRoot;
 
         private Action<NovelHotspot> onHotspotSelected;
+        private const float ArrowVisualScale = 0.7f;
 
         public void ShowHotspots(IReadOnlyList<NovelHotspot> hotspots, GalgameRuntimeState state, Action<NovelHotspot> onSelected)
         {
@@ -86,15 +87,50 @@ namespace GalgameFramework
 
             var image = buttonObject.GetComponent<Image>();
             var sprite = LoadHotspotSprite(hotspot.spriteResourcePath);
-            image.sprite = sprite;
-            image.preserveAspect = sprite != null && hotspot.preserveSpriteAspect;
-            image.color = new Color(1f, 1f, 1f, ResolveAlpha(hotspot, buttonAlpha, sprite != null));
+            if (sprite != null && IsArrowSprite(hotspot.spriteResourcePath))
+            {
+                image.sprite = null;
+                image.color = new Color(1f, 1f, 1f, 0f);
+                CreateSpriteVisual(buttonObject.transform, sprite, hotspot.preserveSpriteAspect, ResolveAlpha(hotspot, buttonAlpha, true), ArrowVisualScale);
+            }
+            else
+            {
+                image.sprite = sprite;
+                image.preserveAspect = sprite != null && hotspot.preserveSpriteAspect;
+                image.color = new Color(1f, 1f, 1f, ResolveAlpha(hotspot, buttonAlpha, sprite != null));
+            }
+
             image.raycastTarget = true;
 
             var button = buttonObject.GetComponent<Button>();
             button.transition = Selectable.Transition.None;
             button.onClick.RemoveAllListeners();
             button.onClick.AddListener(() => onHotspotSelected?.Invoke(hotspot));
+        }
+
+        private static void CreateSpriteVisual(Transform parent, Sprite sprite, bool preserveAspect, float alpha, float scale)
+        {
+            var visualObject = new GameObject("HotspotVisual", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            visualObject.transform.SetParent(parent, false);
+
+            var rect = visualObject.GetComponent<RectTransform>();
+            var inset = Mathf.Clamp01((1f - Mathf.Clamp01(scale)) * 0.5f);
+            rect.anchorMin = new Vector2(inset, inset);
+            rect.anchorMax = new Vector2(1f - inset, 1f - inset);
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+
+            var image = visualObject.GetComponent<Image>();
+            image.sprite = sprite;
+            image.preserveAspect = preserveAspect;
+            image.color = new Color(1f, 1f, 1f, Mathf.Clamp01(alpha));
+            image.raycastTarget = false;
+        }
+
+        private static bool IsArrowSprite(string resourcePath)
+        {
+            return !string.IsNullOrWhiteSpace(resourcePath)
+                   && resourcePath.IndexOf("arrow", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         private static float ResolveAlpha(NovelHotspot hotspot, float defaultAlpha, bool hasSprite)
