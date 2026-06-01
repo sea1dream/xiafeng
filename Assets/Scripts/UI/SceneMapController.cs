@@ -29,21 +29,21 @@ namespace UI
         private static readonly Rect MemoryContentRect = NormalizedRect(280f, 158f, 1640f, 923f);
         private static readonly Rect PhoneContentRect = NormalizedRect(612f, 79f, 1210f, 1008f);
         private static readonly Rect MemoryTextContainerRect = NormalizedRect(480f, 270f, 1420f, 760f);
-        private static readonly Rect MemorySchoolPartOneHeaderRect = NormalizedRect(764f, 288f, 984f, 343f);
-        private static readonly Rect MemorySchoolPartTwoHeaderRect = NormalizedRect(539f, 541f, 793f, 601f);
+        private static readonly Rect MemorySchoolPartOneHeaderRect = NormalizedRect(776f, 276f, 996f, 331f);
+        private static readonly Rect MemorySchoolPartTwoHeaderRect = NormalizedRect(539f, 529f, 793f, 589f);
         private static readonly Rect MemoryFamilyHeaderRect = NormalizedRect(1229f, 372f, 1390f, 433f);
 
         private const float MemoryTextBlockRotation = 8f;
 
         private static readonly Rect[] MemorySchoolChapterRects =
         {
-            NormalizedRect(766f, 348f, 993f, 382f),
-            NormalizedRect(766f, 384f, 993f, 418f),
-            NormalizedRect(766f, 420f, 993f, 458f),
-            NormalizedRect(766f, 460f, 993f, 496f),
-            NormalizedRect(539f, 608f, 758f, 642f),
-            NormalizedRect(539f, 644f, 758f, 678f),
-            NormalizedRect(539f, 680f, 758f, 714f)
+            NormalizedRect(778f, 336f, 1005f, 370f),
+            NormalizedRect(778f, 372f, 1005f, 406f),
+            NormalizedRect(778f, 408f, 1005f, 446f),
+            NormalizedRect(778f, 448f, 1005f, 484f),
+            NormalizedRect(539f, 596f, 758f, 630f),
+            NormalizedRect(539f, 632f, 758f, 666f),
+            NormalizedRect(539f, 668f, 758f, 702f)
         };
 
         private static readonly Rect[] MemoryFamilyChapterRects =
@@ -73,7 +73,12 @@ namespace UI
             "第四章 阳台"
         };
 
+        private const int MemoryHeaderFontSize = 22;
+        private const int MemoryChapterFontSize = 19;
+        private const int MemoryFamilyChapterFontSize = 18;
+
         private static readonly Color MemoryChapterUnlockedColor = new Color(0.16f, 0.16f, 0.16f, 1f);
+        private static readonly Color MemoryChapterMutedColor = new Color(0.54f, 0.54f, 0.54f, 0.92f);
         private static readonly Color MemoryChapterLockedColor = new Color(0.54f, 0.54f, 0.54f, 0.92f);
         private static readonly Color MemoryHeaderColor = new Color(0.12f, 0.12f, 0.12f, 1f);
         private static readonly Color MemoryFamilyColor = new Color(0.60f, 0.60f, 0.60f, 0.64f);
@@ -521,7 +526,9 @@ namespace UI
                 }
 
                 var unlocked = i < unlockedCount;
-                entry.text.color = unlocked ? MemoryChapterUnlockedColor : MemoryChapterLockedColor;
+                entry.text.color = unlocked
+                    ? GetSchoolChapterTextColor(i)
+                    : MemoryChapterLockedColor;
                 if (entry.button != null)
                 {
                     entry.button.interactable = unlocked;
@@ -539,7 +546,7 @@ namespace UI
 
         private void CreateMemoryHeader(string objectName, string label, Rect rect)
         {
-            var text = CreateMemoryLabel(objectName, label, rect, 25, MemoryHeaderColor, GalgameFontRole.Heavy);
+            var text = CreateMemoryLabel(objectName, label, rect, MemoryHeaderFontSize, MemoryHeaderColor, GalgameFontRole.Heavy);
             text.alignment = TextAnchor.MiddleLeft;
         }
 
@@ -563,7 +570,7 @@ namespace UI
                 $"{objectName}_Label",
                 label,
                 Rect.MinMaxRect(0f, 0f, 1f, 1f),
-                22,
+                MemoryChapterFontSize,
                 MemoryChapterUnlockedColor,
                 GalgameFontRole.Bold,
                 buttonObject.transform);
@@ -577,7 +584,7 @@ namespace UI
 
         private Text CreateMemoryBlurredLabel(string objectName, string label, Rect rect)
         {
-            var text = CreateMemoryLabel(objectName, label, rect, 21, MemoryFamilyColor, GalgameFontRole.Regular);
+            var text = CreateMemoryLabel(objectName, label, rect, MemoryFamilyChapterFontSize, MemoryFamilyColor, GalgameFontRole.Regular);
             var outline = text.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color(0.85f, 0.85f, 0.85f, 0.25f);
             outline.effectDistance = new Vector2(1.5f, -1.5f);
@@ -613,6 +620,11 @@ namespace UI
             text.raycastTarget = false;
             GalgameFontUtility.Apply(text, fontRole, 1.1f);
             return text;
+        }
+
+        private static Color GetSchoolChapterTextColor(int chapterIndex)
+        {
+            return chapterIndex >= 2 ? MemoryChapterMutedColor : MemoryChapterUnlockedColor;
         }
 
         private static void ApplyContainerRotation(RectTransform rectTransform, float rotationZ)
