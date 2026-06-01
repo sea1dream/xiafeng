@@ -78,7 +78,6 @@ namespace UI
         private const int MemoryFamilyChapterFontSize = 18;
 
         private static readonly Color MemoryChapterUnlockedColor = new Color(0.16f, 0.16f, 0.16f, 1f);
-        private static readonly Color MemoryChapterMutedColor = new Color(0.54f, 0.54f, 0.54f, 0.92f);
         private static readonly Color MemoryChapterLockedColor = new Color(0.54f, 0.54f, 0.54f, 0.92f);
         private static readonly Color MemoryHeaderColor = new Color(0.12f, 0.12f, 0.12f, 1f);
         private static readonly Color MemoryFamilyColor = new Color(0.60f, 0.60f, 0.60f, 0.64f);
@@ -117,7 +116,8 @@ namespace UI
         private Text confirmDialogText;
         private Button confirmYesButton;
         private Button confirmNoButton;
-        [SerializeField, Range(0, 7)] private int unlockedSchoolChapterCount = 7;
+        [SerializeField, Range(0, 7)] private int initialUnlockedSchoolChapterCount = 2;
+        private int unlockedSchoolChapterCount;
         private GameObject memoryChapterRoot;
         private GameObject memoryTextRoot;
         private readonly List<ChapterEntryView> schoolChapterEntries = new List<ChapterEntryView>();
@@ -142,6 +142,7 @@ namespace UI
 
         private void Awake()
         {
+            unlockedSchoolChapterCount = Mathf.Clamp(initialUnlockedSchoolChapterCount, 0, SchoolChapterLabels.Length);
             canvas = FindObjectOfType<Canvas>();
             LoadSprites();
             EnsurePopupUi();
@@ -526,9 +527,7 @@ namespace UI
                 }
 
                 var unlocked = i < unlockedCount;
-                entry.text.color = unlocked
-                    ? GetSchoolChapterTextColor(i)
-                    : MemoryChapterLockedColor;
+                entry.text.color = unlocked ? MemoryChapterUnlockedColor : MemoryChapterLockedColor;
                 if (entry.button != null)
                 {
                     entry.button.interactable = unlocked;
@@ -620,11 +619,6 @@ namespace UI
             text.raycastTarget = false;
             GalgameFontUtility.Apply(text, fontRole, 1.1f);
             return text;
-        }
-
-        private static Color GetSchoolChapterTextColor(int chapterIndex)
-        {
-            return chapterIndex >= 2 ? MemoryChapterMutedColor : MemoryChapterUnlockedColor;
         }
 
         private static void ApplyContainerRotation(RectTransform rectTransform, float rotationZ)
