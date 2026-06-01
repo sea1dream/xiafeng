@@ -47,4 +47,21 @@ namespace GalgameFramework
             return Path.Combine(Application.persistentDataPath, string.Format(SaveFileName, safeSlot));
         }
     }
+
+    public static class GalgamePendingLoadRequest
+    {
+        private static int pendingSlot = -1;
+
+        public static void RequestLoadSlot(int slot)
+        {
+            pendingSlot = Mathf.Max(0, slot);
+        }
+
+        public static bool TryConsumeLoadSlot(out int slot)
+        {
+            slot = pendingSlot;
+            pendingSlot = -1;
+            return slot >= 0;
+        }
+    }
 }

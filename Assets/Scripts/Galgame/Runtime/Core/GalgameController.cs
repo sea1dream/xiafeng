@@ -77,6 +77,14 @@ namespace GalgameFramework
 
         private void Start()
         {
+            if (GalgamePendingLoadRequest.TryConsumeLoadSlot(out var pendingLoadSlot)
+                && saveService != null
+                && saveService.HasSave(pendingLoadSlot))
+            {
+                LoadFromSlot(pendingLoadSlot);
+                return;
+            }
+
             RestartStory();
         }
 

@@ -21,6 +21,8 @@ namespace UI
         private Text soundVolumeValueText;
         private Text sfxVolumeValueText;
         private DataManager dataManager;
+        private GalgameSaveLoadView coverLoadView;
+        private GalgameSaveService coverSaveService;
 
         private readonly Color panelColor = new Color(0.13f, 0.10f, 0.09f, 0.94f);
         private readonly Color borderColor = new Color(0.78f, 0.58f, 0.40f, 0.95f);
@@ -48,12 +50,80 @@ namespace UI
 
         public void OpenLoadPanel()
         {
+            EnsureCoverLoadView();
+            if (coverLoadView != null)
+            {
+                coverLoadView.OpenLoad();
+                RefreshCoverLoadSlots();
+                return;
+            }
+
             if (loadHintPanel != null) loadHintPanel.SetActive(true);
         }
 
         public void CloseLoadPanel()
         {
+            if (coverLoadView != null)
+            {
+                coverLoadView.Hide();
+            }
+
             if (loadHintPanel != null) loadHintPanel.SetActive(false);
+        }
+
+        public void ShowLoadPanel()
+        {
+            OpenLoadPanel();
+        }
+
+        public void LoadSaveSlotNumber(int slotNumber)
+        {
+            LoadSaveSlot(slotNumber - 1);
+        }
+
+        public void LoadSaveSlot1()
+        {
+            LoadSaveSlot(0);
+        }
+
+        public void LoadSaveSlot2()
+        {
+            LoadSaveSlot(1);
+        }
+
+        public void LoadSaveSlot3()
+        {
+            LoadSaveSlot(2);
+        }
+
+        public void LoadSaveSlot4()
+        {
+            LoadSaveSlot(3);
+        }
+
+        public void LoadSaveSlot5()
+        {
+            LoadSaveSlot(4);
+        }
+
+        public void LoadSaveSlot(int slot)
+        {
+            var safeSlot = Mathf.Max(0, slot);
+            var saveReader = EnsureCoverSaveService();
+            if (saveReader == null || !saveReader.HasSave(safeSlot))
+            {
+                RefreshCoverLoadSlots();
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(startSceneName))
+            {
+                Debug.LogWarning("CoverController cannot load a save because startSceneName is empty.");
+                return;
+            }
+
+            GalgamePendingLoadRequest.RequestLoadSlot(safeSlot);
+            SceneManager.LoadScene(startSceneName);
         }
 
         public void OpenSettings()
@@ -104,6 +174,117 @@ namespace UI
             }
 
             return dataManager;
+        }
+
+        private void EnsureCoverLoadView()
+        {
+            coverLoadView = GalgameRuntimeUiFactory.EnsureSaveLoadView(coverLoadView, null);
+            if (coverLoadView == null)
+            {
+                return;
+            }
+
+            BindCoverLoadSlots();
+        }
+
+        private void BindCoverLoadSlots()
+        {
+            if (coverLoadView == null || coverLoadView.slotButtons == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < coverLoadView.slotButtons.Length; i++)
+            {
+                var slot = i;
+                var button = coverLoadView.slotButtons[i];
+                if (button == null)
+                {
+                    continue;
+                }
+
+                button.onClick.RemoveAllListeners();
+                button.onClick.AddListener(() => LoadSaveSlot(slot));
+            }
+        }
+
+        private void RefreshCoverLoadSlots()
+        {
+            if (coverLoadView == null || coverLoadView.slotButtons == null)
+            {
+                return;
+            }
+
+            var saveReader = EnsureCoverSaveService();
+            for (var i = 0; i < coverLoadView.slotButtons.Length; i++)
+            {
+                var hasSave = saveReader != null && saveReader.HasSave(i);
+                var button = coverLoadView.slotButtons[i];
+                if (button != null)
+                {
+                    button.interactable = hasSave;
+                }
+
+                if (coverLoadView.slotTexts != null && i < coverLoadView.slotTexts.Length && coverLoadView.slotTexts[i] != null)
+                {
+                    var state = GetCoverSaveSlotSummary(saveReader, i);
+                    var action = hasSave ? "点击读取" : "不可读取";
+                    coverLoadView.slotTexts[i].text = $"存档 {i + 1}\n{state}\n{action}";
+                }
+
+                if (coverLoadView.slotThumbnailImages != null && i < coverLoadView.slotThumbnailImages.Length && coverLoadView.slotThumbnailImages[i] != null)
+                {
+                    ApplyCoverSaveThumbnail(coverLoadView.slotThumbnailImages[i], LoadCoverSaveSlotThumbnail(saveReader, i));
+                }
+            }
+        }
+
+        private GalgameSaveService EnsureCoverSaveService()
+        {
+            if (coverSaveService == null)
+            {
+                coverSaveService = GetComponent<GalgameSaveService>();
+            }
+
+            if (coverSaveService == null)
+            {
+                coverSaveService = gameObject.AddComponent<GalgameSaveService>();
+            }
+
+            return coverSaveService;
+        }
+
+        private static string GetCoverSaveSlotSummary(GalgameSaveService saveReader, int slot)
+        {
+            if (saveReader == null || !saveReader.HasSave(slot) || !saveReader.TryLoad(slot, out var data))
+            {
+                return "空存档";
+            }
+
+            return string.IsNullOrWhiteSpace(data.savedAt) ? "已有存档" : data.savedAt;
+        }
+
+        private static Sprite LoadCoverSaveSlotThumbnail(GalgameSaveService saveReader, int slot)
+        {
+            if (saveReader == null || !saveReader.HasSave(slot) || !saveReader.TryLoad(slot, out var data))
+            {
+                return null;
+            }
+
+            var path = GalgameSaveDataFactory.ResolveThumbnailResourcePath(data);
+            return string.IsNullOrWhiteSpace(path) ? null : Resources.Load<Sprite>(path);
+        }
+
+        private static void ApplyCoverSaveThumbnail(Image thumbnail, Sprite sprite)
+        {
+            if (thumbnail == null)
+            {
+                return;
+            }
+
+            thumbnail.sprite = sprite;
+            thumbnail.color = sprite == null ? new Color(1f, 0.96f, 0.86f, 0.16f) : Color.white;
+            thumbnail.preserveAspect = true;
         }
 
         private void EnsureSettingsPanel()
