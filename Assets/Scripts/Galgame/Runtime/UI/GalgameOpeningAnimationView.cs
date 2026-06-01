@@ -40,7 +40,7 @@ namespace GalgameFramework
 
         private static readonly Dictionary<string, string> LayerDialogueTexts = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            { "text1", "\u6653\u96e8\uff01" },
+            { "text1", "\u6653\u8bed\uff01" },
             { "text2", "\u5c0f\u5fc3\uff01" },
             { "text3", "\uff1f\uff01" },
             { "text4", "\u5c0f\u6ee1\uff01" }
