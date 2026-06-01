@@ -28,31 +28,30 @@ namespace UI
         private static readonly Rect CollectibleDetailContentRect = NormalizedRect(575f, 160f, 1405f, 845f);
         private static readonly Rect MemoryContentRect = NormalizedRect(280f, 158f, 1640f, 923f);
         private static readonly Rect PhoneContentRect = NormalizedRect(612f, 79f, 1210f, 1008f);
-        private static readonly Rect MemorySchoolPartOneHeaderRect = NormalizedRect(752f, 298f, 972f, 353f);
-        private static readonly Rect MemorySchoolPartTwoHeaderRect = NormalizedRect(506f, 565f, 760f, 625f);
-        private static readonly Rect MemoryFamilyHeaderRect = NormalizedRect(1203f, 348f, 1364f, 409f);
+        private static readonly Rect MemoryTextContainerRect = NormalizedRect(480f, 270f, 1420f, 760f);
+        private static readonly Rect MemorySchoolPartOneHeaderRect = NormalizedRect(764f, 288f, 984f, 343f);
+        private static readonly Rect MemorySchoolPartTwoHeaderRect = NormalizedRect(539f, 541f, 793f, 601f);
+        private static readonly Rect MemoryFamilyHeaderRect = NormalizedRect(1229f, 372f, 1390f, 433f);
 
-        private const float MemorySchoolPartOneRotation = 3.6f;
-        private const float MemorySchoolPartTwoRotation = 3.6f;
-        private const float MemoryFamilyRotation = 4.8f;
+        private const float MemoryTextBlockRotation = 8f;
 
         private static readonly Rect[] MemorySchoolChapterRects =
         {
-            NormalizedRect(754f, 358f, 981f, 392f),
-            NormalizedRect(752f, 394f, 979f, 428f),
-            NormalizedRect(750f, 430f, 977f, 468f),
-            NormalizedRect(748f, 470f, 975f, 506f),
-            NormalizedRect(506f, 632f, 725f, 666f),
-            NormalizedRect(504f, 668f, 723f, 702f),
-            NormalizedRect(502f, 704f, 721f, 738f)
+            NormalizedRect(766f, 348f, 993f, 382f),
+            NormalizedRect(766f, 384f, 993f, 418f),
+            NormalizedRect(766f, 420f, 993f, 458f),
+            NormalizedRect(766f, 460f, 993f, 496f),
+            NormalizedRect(539f, 608f, 758f, 642f),
+            NormalizedRect(539f, 644f, 758f, 678f),
+            NormalizedRect(539f, 680f, 758f, 714f)
         };
 
         private static readonly Rect[] MemoryFamilyChapterRects =
         {
-            NormalizedRect(1203f, 425f, 1364f, 459f),
-            NormalizedRect(1203f, 461f, 1364f, 495f),
-            NormalizedRect(1203f, 497f, 1364f, 531f),
-            NormalizedRect(1203f, 533f, 1364f, 567f)
+            NormalizedRect(1229f, 437f, 1390f, 471f),
+            NormalizedRect(1229f, 473f, 1390f, 507f),
+            NormalizedRect(1229f, 509f, 1390f, 543f),
+            NormalizedRect(1229f, 545f, 1390f, 579f)
         };
 
         private static readonly string[] SchoolChapterLabels =
@@ -115,6 +114,7 @@ namespace UI
         private Button confirmNoButton;
         [SerializeField, Range(0, 7)] private int unlockedSchoolChapterCount = 7;
         private GameObject memoryChapterRoot;
+        private GameObject memoryTextRoot;
         private readonly List<ChapterEntryView> schoolChapterEntries = new List<ChapterEntryView>();
         private readonly List<Text> familyChapterTexts = new List<Text>();
         private readonly Image[] collectionSlotImages = new Image[CollectionSlotRects.Length];
@@ -450,9 +450,14 @@ namespace UI
             memoryChapterRoot = CreateUiObject("MemoryChapterOverlay", popupRoot.transform);
             memoryChapterRoot.SetActive(false);
 
-            CreateMemoryHeader("SchoolPartOneHeader", "学校篇章（一）", MemorySchoolPartOneHeaderRect, MemorySchoolPartOneRotation);
-            CreateMemoryHeader("SchoolPartTwoHeader", "学校篇章（二）", MemorySchoolPartTwoHeaderRect, MemorySchoolPartTwoRotation);
-            CreateMemoryHeader("FamilyHeader", "家庭篇章", MemoryFamilyHeaderRect, MemoryFamilyRotation);
+            memoryTextRoot = CreateUiObject("MemoryTextRoot", memoryChapterRoot.transform);
+            var memoryTextRootRect = memoryTextRoot.GetComponent<RectTransform>();
+            ApplyRect(memoryTextRootRect, MemoryTextContainerRect);
+            ApplyContainerRotation(memoryTextRootRect, MemoryTextBlockRotation);
+
+            CreateMemoryHeader("SchoolPartOneHeader", "学校篇章（一）", MemorySchoolPartOneHeaderRect);
+            CreateMemoryHeader("SchoolPartTwoHeader", "学校篇章（二）", MemorySchoolPartTwoHeaderRect);
+            CreateMemoryHeader("FamilyHeader", "家庭篇章", MemoryFamilyHeaderRect);
 
             Action[] schoolCallbacks =
             {
@@ -471,8 +476,7 @@ namespace UI
                     $"SchoolChapter_{i + 1}",
                     SchoolChapterLabels[i],
                     MemorySchoolChapterRects[i],
-                    schoolCallbacks[i],
-                    i < 4 ? MemorySchoolPartOneRotation : MemorySchoolPartTwoRotation));
+                    schoolCallbacks[i]));
             }
 
             for (var i = 0; i < FamilyChapterLabels.Length && i < MemoryFamilyChapterRects.Length; i++)
@@ -480,8 +484,7 @@ namespace UI
                 familyChapterTexts.Add(CreateMemoryBlurredLabel(
                     $"FamilyChapter_{i + 1}",
                     FamilyChapterLabels[i],
-                    MemoryFamilyChapterRects[i],
-                    MemoryFamilyRotation));
+                    MemoryFamilyChapterRects[i]));
             }
         }
 
@@ -534,17 +537,16 @@ namespace UI
             }
         }
 
-        private void CreateMemoryHeader(string objectName, string label, Rect rect, float rotationZ)
+        private void CreateMemoryHeader(string objectName, string label, Rect rect)
         {
-            var text = CreateMemoryLabel(objectName, label, rect, 25, MemoryHeaderColor, GalgameFontRole.Heavy, rotationZ);
+            var text = CreateMemoryLabel(objectName, label, rect, 25, MemoryHeaderColor, GalgameFontRole.Heavy);
             text.alignment = TextAnchor.MiddleLeft;
         }
 
-        private ChapterEntryView CreateMemoryChapterButton(string objectName, string label, Rect rect, Action onClick, float rotationZ)
+        private ChapterEntryView CreateMemoryChapterButton(string objectName, string label, Rect rect, Action onClick)
         {
-            var buttonObject = CreateUiObject(objectName, memoryChapterRoot.transform);
-            ApplyRect(buttonObject.GetComponent<RectTransform>(), rect);
-            ApplyRotation(buttonObject.GetComponent<RectTransform>(), rotationZ);
+            var buttonObject = CreateUiObject(objectName, memoryTextRoot.transform);
+            ApplyRect(buttonObject.GetComponent<RectTransform>(), ToMemoryTextContainerRect(rect));
 
             var image = buttonObject.AddComponent<Image>();
             image.color = new Color(1f, 1f, 1f, 0.001f);
@@ -564,7 +566,6 @@ namespace UI
                 22,
                 MemoryChapterUnlockedColor,
                 GalgameFontRole.Bold,
-                0f,
                 buttonObject.transform);
 
             return new ChapterEntryView
@@ -574,9 +575,9 @@ namespace UI
             };
         }
 
-        private Text CreateMemoryBlurredLabel(string objectName, string label, Rect rect, float rotationZ)
+        private Text CreateMemoryBlurredLabel(string objectName, string label, Rect rect)
         {
-            var text = CreateMemoryLabel(objectName, label, rect, 21, MemoryFamilyColor, GalgameFontRole.Regular, rotationZ);
+            var text = CreateMemoryLabel(objectName, label, rect, 21, MemoryFamilyColor, GalgameFontRole.Regular);
             var outline = text.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color(0.85f, 0.85f, 0.85f, 0.25f);
             outline.effectDistance = new Vector2(1.5f, -1.5f);
@@ -594,15 +595,13 @@ namespace UI
             int fontSize,
             Color color,
             GalgameFontRole fontRole,
-            float rotationZ = 0f,
             Transform parentOverride = null)
         {
-            var parent = parentOverride != null ? parentOverride : memoryChapterRoot.transform;
+            var parent = parentOverride != null ? parentOverride : memoryTextRoot.transform;
             var textObject = CreateUiObject(objectName, parent);
             var textRect = textObject.GetComponent<RectTransform>();
-            ApplyRect(textRect, rect);
+            ApplyRect(textRect, parentOverride == null ? ToMemoryTextContainerRect(rect) : rect);
             textRect.pivot = new Vector2(0f, 0.5f);
-            ApplyRotation(textRect, rotationZ);
 
             var text = textObject.AddComponent<Text>();
             text.text = label;
@@ -616,14 +615,14 @@ namespace UI
             return text;
         }
 
-        private static void ApplyRotation(RectTransform rectTransform, float rotationZ)
+        private static void ApplyContainerRotation(RectTransform rectTransform, float rotationZ)
         {
             if (rectTransform == null)
             {
                 return;
             }
 
-            rectTransform.pivot = new Vector2(0f, 0.5f);
+            rectTransform.pivot = new Vector2(0.5f, 0.5f);
             rectTransform.localRotation = Quaternion.Euler(0f, 0f, rotationZ);
         }
 
@@ -829,6 +828,15 @@ namespace UI
             rectTransform.anchorMax = new Vector2(normalizedRect.xMax, normalizedRect.yMax);
             rectTransform.offsetMin = Vector2.zero;
             rectTransform.offsetMax = Vector2.zero;
+        }
+
+        private static Rect ToMemoryTextContainerRect(Rect normalizedRect)
+        {
+            return Rect.MinMaxRect(
+                Mathf.InverseLerp(MemoryTextContainerRect.xMin, MemoryTextContainerRect.xMax, normalizedRect.xMin),
+                Mathf.InverseLerp(MemoryTextContainerRect.yMin, MemoryTextContainerRect.yMax, normalizedRect.yMin),
+                Mathf.InverseLerp(MemoryTextContainerRect.xMin, MemoryTextContainerRect.xMax, normalizedRect.xMax),
+                Mathf.InverseLerp(MemoryTextContainerRect.yMin, MemoryTextContainerRect.yMax, normalizedRect.yMax));
         }
 
         private static Rect NormalizedRect(float left, float top, float right, float bottom)
