@@ -1,54 +1,53 @@
-# Unity 2022 Galgame Framework
+# 夏风里的我们
 
-这是一个面向 Unity 2022 的轻量 Galgame / 视觉小说框架。当前仓库已经按 Unity 项目结构放好 `Assets`、`Packages`、`ProjectSettings`，你可以直接用 Unity Hub 打开这个文件夹。
+校园悬疑视觉小说与点击探索游戏。使用 **Unity 6000.6.11f1** 打开项目。
 
-## 快速开始
+## 运行
 
-1. 用 Unity 2022 打开当前文件夹。
-2. 等待 Unity 编译脚本。
-3. 点击顶部菜单 `Galgame/Create Starter Scene`。
-4. 打开生成的 `Assets/Scenes/GalgameStarter.unity`。
-5. 点击 Play，运行示例剧情。
+1. 等待 Unity 完成脚本编译与资源导入。
+2. 打开 `Assets/Scenes/Cover.unity`，点击 Play。
+3. 选择开始新旅程，或用“继续上次的旅程”恢复自动进度。
 
-## 运行《夏风里的我们》
+Build Settings 中依次保留 `Cover`、`Decryption`、`XiafengDirectorCut` 三个场景。已有场景可以直接运行，无需重新执行场景生成工具。
 
-策划案位于 `Assets/Docs`，美术原素材位于 `Assets/Arts`。当前已经把可运行的 PNG/JPG 素材复制并映射到 `Assets/Resources/Galgame`。
+## 当前可玩流程
 
-1. 用 Unity 2022 打开当前文件夹。
-2. 等待脚本编译和资源导入完成。
-3. 点击顶部菜单 `Galgame/Create Xiafeng Full Scene`。
-4. 打开生成的 `Assets/Scenes/XiafengMemory.unity`。
-5. 点击 Play，运行《夏风里的我们》完整演示流程。
+序章 → 教室 → 图书馆 → 地下室 → 操场 → 小卖部 → 走廊 → 校门口。七章主线与两个结局均已接入。各章结束后可以继续前进，或回到校园手记。
 
-完整脚本在：
+- 地图根据已完成章节逐步解锁新章节，已解锁地点可以重访。
+- 从“手记 / 菜单”临时回地图时，“继续刚才的调查”会恢复原先的对白、热点、输入节点或小游戏。小游戏中菜单位于右上角。
+- 菜单独立于对话框，调查、密码输入和小游戏中仍可存读档。打开菜单暂停故事与解谜操作，关闭后恢复；Escape 也可开关菜单。
+- 封面、剧情和地图共用音乐音量；音效独立调节。声音设置会保留到下次启动。
+- 地下室的六盏记忆灯和走廊的九宫格照片已替换为可视化小游戏，完成后直接接回剧情。
 
-```text
-Assets/Resources/Galgame/Scripts/xiafeng_full.txt
-```
+## 可视化解谜
 
-素材识别和运行时 key 映射在：
+- **记忆灯阵**：阅读铁盒刻字，按共同经历的先后点击六块灯牌。点亮后显示顺序和对应回忆；点错会提示下一段经历，保留已经点亮的灯。可以退回一步或重新开始。
+- **九宫格时间线**：点击一张照片阅读背面的线索，再点另一张交换位置，再点自己取消选择。按从左到右、从上到下排列九段往事。检查按钮标记尚未归位的照片，提示逐步揭示事件之间的关系，也可以撤销上一次交换。
+- 两个小游戏均无倒计时，完成后由玩家点击“收好记忆，继续”。灯阵进度、照片顺序、选中的照片、提示级别和可撤销的排列随手记保存；往返地图、返回封面再继续都能恢复。
+- 第一阶段存档仍可使用：原灯阵和九宫格输入节点的标签与命令偏移保留，读入后进入对应小游戏。
 
-```text
-Assets/Resources/Galgame/Config/XiafengAssetMap.txt
-```
+## 剧情与素材
 
-## 目录结构
+运行入口：`Assets/Resources/Galgame/Scripts/xiafeng_director_cut.txt`。
 
-```text
-Assets/
-  Resources/Galgame/
-    Scripts/demo.txt          # 示例剧情脚本
-    Config/                   # 框架配置资源
-  Scenes/                     # 生成的启动场景会放在这里
-  Scripts/Galgame/
-    Runtime/Core/             # 剧情解析、运行器、状态
-    Runtime/Data/             # 配置
-    Runtime/Save/             # 存档
-    Runtime/Stage/            # 背景、立绘、CG 显示
-    Runtime/UI/               # 对白、选项、快捷菜单
-    Runtime/Audio/            # BGM/SFX
-    Editor/                   # 一键生成场景工具
-```
+分章文本位于 `Assets/Resources/Galgame/Scripts/Chapters`。入口使用 `@include` 合并章节。每章完成时设置 `chapter_N_complete = true`，地图按连续完成进度解锁下一章。公共返回节点为 `chapter_return_map`。
+
+美术原素材在 `Assets/Arts`，游戏运行素材在 `Assets/Resources/Galgame`。第二阶段重绘了与原素材画风一致的地下档案室与秋千操场背景，补充铁盒近景与走廊公告栏专属解谜舞台、六枚手绘物件灯牌图标与九张互不重复的往事照片，并深度润色第二至第七章主线剧情、心理描写与双结局演出。故事统一为十二岁相遇、约定十九岁看极光、十七岁记忆代偿、五年后二十二岁重逢；地下室留下胶囊封签，校门完成开封。新增美术的生成与整改说明记录在 `Docs/phase-two-art.txt`。
+
+配置文件包括 `CharacterPortraitConfig.json`、`HotspotConfig.json`、`CollectionConfig.json` 和 `DialogueUiConfig.json`。资源路径不包含扩展名。
+
+## 代码入口
+
+| 模块 | 文件 / 目录 |
+| --- | --- |
+| 剧情解析与执行 | `Assets/Scripts/Galgame/Runtime/Core` |
+| 章节解锁、跨场景快照 | `GalgameChapterCatalog.cs`、`GalgameSession.cs` |
+| 独立菜单、声音设置 | `GalgameSessionMenu.cs` |
+| 可视化解谜、进度模型与图标 | `Assets/Scripts/Galgame/Runtime/Puzzles` |
+| 存档与恢复 | `Runtime/Save`、`GalgameSaveLoadView.cs` |
+| 地图交互与收藏 | `Assets/Scripts/UI/SceneMapController.cs` |
+| 全局音量 | `DataManager.cs`、`GalgameAudioService.cs`、`GalgameSceneMusic.cs` |
 
 ## 剧情脚本语法
 
@@ -92,6 +91,8 @@ Assets/
 @set key value                  设置变量
 @if key == value -> label        条件跳转
 @wait 1.0                       等待秒数
+@puzzle lamps basement_unlock    打开记忆灯阵，完成后跳转
+@puzzle timeline corridor_unlock 打开九宫格时间线，完成后跳转
 @jump label                     无条件跳转
 @end                            结束
 ```
@@ -126,18 +127,22 @@ Assets/Resources/Galgame/Characters/xiaoyu_smile.png
 
 ## 存档
 
-快捷菜单默认提供：
+五个手动栏位与自动进度独立保存，文件位于 `Application.persistentDataPath`：
 
-- `Save`：保存到快速槽 0
-- `Load`：读取快速槽 0
-- `Restart`：重开剧情
+- `galgame_save_slot_0.json` 至 `galgame_save_slot_4.json`：手动存档。
+- `galgame_autosave.json`：切换场景、返回封面和应用暂停时的自动进度。
+- `.bak`：替换已有存档前保留的上一份文件。
 
-存档写入 `Application.persistentDataPath` 下的 JSON 文件，内容包含当前脚本位置、变量、背景、CG、立绘状态和已解锁 CG。
+存档包含场景、剧本路径、剧情标签与偏移、变量、角色、背景、音乐、目标和收藏标记。地图存档会直接回到地图，并保留临时离开的调查位置。重新开始只更新自动进度，手动栏位仍然保留。
 
-## 下一步扩展建议
+新增存档采用版本 2。此前导演剪辑版只有命令序号的存档，会用 `LegacyDirectorCutAnchors.json` 映射回原节点的标签；可能重播该节点内的少量内容，避免因新增剧情而跳到错误位置。
 
-1. 加入 TextMeshPro，替换当前内置 `UnityEngine.UI.Text`。
-2. 加入历史回看 UI，读取 `GalgameRuntimeState.History`。
-3. 把 `Resources` 替换成 Addressables，适合素材量较大的正式项目。
-4. 增加设置面板：文字速度、BGM 音量、SFX 音量、自动播放速度。
-5. 增加章节选择、CG 鉴赏、路线图和多语言 CSV。
+## 回归验证
+
+Unity 菜单 `Galgame/Verify Full Story` 会在独立的临时存档目录中运行场景测试，结束后恢复原音量并退出 Play Mode。结果写入临时目录中的 `verification.txt`，同时保存关键画面。也可以通过命令行调用 `GalgameFramework.Editor.GalgameIntegrationProbe.RunBatch`，环境变量 `XIAFENG_VERIFICATION_OUTPUT` 指定报告目录；设置 `XIAFENG_EXIT_AFTER_VERIFICATION=1` 可在报告完成后退出测试用 Unity 进程。
+
+验证覆盖剧情标签与资源、探索存读档、读档取消旧等待、地图收藏、封面跨场景读档、自动继续、全场景静音、章节解锁、小游戏的错误操作与撤销、实际指针命中、暂停隔离、中途存读档与跨场景恢复、第一阶段输入节点存档、1024×768 布局，以及七章主线和两个结局。
+
+单独查看小游戏可使用 `Galgame/Preview Memory Lamps` 与 `Galgame/Preview Photo Timeline`，预览也使用隔离的存档目录。
+
+测试入口仅在 Unity Editor 中编译，不进入 Player。

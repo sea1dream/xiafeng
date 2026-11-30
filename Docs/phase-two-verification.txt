@@ -1,0 +1,107 @@
+夏风里的我们 · 第二阶段视觉整改与缺陷修复验证记录
+日期：2026-11-30
+环境：Windows，Unity 6000.6.11f1，真实场景 Play Mode（1920×1080 与 1024×768）
+结果：80 项检查全部通过（ExitCode 0）；运行日志无 C# 编译警告/错误或运行时异常。
+
+修复与整改范围：
+1. 代码与玩法修复：
+   - 修复第五章小卖部 5 位密码 12717 与 @input_inline 4 位字符上限冲突导致的实机主线卡死（05_Shop.txt 改为面板输入，GalgameInputView 自动回退保护，测试改为真实 InputField 输入与提交）。
+   - 修复暂停菜单打开期间选择/热点/密码输入回调未校验 sessionPaused 的键盘透传隐患，暂停时主动失焦 InputField。
+   - 存档读取增加 .bak 备份损坏自动回退恢复；读档命令偏移限制在所属标签块内；道具栏变更即时同步会话快照；浮点解析与数值变量比较统一使用 InvariantCulture；开场动画静态缓存增加 Domain Reload 清理。
+   - 5 首大型 BGM (.wav) 改为 Streaming 流式加载（quality 0.7），贴图自动导入上限调整为 2048，降低运行时内存峰值。
+2. 美术风格统一（响应 Docs/GEMINI_ART_REWORK_BRIEF.md）：
+   - 以原项目实图作为直接参考重绘地下室档案室与操场背景，统一深棕细线稿与暖金赛璐璐画风。
+   - 为记忆灯阵与九宫格分别制作铁盒近景舞台（lamps_box_stage）与走廊公告栏舞台（timeline_board_stage），彻底消除走廊小游戏误用档案室底图问题。
+   - 替换 6 枚程序几何线描灯牌为手绘物件图标（lamp_icon_0~5），新增 2 张独立故事照片使九宫格 9 张照片完全不重复。
+   - 统一手记菜单、存档界面、校园手记卡片与密码输入弹窗为暖米白手帐 + 深棕线框 + 杏桃/陶红点缀的视觉体系。
+3. 剧情润色与工程清理：
+   - 补强第二至第七章主线演出、心理独白、伏笔回收与情感高潮（启用 watchman_surprised、watchman_smile、xiaoman_afraid、xiaoyu_surprised 及 tear_drop 音效），严格保留全部章节标签、第一阶段旧存档偏移（basement_input+1 / corridor_input+1）与 LegacyDirectorCutAnchors 兼容。
+   - 清理 6 个未使用的 Unity 包（Ads / AI Navigation / Analytics / Multiplayer Center / Recorder / XR Legacy Input Helpers）及其 10 个孤立传递依赖，移除未引用运行素材与备份文件（24 项删减资产 GUID 零失效引用），并将 .idea 与 Recordings 移出版本跟踪。
+   - 后续静态完整性校验：873 展开脚本行、755 条命令、116 个标签，全部跳转/资源/偏移/配置引用 0 错误；全工程 .meta 1:1 完整。
+
+实机截图存档：Docs/rework/（覆盖灯阵默认/进行中/完成/4:3、九宫格默认/选中/检查标错/完成/4:3、存档界面、第五章密码输入、地下室与操场剧情实机画面）
+复跑入口：Unity 菜单 Galgame/Verify Full Story
+
+逐项结果（80/80 PASS）：
+every script jump resolves
+every chapter has a script entry
+every story image and audio reference loads in Unity
+puzzle photographs, icons, stages, and regenerated backgrounds load distinctly
+legacy ordinal save migrates to a valid label
+lamp prefix deserializes
+invalid lamp progress recovers safely
+wrong first lamp cannot advance
+same lamp cannot count twice
+six correct memories solve the lamp model
+undo reopens a completed lamp puzzle
+invalid photo layout recovers to a complete unsolved board
+out-of-range photo swaps do not corrupt the board
+chronological photo order is accepted
+a swapped pair is detected by the timeline model
+new game reaches classroom exploration
+exploration menu saves while dialogue is hidden and time is paused
+manual save stores a stable exploration anchor
+closing save menu resumes time
+manual load restores the exact hotspot group
+loading during a wait cancels its stale continuation
+corrupted primary save recovers automatically from .bak backup
+chapter 5 five-digit password input is not truncated by inline 4-char limit
+pause menu blocks password submission while paused
+lamp puzzle uses the dedicated keepsake box stage backdrop
+all six hand-drawn lamp emblem sprites and captions render visibly
+all six lamp cards receive pointer hits at their visible centers
+lamp puzzle replaces dialogue with a saveable interactive board
+wrong lamp UI click keeps the board at its current step
+a wrong later lamp preserves the correct prefix
+duplicate lamp UI click cannot duplicate progress
+lamp undo button restores the previous step
+lamp reset button resets the board
+unfinished lamps cannot bypass the puzzle
+save menu intercepts pointer hits above the puzzle
+the pause menu blocks puzzle input
+lamp manual save anchors to the visual puzzle
+lamp manual load restores lit lamps and hint state
+lamp board and controls remain reachable at 1024 x 768
+map roundtrip restores the unfinished lamp board
+puzzle feedback obeys the shared effects mute
+lamp UI unlocks continuation only after all six memories
+completed lamps remain ready to continue after a load
+lamp completion resumes the basement reveal once
+stale puzzle completion cannot advance a second time
+timeline puzzle uses the dedicated corridor bulletin board backdrop
+all nine timeline photographs display distinct sprites
+all nine photograph cards receive pointer hits at their visible centers
+timeline opens as nine shuffled photo buttons
+incorrect timeline check cannot advance the story
+two photo clicks swap cards without losing any photograph
+timeline undo restores the previous arrangement
+timeline load preserves arrangement and selected photograph
+restored selection completes the intended swap
+timeline offers progressive clues without silently solving
+nine-photo board and confirmation remain reachable at 1024 x 768
+title auto-continue restores an unfinished photo puzzle
+loading an older exploration save closes the puzzle cleanly
+all nine photos can be assembled through the UI
+timeline completion resumes the corridor reveal
+loading an earlier save rolls back later puzzle progress
+phase-one input save opens the visual puzzle at basement_input
+phase-one input save opens the visual puzzle at corridor_input
+map preserves a suspended investigation
+map collectible enters the shared snapshot
+map manual save records its destination scene
+map music obeys mute
+title music obeys the same mute setting
+title exposes automatic continuation
+title manual load restores map and collectible
+restored collectible appears in the map model
+automatic continuation can be read
+automatic continuation returns to the saved map scene
+continue investigation resumes at the original hotspot
+story music inherits mute after scene changes
+first two chapters unlock the basement
+unearned chapters cannot be entered
+map launches the newly unlocked basement
+all seven chapters and true ending return to map
+revisiting final chapter preserves both endings
+
+PASS

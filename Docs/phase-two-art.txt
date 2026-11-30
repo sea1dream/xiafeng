@@ -1,0 +1,55 @@
+夏风里的我们 · 第二阶段美术整改与素材来源记录（Gemini 视觉统一版）
+更新日期：2026-11-30
+
+一、风格参考原图（实际作为视觉参考输入）
+1. 校园环境与线条/光影基准：
+   - Assets/Arts/Frames/教室.png
+   - Assets/Arts/Frames/走廊.jpg
+   - Assets/Resources/Galgame/Backgrounds/library_entrance.jpg
+   - Assets/Resources/Galgame/Backgrounds/school_gate.png
+   - Assets/Resources/Galgame/Backgrounds/infirmary.jpg
+2. 桌面手记、纸张、胶带与物件线描基准：
+   - Assets/Arts/Frames/MainUI/游戏界面（日）.jpg
+   - Assets/Resources/Galgame/UI/Decryption/memory_popup.jpg
+   - Assets/Resources/Galgame/UI/save_screen.jpg
+   - Assets/Resources/Galgame/CG/memory_contract_full.jpg
+
+二、新生成与重绘资源清单（均已由 GalgameTexturePostprocessor 自动导入为 Sprite）
+
+1. 地下室档案室背景（重绘以对齐原画风）
+   - 路径：Assets/Resources/Galgame/Backgrounds/basement_archive.png (1920x1080)
+   - 参考图：library_entrance.jpg、教室.png、memory_contract_full.jpg
+   - 制作方式：参考原图生成（2D 动漫深棕线稿 + 暖金午后赛璐璐上色），二次编辑去除底部半透明框。
+   - 提示词摘要：16:9 clean dark-brown anime ink lineart, warm golden late-summer cel-shaded basement archive room beneath an old library, honey-wood reading table with closed vintage brass/cream keepsake box, bookshelves with pastel spines, narrow high cellar window with trailing green ivy and diagonal sunlight beams, no people, zero text/UI.
+
+2. 操场秋千背景（重绘以对齐原画风）
+   - 路径：Assets/Resources/Galgame/Backgrounds/playground_summer.png (1920x1080)
+   - 参考图：走廊.jpg、教室.png、school_gate.png
+   - 制作方式：参考原图生成，统一教学楼橙白建筑语言与线稿粗细。
+   - 提示词摘要：16:9 clean dark-brown anime ink lineart matching 走廊.jpg and school_gate.png, sunlit Chinese high school playground corner, pastel-blue/white two-seat swing under leafy tree, smooth pale round stone with carved butterfly indentation, terracotta running track, cream-and-orange teaching building, no people, zero text/UI.
+
+3. 记忆灯阵铁盒舞台底图
+   - 路径：Assets/Resources/Galgame/Puzzles/lamps_box_stage.png (1920x1080)
+   - 参考图：memory_contract_full.jpg、游戏界面（日）.jpg、save_screen.jpg
+   - 用途：第三章记忆灯阵专属近景舞台（左侧浅黄铜/米白铁盒凹盘承托 6 枚灯牌，右侧胶带贴纸承托刻字与控件，左下保留复古铜钥匙、左上保留常春藤叶）。
+
+4. 走廊公告栏照片板底图（修复原九宫格误用地下室底图 A4）
+   - 路径：Assets/Resources/Galgame/Puzzles/timeline_board_stage.png (1920x1080)
+   - 参考图：走廊.jpg、memory_popup.jpg、游戏界面（日）.jpg
+   - 用途：第六章九宫格专属场景舞台（沿用走廊米白墙面、橙棕护墙板与午后树影，左侧木框软木板承托 9 张拍立得照片，右侧粉边胶带便签页承托背面线索与控件）。
+
+5. 六枚灯牌手绘物件图标（替换原程序几何线描，均做外部纯白洪泛抠图并保留内部高光，512x512 透明 RGBA PNG）
+   - Assets/Resources/Galgame/Puzzles/lamp_icon_0.png（夏风：淡蓝/米白风纹与四片夏叶，参考 游戏界面（日）.jpg、memory_popup.jpg）
+   - Assets/Resources/Galgame/Puzzles/lamp_icon_1.png（酸奶：草莓酸奶瓶与斜纹吸管，参考同上）
+   - Assets/Resources/Galgame/Puzzles/lamp_icon_2.png（画笔：木柄画笔与浅蓝/暖黄颜料滴，参考同上）
+   - Assets/Resources/Galgame/Puzzles/lamp_icon_3.png（胶囊：米白黄铜双色时光胶囊与淡蓝丝带蝴蝶结；因第 12 次出图触发图像生成配额限制，以 2048x2048 4 倍超采样贝塞尔矢量手绘风格绘制并精确对齐其余 5 枚图标的 #422D21 深棕描边与淡蓝/暖金赛璐璐配色）
+   - Assets/Resources/Galgame/Puzzles/lamp_icon_4.png（蝴蝶：淡蓝暖金蝴蝶发夹，参考同上）
+   - Assets/Resources/Galgame/Puzzles/lamp_icon_5.png（星星：暖金折纸幸运星与小星芒，参考同上）
+
+6. 九宫格新增 2 张独立故事照片（消除原 infirmary / school_gate 重复复用，9 张照片全部独立）
+   - Assets/Resources/Galgame/Puzzles/photo_02_diagnosis.png (1280x720)：「晓语的诊断书」（参考 infirmary.jpg、memory_contract_full.jpg；医务室木桌上摊开的浅蓝病历夹、红十字标记、波浪抽象笔迹与听诊器，无错字）
+   - Assets/Resources/Galgame/Puzzles/photo_07_accident.png (1280x720)：「被改写的车祸」（参考 school_gate.png、游戏封面.png；暮色校门斑马线、远光车灯、飘散空白素描纸与掉落的淡蓝发带，象征性表达且无血腥文字）
+
+三、实机验收截图存档
+- 修改前基线：Docs/phase-two-lamps.png、Docs/phase-two-timeline.png
+- 修改后实机截图（1920x1080 与 1024x768）：Docs/rework/
