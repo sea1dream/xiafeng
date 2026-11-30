@@ -1,33 +1,44 @@
 # shop_enter
 @clear
 @bgm bgm_library_memory
+@amb amb_cicadas
+@sfx door_creak
 @progress "第五章 · 夏至那天的收据 | 记忆碎片 4/6"
-@objective "用零食记账本推导三层密码盒"
-@bg desk_alt
-@cg password_box
-系统: 校门旁的小卖部早已拉下半截卷帘门，收银台被夕阳染成暖橘色。
-系统: 玻璃柜上摆着一只三层铁皮密码盒，旁边压着一本写满铅笔字的旧记账本。
-系统: 翻开夹着红绳的那一页，只记着三样东西：草莓酸奶 12 元，橘子糖 7 元，极光贴纸 17 元。
-系统: 抬头望去，墙上的日历被风吹得沙沙响，页面永远停在「6 月 21 日 · 夏至」。
-@choice "翻看记账本边缘的批注" -> shop_hint
-@choice "拨动锁轮，输入三层密码" -> shop_input
+@objective "调查旧记账本、夏至日历与密码盒，推导出三层密码"
+@bg old_shop
+系统: 校门旁的小卖部安静得只剩窗外的蝉鸣，暖橘色的夕阳斜斜洒在长木柜台上。
+系统: 柜台中央摆着一只三层铁皮密码盒，旁边放着一瓶画着草莓的酸奶，左面摊开着一本夹有红绳的旧记账本。
+系统: 右侧墙上的手撕日历停在「六月 21 · 夏至」，在微风里轻轻晃动。
+
+# shop_explore
+@hotspot "翻看旧记账本" -> shop_hint 0.25 0.30 0.17 0.14
+@hotspot "查看夏至日历" -> shop_calendar 0.77 0.41 0.13 0.26
+@hotspot "拨动三层密码盒" -> shop_input 0.44 0.31 0.16 0.22
 
 # shop_hint
 @sfx page_turn
+@sfx pen_write
+系统: 翻开夹着红绳的那一页，只记着三样东西：草莓酸奶 12 元，橘子糖 7 元，极光贴纸 17 元。
 系统: 账单空白处写着一行极轻的铅笔字，像是少女之间才懂的暗号：
 系统: 「12 是十二岁相遇，7 是七年的极光约定，17 是十七岁夏至。」
 小满: 这根本不是零食的价格……阿姨替我们把三个最重要的数字，藏进了日常的账本里。
-@jump shop_enter
+@jump shop_explore
+
+# shop_calendar
+@sfx page_turn
+系统: 日历纸的「21」被人用红笔轻轻圈了两圈，页角留着一行快被阳光晒淡的小字：
+系统: 「今天之后，小卖部的草莓酸奶要留给每天路过却不敢进来的笨蛋。」
+小满: 哪怕是五年前的最后一天，我连她以后放学爱喝什么，都在悄悄替她安排好吗……
+@jump shop_explore
 
 # shop_input
-@cg password_box_focus
 @objective "输入三层密码后按回车，或点击确认"
 @input "三层密码盒：相遇12、约定7、牺牲17" 12717 shop_unlock shop_wrong
 
 # shop_wrong
 @sfx metal_lock
 系统: 密码盒的第二层卡住不动了。三个数字按相遇、约定、牺牲连在一起，再核对一遍吧。
-@jump shop_enter
+@jump shop_explore
 
 # shop_unlock
 @progress "第五章 · 夏至那天的收据 | 记忆碎片 5/6"
@@ -36,9 +47,9 @@
 @sfx key_metal
 @sfx collect
 系统: 咔嗒三声轻响，三层密码盒逐一弹开。丝绒垫上放着【记忆捐献契约残页】。
-@cg password_box_focus
 系统: 纸角被反复摩挲得起了毛边。最底部的捐献人签名是「林小满」——可再往下看半寸，你的呼吸猛地停住了。
 @sfx suspense
+@stopamb
 @clear
 @cg memory_contract_full
 系统: 紧挨着你名字的空白处，竟多出了一行后来补上去的、力道发颤却无比倔强的字迹：

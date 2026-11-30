@@ -60,6 +60,7 @@
 @clear
 @hide doctor
 @bgm bgm_classroom
+@amb amb_campus
 @bg classroom
 @progress "第一章 · 留在课桌里的名字 | 记忆碎片 0/6"
 @sfx door_creak

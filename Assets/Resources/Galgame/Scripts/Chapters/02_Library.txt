@@ -1,6 +1,7 @@
 ﻿# library_enter
 @clear
 @bgm bgm_library_memory
+@amb amb_library
 @progress "第二章 · 书页之间的约定 | 记忆碎片 1/6"
 @objective "进入图书馆，和前台管理员交谈"
 @bg library_entrance

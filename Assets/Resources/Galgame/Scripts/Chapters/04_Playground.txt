@@ -1,22 +1,25 @@
 # playground_enter
 @clear
 @bgm bgm_classroom
+@amb amb_cicadas
 @progress "第四章 · 奔向你的方向 | 记忆碎片 3/6"
-@objective "调查秋千与纸条，完成真伪记忆判定"
+@objective "点击调查秋千、纸条与蝴蝶石板，完成真伪记忆判定"
 @bg playground_summer
 系统: 晚夏的风掠过空荡荡的红白跑道。树荫下，老旧的双人秋千微微晃动，像刚刚才有人站起身离开。
 系统: 秋千旁的地面嵌着一块圆形淡色石板，中央有一道蝴蝶发夹形状的浅凹槽，在光斑里隐约发亮。
-系统: 一张折过的纸条压在石板边缘，在风里轻轻作响。
-@choice "查看秋千架上的刻字" -> playground_left_right
-@choice "展开晓语留下的纸条" -> playground_note
-@choice "站上石板，进行真伪记忆判定" -> playground_truth
+系统: 一张折过的纸条压在石板边缘的跑道旁，在蝉鸣与微风里轻轻作响。
+
+# playground_explore
+@hotspot "调查秋千架上的刻字" -> playground_left_right 0.06 0.13 0.31 0.62
+@hotspot "展开晓语留下的纸条" -> playground_note 0.50 0.12 0.19 0.22
+@hotspot "站上蝴蝶石板" -> playground_truth 0.32 0.09 0.16 0.15
 
 # playground_left_right
 @sfx page_turn
 系统: 淡蓝漆面斑驳的秋千立柱内侧，刻着一排小小的字迹：
 系统: 「放学总在这里等夕阳。面朝夕阳，左三右四——踩稳了就不会走散。」
 小满: 左边三步，右边四步……明明不记得什么时候刻的，脚尖却像记住了一样。
-@jump playground_enter
+@jump playground_explore
 
 # playground_note
 @sfx sticky_note
@@ -25,7 +28,7 @@
 @sfx tear_drop
 苏晓语: 「别被他们给你的画面骗了。真正的你，从来不是站在原地躲闪——你是向左冲过来拉住我的那个人。」
 小满: 晓语……这五年里，你到底在这里等过多少个傍晚？
-@jump playground_enter
+@jump playground_explore
 
 # playground_truth
 系统: 你踏上石板，夕阳将你的影子拉得很长。两段截然不同的记忆碎片在脑海里剧烈碰撞。
@@ -62,6 +65,7 @@
 系统: 病历单的诊断栏写着一行冰冷的字：罕见记忆自毁症，神经记忆不可逆衰退，目前无药可医。
 系统: 纸页最下方，有人用细黑水笔补了一行小字：唯一解法——完整青春记忆代偿。
 @clear
+@stopamb
 @bg infirmary
 @char xiaoyu xiaoyu_unhappy right
 @sfx tear_drop
@@ -75,6 +79,7 @@
 @hide xiaoyu
 @hide xiaoman
 @bg playground_summer
+@amb amb_cicadas
 @set chapter_4_complete true
 系统: 夏风将思绪拉回操场。旧病历单滑落一角，背面贴着一张校门口小卖部的泛黄收据，日期停在六月二十一日。
 小满: 六月二十一日，夏至……那是我们最后一次一起放学的日子。

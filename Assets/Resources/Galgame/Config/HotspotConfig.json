@@ -265,6 +265,60 @@
       "y": 0.31,
       "width": 0.06,
       "height": 0.17
+    },
+    {
+      "id": "playground_left_right",
+      "displayName": "调查秋千架上的刻字",
+      "enabled": true,
+      "x": 0.06,
+      "y": 0.13,
+      "width": 0.31,
+      "height": 0.62
+    },
+    {
+      "id": "playground_truth",
+      "displayName": "站上蝴蝶石板",
+      "enabled": true,
+      "x": 0.32,
+      "y": 0.09,
+      "width": 0.16,
+      "height": 0.15
+    },
+    {
+      "id": "playground_note",
+      "displayName": "展开晓语留下的纸条",
+      "enabled": true,
+      "x": 0.50,
+      "y": 0.12,
+      "width": 0.19,
+      "height": 0.22
+    },
+    {
+      "id": "shop_hint",
+      "displayName": "翻看旧记账本",
+      "enabled": true,
+      "x": 0.25,
+      "y": 0.30,
+      "width": 0.17,
+      "height": 0.14
+    },
+    {
+      "id": "shop_input",
+      "displayName": "拨动三层密码盒",
+      "enabled": true,
+      "x": 0.44,
+      "y": 0.31,
+      "width": 0.16,
+      "height": 0.22
+    },
+    {
+      "id": "shop_calendar",
+      "displayName": "查看夏至日历",
+      "enabled": true,
+      "x": 0.77,
+      "y": 0.41,
+      "width": 0.13,
+      "height": 0.26
     }
   ]
 }

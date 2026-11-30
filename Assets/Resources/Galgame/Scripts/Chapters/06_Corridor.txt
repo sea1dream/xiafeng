@@ -1,6 +1,7 @@
 # corridor_enter
 @clear
 @bgm bgm_basement
+@amb amb_campus
 @progress "第六章 · 照片背面的真相 | 记忆碎片 5/6"
 @objective "在走廊公告栏完成九宫格时间线拼图"
 @bg corridor

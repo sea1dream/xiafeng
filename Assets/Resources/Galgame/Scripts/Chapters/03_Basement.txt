@@ -1,6 +1,7 @@
 # basement_enter
 @clear
 @bgm bgm_basement
+@amb amb_library
 @progress "第三章 · 被封存的夏天 | 记忆碎片 2/6"
 @objective "按共同经历的顺序，点亮六格灯阵"
 @set library_key_consumed true
