@@ -110,6 +110,8 @@ namespace GalgameFramework.Editor
         {
             output = SessionState.GetString(OutputKey, "");
             GalgameSaveService.TestSaveDirectory = Path.Combine(output, "saves");
+            GalgameGalleryCatalog.PersistToPlayerPrefs = false;
+            GalgameGalleryCatalog.ClearRuntimeOnlyUnlocks();
             originalMusic = DataManager.Instance.SoundVolume;
             originalSfx = DataManager.Instance.SfxVolume;
             Application.logMessageReceived += OnLog;
@@ -274,6 +276,17 @@ namespace GalgameFramework.Editor
             Check(GalgameChapterCatalog.HasFlag(GalgameSession.Current, "ending_forget") && GalgameChapterCatalog.HasFlag(GalgameSession.Current, "ending_true"), "revisiting final chapter preserves both endings");
             Capture("04-completed-map.png");
             yield return null;
+            var completedMenu = FindAnyObjectByType<GalgameSessionMenu>();
+            completedMenu.OpenGallery();
+            yield return null;
+            Check(completedMenu.GalleryView != null && completedMenu.GalleryView.IsOpen
+                && GalgameGalleryCatalog.UnlockedEndingCount(null, GalgameSession.Current) == 2
+                && GalgameGalleryCatalog.IsCgUnlocked("ending_aurora_reunion", null, GalgameSession.Current)
+                && GalgameGalleryCatalog.IsCgUnlocked("ending_summer_gate", null, GalgameSession.Current),
+                "memory gallery opens on completed map with both endings and ending CGs unlocked");
+            Capture("13-memory-gallery.png");
+            yield return null;
+            completedMenu.Close();
             yield return null;
             Finish(null);
         }
@@ -300,7 +313,8 @@ namespace GalgameFramework.Editor
                     case NovelCommandType.Character: root = "Characters"; break;
                     case NovelCommandType.Cg: root = "CG"; break;
                     case NovelCommandType.Bgm: root = "Audio/BGM"; break;
-                    case NovelCommandType.Sfx: root = "Audio/SFX"; break;
+                    case NovelCommandType.Sfx:
+                    case NovelCommandType.Ambience: root = "Audio/SFX"; break;
                 }
                 if (root != null) Check(Resources.Load("Galgame/" + root + "/" + command.resourceKey) != null, "resource exists: " + command.resourceKey, false);
             }
@@ -313,8 +327,16 @@ namespace GalgameFramework.Editor
                 && Resources.Load<Sprite>("Galgame/" + MemoryPuzzleContent.LampsStageArt) != null
                 && Resources.Load<Sprite>("Galgame/" + MemoryPuzzleContent.TimelineStageArt) != null
                 && Resources.Load<Sprite>("Galgame/Backgrounds/basement_archive") != null
-                && Resources.Load<Sprite>("Galgame/Backgrounds/playground_summer") != null,
-                "puzzle photographs, icons, stages, and regenerated backgrounds load distinctly");
+                && Resources.Load<Sprite>("Galgame/Backgrounds/playground_summer") != null
+                && Resources.Load<Sprite>("Galgame/Backgrounds/old_shop") != null
+                && Resources.Load<Sprite>("Galgame/CG/ending_aurora_reunion") != null
+                && Resources.Load<Sprite>("Galgame/CG/ending_summer_gate") != null,
+                "puzzle photographs, icons, stages, shop background, ending CGs, and regenerated backgrounds load distinctly");
+            var surprised = Resources.Load<Sprite>("Galgame/Characters/xiaoyu_surprised");
+            var unhappy = Resources.Load<Sprite>("Galgame/Characters/xiaoyu_unhappy");
+            Check(surprised != null && unhappy != null
+                && GraphicsFormatHasAlpha(surprised.texture) && GraphicsFormatHasAlpha(unhappy.texture),
+                "xiaoyu_surprised and xiaoyu_unhappy portraits carry transparent alpha channel");
             var legacy = new GalgameSaveData { scriptResourcePath = GalgameSession.StoryPath, commandIndex = 100 };
             GalgameSession.MigrateLegacySnapshot(legacy);
             Check(!string.IsNullOrEmpty(legacy.commandLabel) && script.TryGetLabelIndex(legacy.commandLabel, out _), "legacy ordinal save migrates to a valid label");
@@ -537,7 +559,7 @@ namespace GalgameFramework.Editor
             }
             story.ApplySaveData(returnPoint);
             Time.timeScale = 1;
-            foreach (var presentation in new[] { "basement_enter", "playground_enter", "corridor_enter", "true_end" })
+            foreach (var presentation in new[] { "basement_enter", "playground_enter", "shop_enter", "corridor_enter" })
             {
                 story.TryJumpToLabel(presentation);
                 yield return new WaitForSecondsRealtime(0.65f);
@@ -545,7 +567,55 @@ namespace GalgameFramework.Editor
                 Capture("11-story-" + presentation + ".png");
                 yield return null;
             }
+            // Verify ambient audio, Backlog, Auto-Play, and Hide-UI mode on shop_enter dialogue
+            story.TryJumpToLabel("shop_enter");
+            yield return new WaitForSecondsRealtime(0.45f);
+            story.dialogueView.CompleteTyping();
+            Check(story.State.CurrentAmbienceKey == "amb_cicadas" && story.audioService != null && story.audioService.CurrentAmbienceKey == "amb_cicadas",
+                "chapter ambient soundscape loads and syncs with audio service");
+            story.OpenBacklog();
+            yield return null;
+            Check(story.IsBacklogOpen && story.BacklogView != null && story.BacklogView.IsOpen && story.State.History.Count > 0,
+                "dialogue backlog opens with recorded history");
+            Capture("12-dialogue-backlog.png");
+            yield return null;
+            story.CloseBacklog();
+            Check(!story.IsBacklogOpen, "dialogue backlog closes cleanly");
+            story.ToggleAutoPlay();
+            Check(story.IsAutoPlayMode, "auto-play mode toggles on");
+            story.ToggleAutoPlay();
+            Check(!story.IsAutoPlayMode, "auto-play mode toggles off");
+            story.SetUiHidden(true);
+            Check(story.IsUiHidden && !story.dialogueView.gameObject.activeSelf, "hide-UI mode conceals dialogue chrome cleanly");
+            story.SetUiHidden(false);
+            Check(!story.IsUiHidden && story.dialogueView.gameObject.activeSelf, "exiting hide-UI restores dialogue chrome");
+
+            // Capture both ending CGs in real Play Mode
+            story.TryJumpToLabel("true_end");
+            for (var step = 0; step < 25 && story.State.CurrentCgKey != "ending_aurora_reunion"; step++)
+            {
+                Advance(story);
+                yield return null;
+            }
+            yield return new WaitForSecondsRealtime(0.45f);
+            story.dialogueView.CompleteTyping();
+            Check(story.State.CurrentCgKey == "ending_aurora_reunion", "true ending displays aurora reunion CG");
+            Capture("11-story-true_end.png");
+            yield return null;
+
+            story.TryJumpToLabel("forget_end");
+            for (var step = 0; step < 20 && story.State.CurrentCgKey != "ending_summer_gate"; step++)
+            {
+                Advance(story);
+                yield return null;
+            }
+            yield return new WaitForSecondsRealtime(0.45f);
+            story.dialogueView.CompleteTyping();
+            Check(story.State.CurrentCgKey == "ending_summer_gate", "forget ending displays summer gate sunset CG");
+            Capture("11-story-forget_end.png");
+            yield return null;
             story.ApplySaveData(returnPoint);
+            GalgameGalleryCatalog.ClearRuntimeOnlyUnlocks();
         }
 
         private static bool CanHit(UnityEngine.UI.Button button)
@@ -655,10 +725,39 @@ namespace GalgameFramework.Editor
                     break;
                 case NovelCommandType.Hotspot:
                     var hotspots = command.hotspots.Where(hotspot => hotspot.IsAvailable(controller.State)).ToList();
-                    var route = new[] { "classroom_safe_down", "c1_password_input", "c1_box_sketchbook", "c1_box_note", "c1_box_fragment", "library_entry_to_3", "library_3_to_4", "library_4_to_5", "lib_password", "library_7_get_key" };
+                    var route = new[] { "classroom_safe_down", "c1_password_input", "c1_box_sketchbook", "c1_box_note", "c1_box_fragment", "library_entry_to_3", "library_3_to_4", "library_4_to_5", "lib_password", "library_7_get_key", "playground_truth", "shop_input" };
                     var hotspot = route.Select(target => hotspots.FirstOrDefault(item => item.targetLabel == target)).FirstOrDefault(item => item != null) ?? hotspots[0];
                     Invoke(controller, "HandleHotspotSelected", hotspot);
                     break;
+            }
+        }
+
+        private static bool GraphicsFormatHasAlpha(Texture2D texture)
+        {
+            return texture != null && UnityEngine.Experimental.Rendering.GraphicsFormatUtility.HasAlphaChannel(texture.graphicsFormat);
+        }
+
+        [MenuItem("Galgame/Build Windows Player")]
+        public static void BuildWindowsPlayer()
+        {
+            var outDir = Environment.GetEnvironmentVariable("XIAFENG_BUILD_OUTPUT");
+            if (string.IsNullOrEmpty(outDir)) outDir = Path.Combine(Directory.GetCurrentDirectory(), "Builds", "Windows64");
+            Directory.CreateDirectory(outDir);
+            var exePath = Path.Combine(outDir, "Xiafeng.exe");
+            var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
+            var options = new BuildPlayerOptions
+            {
+                scenes = scenes,
+                locationPathName = exePath,
+                target = BuildTarget.StandaloneWindows64,
+                options = BuildOptions.None
+            };
+            var report = BuildPipeline.BuildPlayer(options);
+            var summary = report.summary;
+            Debug.Log($"BUILD RESULT: {summary.result} size={summary.totalSize} errors={summary.totalErrors} warnings={summary.totalWarnings} path={exePath}");
+            if (Application.isBatchMode)
+            {
+                EditorApplication.Exit(summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded ? 0 : 1);
             }
         }
 
@@ -686,6 +785,8 @@ namespace GalgameFramework.Editor
             finished = true;
             Application.logMessageReceived -= OnLog;
             RestoreVerificationResolution();
+            GalgameGalleryCatalog.ClearRuntimeOnlyUnlocks();
+            GalgameGalleryCatalog.PersistToPlayerPrefs = true;
             DataManager.Instance.SoundVolume = originalMusic;
             DataManager.Instance.SfxVolume = originalSfx;
             Time.timeScale = 1;

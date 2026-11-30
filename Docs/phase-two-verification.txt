@@ -1,32 +1,36 @@
-夏风里的我们 · 第二阶段视觉整改与缺陷修复验证记录
+夏风里的我们 · 视觉整改、AVG 体验升级与全流程验证记录
 日期：2026-11-30
-环境：Windows，Unity 6000.6.11f1，真实场景 Play Mode（1920×1080 与 1024×768）
-结果：80 项检查全部通过（ExitCode 0）；运行日志无 C# 编译警告/错误或运行时异常。
+环境：Windows，Unity 6000.6.11f1，真实场景 Play Mode（1920×1080 与 1024×768）+ Windows 64 位独立构建
+结果：
+- 实机 Play Mode 回归：91 项检查全部通过（ExitCode 0）；日志无 C# 编译警告/错误或运行时异常。
+- Windows 64 位独立包构建（Builds/Windows64/Xiafeng.exe）：Succeeded，0 Errors，0 Warnings（约 558.5 MB）。
 
-修复与整改范围：
-1. 代码与玩法修复：
-   - 修复第五章小卖部 5 位密码 12717 与 @input_inline 4 位字符上限冲突导致的实机主线卡死（05_Shop.txt 改为面板输入，GalgameInputView 自动回退保护，测试改为真实 InputField 输入与提交）。
-   - 修复暂停菜单打开期间选择/热点/密码输入回调未校验 sessionPaused 的键盘透传隐患，暂停时主动失焦 InputField。
-   - 存档读取增加 .bak 备份损坏自动回退恢复；读档命令偏移限制在所属标签块内；道具栏变更即时同步会话快照；浮点解析与数值变量比较统一使用 InvariantCulture；开场动画静态缓存增加 Domain Reload 清理。
-   - 5 首大型 BGM (.wav) 改为 Streaming 流式加载（quality 0.7），贴图自动导入上限调整为 2048，降低运行时内存峰值。
-2. 美术风格统一（响应 Docs/GEMINI_ART_REWORK_BRIEF.md）：
-   - 以原项目实图作为直接参考重绘地下室档案室与操场背景，统一深棕细线稿与暖金赛璐璐画风。
-   - 为记忆灯阵与九宫格分别制作铁盒近景舞台（lamps_box_stage）与走廊公告栏舞台（timeline_board_stage），彻底消除走廊小游戏误用档案室底图问题。
-   - 替换 6 枚程序几何线描灯牌为手绘物件图标（lamp_icon_0~5），新增 2 张独立故事照片使九宫格 9 张照片完全不重复。
-   - 统一手记菜单、存档界面、校园手记卡片与密码输入弹窗为暖米白手帐 + 深棕线框 + 杏桃/陶红点缀的视觉体系。
-3. 剧情润色与工程清理：
-   - 补强第二至第七章主线演出、心理独白、伏笔回收与情感高潮（启用 watchman_surprised、watchman_smile、xiaoman_afraid、xiaoyu_surprised 及 tear_drop 音效），严格保留全部章节标签、第一阶段旧存档偏移（basement_input+1 / corridor_input+1）与 LegacyDirectorCutAnchors 兼容。
-   - 清理 6 个未使用的 Unity 包（Ads / AI Navigation / Analytics / Multiplayer Center / Recorder / XR Legacy Input Helpers）及其 10 个孤立传递依赖，移除未引用运行素材与备份文件（24 项删减资产 GUID 零失效引用），并将 .idea 与 Recordings 移出版本跟踪。
-   - 后续静态完整性校验：873 展开脚本行、755 条命令、116 个标签，全部跳转/资源/偏移/配置引用 0 错误；全工程 .meta 1:1 完整。
+已完成范围：
+1. 代码修复与 AVG 核心体验补齐：
+   - 修复第五章 5 位密码 12717 软锁、暂停透传、.bak 自动回退、偏移块边界钳制、InvariantCulture 浮点解析与静态缓存重置。
+   - 新增对话回看手记（Backlog，支持 L 键/滚轮上滑）、自动播放（Auto，A 键）、Ctrl 长按快进、隐藏界面赏图（H 键/右键）与空格/回车推进。
+   - 新增平滑 BGM 交叉淡变、全章循环环境音层（@amb / @stopamb，蝉鸣/校园/图书馆循环 Streaming 流式加载）与 CG 平滑淡入。
+   - 新增记忆画廊与双结局鉴赏页（GalgameGalleryView，支持全屏赏图与跨周目解锁持久化），并在校园手记卡片显示结局进度。
+   - 热点系统新增悬停暖手帐提示标签，优化长对白两行以上垂直留白避免截断；开启 PC 窗口自由缩放（resizableWindow = 1）；清理无用死代码 GalgamePuzzleSymbol.cs。
+2. 美术风格统一与关键补完：
+   - 修复苏晓语两张白底 .jpg 立绘（xiaoyu_surprised / xiaoyu_unhappy）为与原立绘像素级对齐的透明底 .png。
+   - 补绘第五章专属日落小卖部背景（old_shop.png）及双结局专属 CG（ending_aurora_reunion.png、ending_summer_gate.png）。
+   - 重绘地下室档案室与操场背景，制作记忆灯阵与九宫格专属解谜舞台、6 枚手绘灯牌图标与 9 张互不重复照片，并统一全套暖纸手帐 UI 体系。
+3. 剧情润色与交互均衡：
+   - 深度润色第二至第七章对白、心理独白、伏笔回收与双结局演出，保留 12/17/19/22 时间线与旧存档兼容。
+   - 为第四章操场（秋千刻字/纸条/蝴蝶石板）与第五章小卖部（旧记账本/夏至日历/三层密码盒）补齐实景热点探索，接入全章环境音与额外音效。
+4. 依赖与资源精简：
+   - 移除 6 个未使用 Unity 包及 10 个孤立传递依赖、24 项未引用运行素材；全部 BGM 与环境循环音均改为 Streaming 流式加载，贴图自动导入上限 2048。
 
-实机截图存档：Docs/rework/（覆盖灯阵默认/进行中/完成/4:3、九宫格默认/选中/检查标错/完成/4:3、存档界面、第五章密码输入、地下室与操场剧情实机画面）
-复跑入口：Unity 菜单 Galgame/Verify Full Story
+实机截图存档：Docs/rework/（覆盖灯阵/九宫格/4:3、小卖部实景、对话回看手记、记忆画廊与双结局、双结局专属 CG、暂停菜单与完成态地图）
+复跑入口：Unity 菜单 Galgame/Verify Full Story；打包入口：Galgame/Build Windows Player
 
-逐项结果（80/80 PASS）：
+逐项结果（91/91 PASS）：
 every script jump resolves
 every chapter has a script entry
 every story image and audio reference loads in Unity
-puzzle photographs, icons, stages, and regenerated backgrounds load distinctly
+puzzle photographs, icons, stages, shop background, ending CGs, and regenerated backgrounds load distinctly
+xiaoyu_surprised and xiaoyu_unhappy portraits carry transparent alpha channel
 legacy ordinal save migrates to a valid label
 lamp prefix deserializes
 invalid lamp progress recovers safely
@@ -86,6 +90,15 @@ timeline completion resumes the corridor reveal
 loading an earlier save rolls back later puzzle progress
 phase-one input save opens the visual puzzle at basement_input
 phase-one input save opens the visual puzzle at corridor_input
+chapter ambient soundscape loads and syncs with audio service
+dialogue backlog opens with recorded history
+dialogue backlog closes cleanly
+auto-play mode toggles on
+auto-play mode toggles off
+hide-UI mode conceals dialogue chrome cleanly
+exiting hide-UI restores dialogue chrome
+true ending displays aurora reunion CG
+forget ending displays summer gate sunset CG
 map preserves a suspended investigation
 map collectible enters the shared snapshot
 map manual save records its destination scene
@@ -103,5 +116,6 @@ unearned chapters cannot be entered
 map launches the newly unlocked basement
 all seven chapters and true ending return to map
 revisiting final chapter preserves both endings
+memory gallery opens on completed map with both endings and ending CGs unlocked
 
 PASS
