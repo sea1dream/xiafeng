@@ -30,6 +30,7 @@ namespace GalgameFramework
         public Text hideUiButtonText;
 
         private Image dialoguePanelImage;
+        private CanvasGroup visibilityGroup;
         private Sprite dialogueFrameSprite;
         private Sprite namePlateSprite;
         private string currentSpeakerName;
@@ -70,6 +71,7 @@ namespace GalgameFramework
         {
             EnsureVisualSetup();
             gameObject.SetActive(true);
+            SetUiHidden(false);
             currentSpeakerName = NormalizeSpeakerName(speaker);
             ApplySpeakerNameState();
             typewriter.Start(this, bodyText, text, lettersPerSecond);
@@ -85,6 +87,18 @@ namespace GalgameFramework
         {
             typewriter.Stop(this);
             gameObject.SetActive(false);
+        }
+
+        public void SetUiHidden(bool hidden)
+        {
+            // Keep the typewriter's coroutine owner alive while viewing the artwork.
+            if (visibilityGroup == null)
+                visibilityGroup = GetComponent<CanvasGroup>();
+            if (visibilityGroup == null)
+                visibilityGroup = gameObject.AddComponent<CanvasGroup>();
+            visibilityGroup.alpha = hidden ? 0f : 1f;
+            visibilityGroup.interactable = !hidden;
+            visibilityGroup.blocksRaycasts = !hidden;
         }
 
         public void SetAdvanceInteractable(bool interactable)

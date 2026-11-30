@@ -1,0 +1,152 @@
+夏风里的我们 · 阅读与存档修复验证
+验证日期：2026-11-30
+引擎：Unity 6000.6.11f1
+代码基线：9b29599 + 本轮工作区修复
+
+一、修复范围
+- 隐藏对话 UI 使用 CanvasGroup，保留逐字显示协程并关闭隐藏按钮的点击。
+- 对话记录进入存档与跨场景快照；恢复当前对白不重复追加，正常重复对白仍记录。
+- 保留默认最近 120 条记录，读取遵守配置上限，历史条目在快照与运行状态间复制。
+- 旧版 JSON 缺少 history 字段仍可读；不声称能恢复旧存档未保存的历史。
+- HasSave 与 TryLoad 共用主文件和 .bak 的有效性判断。
+
+二、最终验证结果
+- Play Mode 完整回归：115/115 PASS；在原 91 项基础上新增 24 项记录的检查。
+- 覆盖七章主线、两个结局、地图与封面往返、存读档、小游戏、音量及 4:3 布局。
+- 新增检查覆盖逐字显示中反复隐藏后自动推进、隐藏期间不跳过对白、历史快照隔离、手动存读档、重复读档去重、记录上限、地图恢复、自动继续、旧存档和备份恢复。
+- 用隔离存档目录执行，测试不写入玩家真实存档；画廊 PlayerPrefs 写入关闭，音量在结束时恢复。
+- 最终日志未发现 C# 编译错误或运行时异常；损坏 JSON 与备份恢复检查会产生预期警告。
+- 已检查隐藏恢复后的画面与恢复后的记录界面。截图等待场景淡变完成，避免将转场中间帧当成最终画面。
+- git diff --check 通过。
+
+三、验证边界
+- 本次为编辑器内的自动场景回归，主线使用加速推进；阅读边界测试使用正常时间流速。
+- Windows Player 已重新构建；本次没有执行独立程序内的正常速度人工双结局通关或 Profiler 性能测量。
+- 剩余剧情、美术、结局信息隐藏、旧剧情版本精确定位与人工验收见 Docs/GEMINI_FOLLOWUP_BRIEF.md。
+
+四、日志与截图
+最终 Play Mode 日志及截图：C:/Users/ASUS/AppData/Local/CodexTemp/xiafeng-fixes-20261130/verified/
+Windows 构建日志：C:/Users/ASUS/AppData/Local/CodexTemp/xiafeng-fixes-20261130/windows-build.log
+新增截图：14-hide-ui-restored.png、15-backlog-after-continue.png
+独立程序：D:/xiafeng/Builds/Windows64/Xiafeng.exe
+
+五、逐项检查原始结果
+every script jump resolves
+every chapter has a script entry
+every story image and audio reference loads in Unity
+puzzle photographs, icons, stages, shop background, ending CGs, and regenerated backgrounds load distinctly
+xiaoyu_surprised and xiaoyu_unhappy portraits carry transparent alpha channel
+legacy ordinal save migrates to a valid label
+lamp prefix deserializes
+invalid lamp progress recovers safely
+wrong first lamp cannot advance
+same lamp cannot count twice
+six correct memories solve the lamp model
+undo reopens a completed lamp puzzle
+invalid photo layout recovers to a complete unsolved board
+out-of-range photo swaps do not corrupt the board
+chronological photo order is accepted
+a swapped pair is detected by the timeline model
+new game reaches classroom exploration
+exploration menu saves while dialogue is hidden and time is paused
+manual save stores a stable exploration anchor
+closing save menu resumes time
+manual load restores the exact hotspot group
+loading during a wait cancels its stale continuation
+corrupted primary save recovers automatically from .bak backup
+backup-only slot is reported as an available save
+backup-only slot remains selectable and has a valid summary
+loading a backup-only slot restores the saved investigation
+unreadable backup without a primary is not offered as a save
+slot with neither primary nor backup stays empty
+chapter 5 five-digit password input is not truncated by inline 4-char limit
+pause menu blocks password submission while paused
+lamp puzzle uses the dedicated keepsake box stage backdrop
+all six hand-drawn lamp emblem sprites and captions render visibly
+all six lamp cards receive pointer hits at their visible centers
+lamp puzzle replaces dialogue with a saveable interactive board
+wrong lamp UI click keeps the board at its current step
+a wrong later lamp preserves the correct prefix
+duplicate lamp UI click cannot duplicate progress
+lamp undo button restores the previous step
+lamp reset button resets the board
+unfinished lamps cannot bypass the puzzle
+save menu intercepts pointer hits above the puzzle
+the pause menu blocks puzzle input
+lamp manual save anchors to the visual puzzle
+lamp manual load restores lit lamps and hint state
+lamp board and controls remain reachable at 1024 x 768
+map roundtrip restores the unfinished lamp board
+puzzle feedback obeys the shared effects mute
+lamp UI unlocks continuation only after all six memories
+completed lamps remain ready to continue after a load
+lamp completion resumes the basement reveal once
+stale puzzle completion cannot advance a second time
+timeline puzzle uses the dedicated corridor bulletin board backdrop
+all nine timeline photographs display distinct sprites
+all nine photograph cards receive pointer hits at their visible centers
+timeline opens as nine shuffled photo buttons
+incorrect timeline check cannot advance the story
+two photo clicks swap cards without losing any photograph
+timeline undo restores the previous arrangement
+timeline load preserves arrangement and selected photograph
+restored selection completes the intended swap
+timeline offers progressive clues without silently solving
+nine-photo board and confirmation remain reachable at 1024 x 768
+title auto-continue restores an unfinished photo puzzle
+loading an older exploration save closes the puzzle cleanly
+all nine photos can be assembled through the UI
+timeline completion resumes the corridor reveal
+loading an earlier save rolls back later puzzle progress
+phase-one input save opens the visual puzzle at basement_input
+phase-one input save opens the visual puzzle at corridor_input
+chapter ambient soundscape loads and syncs with audio service
+dialogue backlog opens with recorded history
+dialogue backlog closes cleanly
+auto-play mode toggles on
+auto-play mode toggles off
+hide-UI mode conceals dialogue chrome and disables its pointer targets
+exiting hide-UI restores dialogue chrome and pointer targets
+hide-during-typing regression starts on a partially displayed story line
+hidden dialogue keeps its typewriter alive without accepting pointer hits
+restoring mid-typing dialogue preserves progress and restores clickable controls
+auto-play advances naturally after repeated hide/restore during typing
+hidden dialogue finishes typing without advancing the story
+story snapshot captures the complete bounded dialogue history
+captured dialogue history does not share mutable lines with live state
+manual save and load preserve dialogue history without duplicating the current line
+repeated save restores do not grow the dialogue backlog
+ordinary revisits still record consecutive identical dialogue lines
+restored dialogue history keeps the newest entries within its configured limit
+restored dialogue history does not share mutable lines with its save data
+campus map snapshot retains dialogue history
+map dialogue history writes to primary and backup saves
+cover slot loader restores a backup-only map save with dialogue history
+automatic continuation reads the saved dialogue history
+title auto-continue preserves map dialogue history
+returning from the map restores dialogue and backlog without an extra entry
+older saves without dialogue history still load and record the resumed line
+true ending displays aurora reunion CG
+forget ending displays summer gate sunset CG
+map preserves a suspended investigation
+map collectible enters the shared snapshot
+map manual save records its destination scene
+map music obeys mute
+title music obeys the same mute setting
+title exposes automatic continuation
+title manual load restores map and collectible
+restored collectible appears in the map model
+automatic continuation can be read
+automatic continuation returns to the saved map scene
+continue investigation resumes at the original hotspot
+story music inherits mute after scene changes
+first two chapters unlock the basement
+unearned chapters cannot be entered
+map launches the newly unlocked basement
+all seven chapters and true ending return to map
+revisiting final chapter preserves both endings
+memory gallery opens on completed map with both endings and ending CGs unlocked
+
+PASS
+六、Windows 构建原始结果
+BUILD RESULT: Succeeded size=585612941 errors=0 warnings=0 path=D:\xiafeng\Builds\Windows64\Xiafeng.exe

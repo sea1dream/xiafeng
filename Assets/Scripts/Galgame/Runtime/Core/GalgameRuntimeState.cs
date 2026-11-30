@@ -139,7 +139,7 @@ namespace GalgameFramework
                 text = text
             });
 
-            while (history.Count > maxLines)
+            while (history.Count > Math.Max(1, maxLines))
             {
                 history.RemoveAt(0);
             }
@@ -157,7 +157,7 @@ namespace GalgameFramework
             CurrentAmbienceKey = string.Empty;
         }
 
-        public void LoadFromSave(GalgameSaveData data)
+        public void LoadFromSave(GalgameSaveData data, int maxHistoryLines = 120)
         {
             Clear();
             if (data == null)
@@ -169,6 +169,16 @@ namespace GalgameFramework
             CurrentCgKey = data.cgKey;
             CurrentBgmKey = data.bgmKey;
             CurrentAmbienceKey = data.ambienceKey;
+
+            if (data.history != null)
+            {
+                var first = Math.Max(0, data.history.Count - Math.Max(1, maxHistoryLines));
+                for (var i = first; i < data.history.Count; i++)
+                {
+                    var line = data.history[i];
+                    if (line != null) AddHistory(line.speaker, line.text, maxHistoryLines);
+                }
+            }
 
             if (data.variables != null)
             {

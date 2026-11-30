@@ -137,7 +137,9 @@ Assets/Resources/Galgame/Characters/xiaoyu_smile.png
 - `galgame_autosave.json`：切换场景、返回封面和应用暂停时的自动进度。
 - `.bak`：替换已有存档前保留的上一份文件。
 
-存档包含场景、剧本路径、剧情标签与偏移、变量、角色、背景、音乐、目标和收藏标记。地图存档会直接回到地图，并保留临时离开的调查位置。重新开始只更新自动进度，手动栏位仍然保留。
+存档包含场景、剧本路径、剧情标签与偏移、变量、角色、背景、音乐、目标、收藏标记和最近的对话记录（默认最多 120 条）。地图存档会直接回到地图，并保留临时离开的调查位置与对话记录；恢复当前对白不会重复追加记录。重新开始只更新自动进度，手动栏位仍然保留。旧存档没有历史记录字段时仍可读取，从恢复后的对白继续记录。
+
+主存档损坏或不存在时会尝试读取 `.bak`；只剩有效备份的栏位仍可从存档面板及封面栏位入口读取。
 
 新增存档采用版本 2。此前导演剪辑版只有命令序号的存档，会用 `LegacyDirectorCutAnchors.json` 映射回原节点的标签；可能重播该节点内的少量内容，避免因新增剧情而跳到错误位置。
 
@@ -146,6 +148,10 @@ Assets/Resources/Galgame/Characters/xiaoyu_smile.png
 Unity 菜单 `Galgame/Verify Full Story` 会在独立的临时存档目录中运行场景测试，结束后恢复原音量并退出 Play Mode。结果写入临时目录中的 `verification.txt`，同时保存关键画面。也可以通过命令行调用 `GalgameFramework.Editor.GalgameIntegrationProbe.RunBatch`，环境变量 `XIAFENG_VERIFICATION_OUTPUT` 指定报告目录；设置 `XIAFENG_EXIT_AFTER_VERIFICATION=1` 可在报告完成后退出测试用 Unity 进程。
 
 验证覆盖剧情标签与资源、探索存读档、读档取消旧等待、地图收藏、封面跨场景读档、自动继续、全场景静音、章节解锁、小游戏的错误操作与撤销、实际指针命中、暂停隔离、中途存读档与跨场景恢复、第一阶段输入节点存档、1024×768 布局，以及七章主线和两个结局。
+
+阅读与存档回归另覆盖逐字显示中反复隐藏／恢复后的自动播放、隐藏期间不跳过对白、对话记录的存读档与跨场景恢复、读档去重、旧存档缺失历史字段，以及仅有备份或备份损坏的栏位。隐藏赏图只隐藏对话框及其点击，不中断当前逐字显示；自动推进保持关闭，直到玩家主动开启。
+
+本轮运行验证见 `Docs/runtime-fixes-verification.txt`；尚待完善的剧情、美术与兼容性问题见 `Docs/GEMINI_FOLLOWUP_BRIEF.md`。
 
 单独查看小游戏可使用 `Galgame/Preview Memory Lamps` 与 `Galgame/Preview Photo Timeline`，预览也使用隔离的存档目录。
 

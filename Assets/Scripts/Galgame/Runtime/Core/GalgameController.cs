@@ -44,6 +44,7 @@ namespace GalgameFramework
         private float ctrlSkipTimer;
         private bool uiHidden;
         private bool backlogOpen;
+        private bool restoringCurrentDialogue;
         private Coroutine waitCoroutine;
         private bool waitingForOpening;
         private bool sessionPaused;
@@ -337,7 +338,7 @@ namespace GalgameFramework
             scriptResourcePath = data.scriptResourcePath;
             scriptText = loadedText;
             script = LoadScript();
-            state.LoadFromSave(data);
+            state.LoadFromSave(data, config.maxHistoryLines);
             RefreshCollectionView();
             currentIndex = Mathf.Clamp(data.commandIndex, 0, Mathf.Max(0, script.Count - 1));
             if (!string.IsNullOrEmpty(data.entryLabel) && script.TryGetLabelIndex(data.entryLabel, out var entryIndex))
@@ -374,7 +375,18 @@ namespace GalgameFramework
                 openingAnimationView.HideImmediate();
             }
 
-            RunUntilInput();
+            // Repainting the saved dialogue must not append it to the backlog again.
+            // Chapter-entry jumps and ordinary repeated lines still create new entries.
+            restoringCurrentDialogue = string.IsNullOrEmpty(data.entryLabel)
+                && currentIndex < script.Count && script[currentIndex].type == NovelCommandType.Say;
+            try
+            {
+                RunUntilInput();
+            }
+            finally
+            {
+                restoringCurrentDialogue = false;
+            }
         }
 
         public void OpenSaveMenu()
@@ -626,7 +638,7 @@ namespace GalgameFramework
 
             uiHidden = hidden;
             if (hidden) SetAutoPlay(false);
-            if (dialogueView != null) dialogueView.gameObject.SetActive(!hidden);
+            if (dialogueView != null) dialogueView.SetUiHidden(hidden);
             if (statusView != null) statusView.gameObject.SetActive(!hidden);
             if (collectionView != null) collectionView.gameObject.SetActive(!hidden);
             sessionMenu?.SetTriggerVisible(!hidden);

@@ -147,7 +147,14 @@ namespace GalgameFramework
                         return CommandExecutionResult.Pause;
 
                     case NovelCommandType.Say:
-                        controller.state.AddHistory(command.speaker, command.text, controller.config.maxHistoryLines);
+                        var history = controller.state.History;
+                        var lastLine = history.Count > 0 ? history[history.Count - 1] : null;
+                        if (!controller.restoringCurrentDialogue || lastLine == null
+                            || lastLine.speaker != command.speaker || lastLine.text != command.text)
+                        {
+                            controller.state.AddHistory(command.speaker, command.text, controller.config.maxHistoryLines);
+                        }
+                        controller.restoringCurrentDialogue = false;
                         controller.SetDialogueAdvanceEnabled(true);
                         var speakerActor = controller.ResolveSpeakerActor(command.speaker);
                         if (controller.dialogueView != null)

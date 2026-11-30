@@ -26,7 +26,7 @@ namespace GalgameFramework
 
         public bool HasSave(int slot)
         {
-            return File.Exists(GetSavePath(slot)) && TryLoad(slot, out _);
+            return TryLoad(slot, out _);
         }
 
         public bool Save(int slot, GalgameSaveData data)
@@ -105,6 +105,7 @@ namespace GalgameFramework
                 loaded.variables ??= new System.Collections.Generic.List<GalgameVariableEntry>();
                 loaded.characters ??= new System.Collections.Generic.List<GalgameCharacterState>();
                 loaded.unlockedCgs ??= new System.Collections.Generic.List<string>();
+                loaded.history ??= new System.Collections.Generic.List<GalgameHistoryLine>();
                 GalgameSession.MigrateLegacySnapshot(loaded);
                 data = loaded;
                 return true;

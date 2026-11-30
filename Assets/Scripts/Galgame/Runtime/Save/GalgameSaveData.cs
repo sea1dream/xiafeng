@@ -32,5 +32,6 @@ namespace GalgameFramework
         public List<GalgameVariableEntry> variables = new List<GalgameVariableEntry>();
         public List<GalgameCharacterState> characters = new List<GalgameCharacterState>();
         public List<string> unlockedCgs = new List<string>();
+        public List<GalgameHistoryLine> history = new List<GalgameHistoryLine>();
     }
 }

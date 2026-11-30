@@ -1,5 +1,7 @@
 # 《夏风里的我们》第二阶段美术问题与 Gemini 整改交接
 
+> 历史基线：下文记录上一轮整改前的问题。Gemini 已处理小游戏场景底图、灯牌图标与照片复用等问题；当前后续任务请以 [GEMINI_FOLLOWUP_BRIEF.md](D:/xiafeng/Docs/GEMINI_FOLLOWUP_BRIEF.md) 为准。
+
 记录日期：2026-11-30  
 本地项目：`D:/xiafeng`  
 引擎：Unity `6000.6.11f1`  

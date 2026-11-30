@@ -44,6 +44,11 @@ namespace GalgameFramework
                 data.unlockedCgs.Add(cg);
             }
 
+            foreach (var line in state.History)
+            {
+                data.history.Add(new GalgameHistoryLine { speaker = line.speaker, text = line.text });
+            }
+
             return data;
         }
 

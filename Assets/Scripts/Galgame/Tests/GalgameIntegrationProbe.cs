@@ -15,7 +15,7 @@ using UI;
 namespace GalgameFramework.Editor
 {
     /// <summary>Runs the real scenes against an isolated save directory, including a complete story route.</summary>
-    public sealed class GalgameIntegrationProbe : MonoBehaviour
+    public sealed partial class GalgameIntegrationProbe : MonoBehaviour
     {
         private const string ArmedKey = "Xiafeng.Verification.Armed";
         private const string OutputKey = "Xiafeng.Verification.Output";
@@ -161,7 +161,7 @@ namespace GalgameFramework.Editor
             Check(controller.saveService.TryLoad(4, out var recoveredFromBackup) && recoveredFromBackup.commandLabel == "classroom_investigate",
                 "corrupted primary save recovers automatically from .bak backup");
             File.Delete(backupSlotPath);
-            if (File.Exists(backupSlotPath + ".bak")) File.Delete(backupSlotPath + ".bak");
+            VerifyBackupOnlySlot(controller, backupSlotPath, originalIndex);
 
             controller.TryJumpToLabel("shop_input");
             Check(controller.inputView != null && controller.inputView.inputField != null
@@ -586,9 +586,15 @@ namespace GalgameFramework.Editor
             story.ToggleAutoPlay();
             Check(!story.IsAutoPlayMode, "auto-play mode toggles off");
             story.SetUiHidden(true);
-            Check(story.IsUiHidden && !story.dialogueView.gameObject.activeSelf, "hide-UI mode conceals dialogue chrome cleanly");
+            var dialogueVisibility = story.dialogueView.GetComponent<CanvasGroup>();
+            Check(story.IsUiHidden && dialogueVisibility.alpha == 0f && !dialogueVisibility.blocksRaycasts,
+                "hide-UI mode conceals dialogue chrome and disables its pointer targets");
             story.SetUiHidden(false);
-            Check(!story.IsUiHidden && story.dialogueView.gameObject.activeSelf, "exiting hide-UI restores dialogue chrome");
+            Check(!story.IsUiHidden && dialogueVisibility.alpha == 1f && dialogueVisibility.blocksRaycasts,
+                "exiting hide-UI restores dialogue chrome and pointer targets");
+
+            yield return VerifyReadingRegressions(story);
+            story = FindAnyObjectByType<GalgameController>();
 
             // Capture both ending CGs in real Play Mode
             story.TryJumpToLabel("true_end");
