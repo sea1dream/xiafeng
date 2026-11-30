@@ -179,6 +179,25 @@ namespace GalgameFramework
                     });
                     break;
 
+                case "amb":
+                case "ambience":
+                    AddIfEnough(tokens, 2, () => commands.Add(new NovelCommand
+                    {
+                        type = NovelCommandType.Ambience,
+                        lineNumber = lineNumber,
+                        resourceKey = tokens[1]
+                    }));
+                    break;
+
+                case "stopamb":
+                case "stopambience":
+                    commands.Add(new NovelCommand
+                    {
+                        type = NovelCommandType.StopAmbience,
+                        lineNumber = lineNumber
+                    });
+                    break;
+
                 case "sfx":
                     AddIfEnough(tokens, 2, () => commands.Add(new NovelCommand
                     {

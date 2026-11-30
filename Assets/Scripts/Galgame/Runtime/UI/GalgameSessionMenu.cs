@@ -11,6 +11,7 @@ namespace GalgameFramework
         private GameObject overlay;
         private GameObject mainPanel;
         private GameObject settingsPanel;
+        private GalgameGalleryView galleryView;
         private RectTransform safeArea;
         private Text description;
         private Text footer;
@@ -24,6 +25,17 @@ namespace GalgameFramework
         private Rect lastSafeArea;
         private int lastWidth;
         private int lastHeight;
+
+        public bool IsOpen => open;
+        public GalgameGalleryView GalleryView => galleryView;
+
+        public void SetTriggerVisible(bool visible)
+        {
+            if (triggerButton != null)
+            {
+                triggerButton.gameObject.SetActive(visible);
+            }
+        }
 
         public static GalgameSessionMenu Create(GalgameController story, GalgameSaveLoadView saveView, GalgameSaveService service)
         {
@@ -91,7 +103,8 @@ namespace GalgameFramework
             mapButton = GalgameMenuUi.Button("Campus", mainPanel.transform, "校园地图", new Vector2(180, -10), new Vector2(330, 64), GoToMap);
             GalgameMenuUi.Button("Settings", mainPanel.transform, "声音设置", new Vector2(-180, -98), new Vector2(330, 64), OpenSettings);
             GalgameMenuUi.Button("TitleScreen", mainPanel.transform, "保存并返回封面", new Vector2(180, -98), new Vector2(330, 64), ReturnToTitle);
-            footer = GalgameMenuUi.Text("Footer", mainPanel.transform, "手动存档保留在五个栏位中；离开校园时会另存一份自动进度。", new Vector2(0, -215), new Vector2(760, 70), 20, GalgameMenuUi.Muted);
+            GalgameMenuUi.SoftButton("Gallery", mainPanel.transform, "记忆画廊与双结局", new Vector2(0, -176), new Vector2(690, 54), OpenGallery);
+            footer = GalgameMenuUi.Text("Footer", mainPanel.transform, "手动存档保留在五个栏位中；离开校园时会另存一份自动进度。", new Vector2(0, -248), new Vector2(760, 62), 19, GalgameMenuUi.Muted);
 
             settingsPanel = CreateCard("SoundSettings", backdrop);
             GalgameMenuUi.Text("Title", settingsPanel.transform, "听见夏天", new Vector2(0, 210), new Vector2(760, 70), 44, GalgameMenuUi.Ink);
@@ -99,6 +112,7 @@ namespace GalgameFramework
             CreateVolumeSlider("Music", "背景音乐", 55, () => DataManager.Instance.SoundVolume, value => DataManager.Instance.SoundVolume = value);
             CreateVolumeSlider("Effects", "环境与交互音效", -75, () => DataManager.Instance.SfxVolume, value => DataManager.Instance.SfxVolume = value);
             GalgameMenuUi.Button("Back", settingsPanel.transform, "返回手记", new Vector2(0, -230), new Vector2(330, 64), Open);
+            galleryView = GalgameGalleryView.Create(backdrop, Open);
             overlay.SetActive(false);
             settingsPanel.SetActive(false);
             RefreshSafeArea();
@@ -168,6 +182,7 @@ namespace GalgameFramework
             overlay.transform.SetAsLastSibling();
             mainPanel.SetActive(true);
             settingsPanel.SetActive(false);
+            galleryView?.Hide();
             var canSave = controller == null || controller.CanSaveGame;
             saveButton.interactable = canSave;
             mapButton.interactable = controller == null || canSave;
@@ -195,6 +210,7 @@ namespace GalgameFramework
             if (closing) return;
             closing = true;
             overlay.SetActive(false);
+            galleryView?.Hide();
             saves?.Hide();
             if (open) Time.timeScale = previousTimeScale;
             open = false;
@@ -205,7 +221,18 @@ namespace GalgameFramework
         private void OpenSettings()
         {
             mainPanel.SetActive(false);
+            galleryView?.Hide();
             settingsPanel.SetActive(true);
+        }
+
+        public void OpenGallery()
+        {
+            Pause();
+            overlay.SetActive(true);
+            overlay.transform.SetAsLastSibling();
+            mainPanel.SetActive(false);
+            settingsPanel.SetActive(false);
+            galleryView?.Open(controller != null ? controller.State : null, GalgameSession.Current);
         }
 
         private void GoToMap()
@@ -230,7 +257,16 @@ namespace GalgameFramework
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Escape)) { if (open) Close(); else Open(); }
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                if (controller != null && (controller.IsUiHidden || controller.IsBacklogOpen))
+                {
+                    return;
+                }
+
+                if (open) Close();
+                else Open();
+            }
             if (Screen.safeArea != lastSafeArea || Screen.width != lastWidth || Screen.height != lastHeight) RefreshSafeArea();
         }
 

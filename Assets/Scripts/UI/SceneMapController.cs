@@ -174,9 +174,12 @@ namespace UI
             GalgameMenuUi.AddInkBorder(journeyCard.gameObject, GalgameMenuUi.BorderInk, 2.5f);
             GalgameMenuUi.Text("Title", journeyCard, "夏风经过的地方", new Vector2(0, 65), new Vector2(640, 45), 30, GalgameMenuUi.Ink);
             var completed = GalgameChapterCatalog.CompletedCount(GalgameSession.Current);
-            var subtitle = completed == 7 ? "校园里的七段记忆已归位。你仍可以翻开手记，重访那些夏天。"
-                : $"已完成 {completed} / 7 章 · {GalgameChapterCatalog.NextChapterName(GalgameSession.Current)}";
-            GalgameMenuUi.Text("Progress", journeyCard, subtitle, new Vector2(0, 19), new Vector2(650, 46), 21, GalgameMenuUi.Muted);
+            var endings = GalgameGalleryCatalog.UnlockedEndingCount(null, GalgameSession.Current);
+            var endingTag = endings > 0 ? $" · 结局 {endings}/{GalgameGalleryCatalog.Endings.Length}" : string.Empty;
+            var subtitle = completed == 7
+                ? $"七段记忆已归位{endingTag} · 翻开手记或记忆画廊重温夏天"
+                : $"已完成 {completed} / 7 章{endingTag} · {GalgameChapterCatalog.NextChapterName(GalgameSession.Current)}";
+            GalgameMenuUi.Text("Progress", journeyCard, subtitle, new Vector2(0, 19), new Vector2(660, 50), 20, GalgameMenuUi.Muted);
             var action = GalgameSession.Current.canResumeStory ? "继续刚才的调查" : completed == 7 ? "重访最后的夏天" : "前往下一段记忆";
             GalgameMenuUi.Button("ContinueJourney", journeyCard, action, new Vector2(-150, -57), new Vector2(325, 58), () => GalgameSession.ResumeFromMap());
             GalgameMenuUi.Button("ChapterJournal", journeyCard, "翻开章节手记", new Vector2(185, -57), new Vector2(275, 58), OpenMemory);

@@ -15,13 +15,19 @@ namespace GalgameFramework
         public Button advanceButton;
         public RectTransform actionButtonRoot;
         public Button speedButton;
+        public Button autoButton;
+        public Button backlogButton;
         public Button saveButton;
         public Button loadButton;
         public Button skipButton;
+        public Button hideUiButton;
         public Text speedButtonText;
+        public Text autoButtonText;
+        public Text backlogButtonText;
         public Text saveButtonText;
         public Text loadButtonText;
         public Text skipButtonText;
+        public Text hideUiButtonText;
 
         private Image dialoguePanelImage;
         private Sprite dialogueFrameSprite;
@@ -32,9 +38,12 @@ namespace GalgameFramework
 
         public event Action AdvanceRequested;
         public event Action SpeedRequested;
+        public event Action AutoRequested;
+        public event Action BacklogRequested;
         public event Action SaveRequested;
         public event Action LoadRequested;
         public event Action SkipRequested;
+        public event Action HideUiRequested;
         public bool IsTyping => typewriter.IsTyping;
 
         public void Initialize(GalgameDialogueUiConfig config)
@@ -114,6 +123,15 @@ namespace GalgameFramework
             if (speedButtonText != null)
             {
                 speedButtonText.text = enabled ? "【倍速×2】" : "【倍速】";
+            }
+        }
+
+        public void SetAutoMode(bool enabled)
+        {
+            EnsureVisualSetup();
+            if (autoButtonText != null)
+            {
+                autoButtonText.text = enabled ? "【自动·开】" : "【自动】";
             }
         }
 
@@ -287,9 +305,12 @@ namespace GalgameFramework
             GalgameFontUtility.Apply(speakerText, GalgameFontRole.Heavy, 1.15f);
             GalgameFontUtility.Apply(bodyText, GalgameFontRole.Bold, 1.2f);
             GalgameFontUtility.Apply(speedButtonText, GalgameFontRole.Bold, 1.2f);
+            GalgameFontUtility.Apply(autoButtonText, GalgameFontRole.Bold, 1.2f);
+            GalgameFontUtility.Apply(backlogButtonText, GalgameFontRole.Bold, 1.2f);
             GalgameFontUtility.Apply(saveButtonText, GalgameFontRole.Bold, 1.2f);
             GalgameFontUtility.Apply(loadButtonText, GalgameFontRole.Bold, 1.2f);
             GalgameFontUtility.Apply(skipButtonText, GalgameFontRole.Bold, 1.2f);
+            GalgameFontUtility.Apply(hideUiButtonText, GalgameFontRole.Bold, 1.2f);
         }
 
         private void ApplyDialogueTextLayout(bool hasPortrait)
@@ -324,8 +345,8 @@ namespace GalgameFramework
                 layout = actionButtonRoot.gameObject.AddComponent<HorizontalLayoutGroup>();
             }
 
-            layout.padding = new RectOffset(config.actionPaddingLeft, config.actionPaddingRight, 0, 0);
-            layout.spacing = config.actionSpacing;
+            layout.padding = new RectOffset(Mathf.Min(config.actionPaddingLeft, 200), Mathf.Min(config.actionPaddingRight, 60), 0, 0);
+            layout.spacing = Mathf.Min(config.actionSpacing, 24f);
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
@@ -333,9 +354,12 @@ namespace GalgameFramework
             layout.childForceExpandHeight = true;
 
             speedButton = EnsureActionButton("SpeedButton", "【倍速】", speedButton, ref speedButtonText);
+            autoButton = EnsureActionButton("AutoButton", "【自动】", autoButton, ref autoButtonText);
+            backlogButton = EnsureActionButton("BacklogButton", "【记录】", backlogButton, ref backlogButtonText);
             saveButton = EnsureActionButton("SaveButton", "【存档】", saveButton, ref saveButtonText);
             loadButton = EnsureActionButton("LoadButton", "【读取】", loadButton, ref loadButtonText);
             skipButton = EnsureActionButton("SkipButton", "【跳过】", skipButton, ref skipButtonText);
+            hideUiButton = EnsureActionButton("HideUiButton", "【隐藏】", hideUiButton, ref hideUiButtonText);
         }
 
         private Button EnsureActionButton(string name, string label, Button current, ref Text labelText)
@@ -365,6 +389,10 @@ namespace GalgameFramework
             textRect.offsetMax = Vector2.zero;
             labelText.alignment = TextAnchor.MiddleCenter;
             labelText.color = Color.white;
+            labelText.fontSize = 24;
+            labelText.resizeTextForBestFit = true;
+            labelText.resizeTextMinSize = 15;
+            labelText.resizeTextMaxSize = 24;
             labelText.raycastTarget = false;
             if (string.IsNullOrWhiteSpace(labelText.text))
             {
@@ -389,9 +417,12 @@ namespace GalgameFramework
         {
             EnsureActionButtons();
             BindActionButton(speedButton, () => SpeedRequested?.Invoke());
+            BindActionButton(autoButton, () => AutoRequested?.Invoke());
+            BindActionButton(backlogButton, () => BacklogRequested?.Invoke());
             BindActionButton(saveButton, () => SaveRequested?.Invoke());
             BindActionButton(loadButton, () => LoadRequested?.Invoke());
             BindActionButton(skipButton, () => SkipRequested?.Invoke());
+            BindActionButton(hideUiButton, () => HideUiRequested?.Invoke());
         }
 
         private static void BindActionButton(Button button, Action action)

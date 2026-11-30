@@ -15,6 +15,8 @@ namespace GalgameFramework
         OpeningAnimation,
         Bgm,
         StopBgm,
+        Ambience,
+        StopAmbience,
         Sfx,
         Choice,
         Hotspot,

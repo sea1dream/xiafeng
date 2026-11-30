@@ -29,6 +29,7 @@ namespace GalgameFramework
         public string CurrentBackgroundKey { get; set; }
         public string CurrentCgKey { get; set; }
         public string CurrentBgmKey { get; set; }
+        public string CurrentAmbienceKey { get; set; }
         public IReadOnlyDictionary<string, string> Variables => variables;
         public IReadOnlyDictionary<string, GalgameCharacterState> Characters => characters;
         public IReadOnlyCollection<string> UnlockedCgs => unlockedCgs;
@@ -153,6 +154,7 @@ namespace GalgameFramework
             CurrentBackgroundKey = string.Empty;
             CurrentCgKey = string.Empty;
             CurrentBgmKey = string.Empty;
+            CurrentAmbienceKey = string.Empty;
         }
 
         public void LoadFromSave(GalgameSaveData data)
@@ -166,6 +168,7 @@ namespace GalgameFramework
             CurrentBackgroundKey = data.backgroundKey;
             CurrentCgKey = data.cgKey;
             CurrentBgmKey = data.bgmKey;
+            CurrentAmbienceKey = data.ambienceKey;
 
             if (data.variables != null)
             {

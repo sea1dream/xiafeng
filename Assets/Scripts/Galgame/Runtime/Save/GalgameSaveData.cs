@@ -24,6 +24,7 @@ namespace GalgameFramework
         public string backgroundKey;
         public string cgKey;
         public string bgmKey;
+        public string ambienceKey;
         public string objectiveText;
         public string progressText;
         public string savedAt;

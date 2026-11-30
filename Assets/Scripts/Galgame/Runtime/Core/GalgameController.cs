@@ -39,10 +39,16 @@ namespace GalgameFramework
         private bool waitingForInput;
         private bool waitingForPuzzle;
         private bool fastTextMode;
+        private bool autoPlayMode;
+        private float autoPlayTimer;
+        private float ctrlSkipTimer;
+        private bool uiHidden;
+        private bool backlogOpen;
         private Coroutine waitCoroutine;
         private bool waitingForOpening;
         private bool sessionPaused;
         private GalgameSessionMenu sessionMenu;
+        private GalgameBacklogView backlogView;
         private Image modalInputBlocker;
         private GalgameCharacterPresentationConfig characterPresentationConfig;
         private GalgameHotspotPresentationConfig hotspotPresentationConfig;
@@ -51,10 +57,18 @@ namespace GalgameFramework
         private readonly GalgameRuntimeState state = new GalgameRuntimeState();
 
         private const float FastTextMultiplier = 2f;
+        private const float AutoPlayDelayNormal = 1.35f;
+        private const float AutoPlayDelayFast = 0.72f;
+        private const float CtrlSkipInterval = 0.085f;
 
         public GalgameRuntimeState State => state;
         public string CurrentScriptResourcePath => scriptResourcePath;
         public int CurrentCommandIndex => currentIndex;
+        public GalgameSessionMenu SessionMenu => sessionMenu;
+        public GalgameBacklogView BacklogView => backlogView;
+        public bool IsAutoPlayMode => autoPlayMode;
+        public bool IsUiHidden => uiHidden;
+        public bool IsBacklogOpen => backlogOpen;
         public bool CanSaveGame => script != null && !storyEnded && !waitingForOpening && waitCoroutine == null
             && currentIndex >= 0 && currentIndex < script.Count
             && (script[currentIndex].type == NovelCommandType.Say || script[currentIndex].type == NovelCommandType.Choice
@@ -66,11 +80,18 @@ namespace GalgameFramework
         public void SetSessionPaused(bool paused)
         {
             sessionPaused = paused;
-            if (paused && inputView != null)
+            if (paused)
             {
-                inputView.DeactivateFocus();
+                if (uiHidden) SetUiHidden(false);
+                if (backlogOpen) CloseBacklog();
+                if (inputView != null) inputView.DeactivateFocus();
             }
         }
+
+        private bool IsOnDialogueLine => script != null && !storyEnded && !waitingForOpening && waitCoroutine == null
+            && !waitingForChoice && !waitingForHotspot && !waitingForInput && !waitingForPuzzle
+            && currentIndex >= 0 && currentIndex < script.Count
+            && script[currentIndex].type == NovelCommandType.Say;
 
         private void Awake()
         {
@@ -79,10 +100,14 @@ namespace GalgameFramework
             {
                 dialogueView.AdvanceRequested += HandleAdvanceRequested;
                 dialogueView.SpeedRequested += ToggleDialogueSpeed;
+                dialogueView.AutoRequested += ToggleAutoPlay;
+                dialogueView.BacklogRequested += OpenBacklog;
                 dialogueView.SaveRequested += OpenSaveMenu;
                 dialogueView.LoadRequested += OpenLoadMenu;
                 dialogueView.SkipRequested += HandleAdvanceRequested;
+                dialogueView.HideUiRequested += ToggleUiHidden;
                 dialogueView.SetSpeedMode(fastTextMode);
+                dialogueView.SetAutoMode(autoPlayMode);
             }
 
             if (quickMenuView != null)
@@ -96,6 +121,103 @@ namespace GalgameFramework
             }
             EnsureSaveLoadView();
             sessionMenu = GalgameSessionMenu.Create(this, saveLoadView, saveService);
+            backlogView = GalgameBacklogView.Create(HandleBacklogClosed);
+        }
+
+        private void Update()
+        {
+            if (sessionPaused || storyEnded || waitingForOpening)
+            {
+                return;
+            }
+
+            if (backlogOpen)
+            {
+                if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.L))
+                {
+                    CloseBacklog();
+                }
+
+                return;
+            }
+
+            if (uiHidden)
+            {
+                if (Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1)
+                    || Input.GetKeyDown(KeyCode.H) || Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Space))
+                {
+                    SetUiHidden(false);
+                }
+
+                return;
+            }
+
+            if (waitingForInput || waitingForPuzzle)
+            {
+                return;
+            }
+
+            if (IsOnDialogueLine)
+            {
+                if (Input.GetKeyDown(KeyCode.L) || Input.mouseScrollDelta.y > 0.25f)
+                {
+                    OpenBacklog();
+                    return;
+                }
+
+                if (Input.GetKeyDown(KeyCode.H) || Input.GetMouseButtonDown(1))
+                {
+                    SetUiHidden(true);
+                    return;
+                }
+
+                if (Input.GetKeyDown(KeyCode.A))
+                {
+                    ToggleAutoPlay();
+                    return;
+                }
+
+                if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return))
+                {
+                    HandleAdvanceRequested();
+                    return;
+                }
+
+                if (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl))
+                {
+                    ctrlSkipTimer += Time.unscaledDeltaTime;
+                    if (ctrlSkipTimer >= CtrlSkipInterval)
+                    {
+                        ctrlSkipTimer = 0f;
+                        if (dialogueView != null && dialogueView.IsTyping) dialogueView.CompleteTyping();
+                        else HandleAdvanceRequested();
+                    }
+                    return;
+                }
+                ctrlSkipTimer = 0f;
+
+                if (autoPlayMode)
+                {
+                    if (dialogueView != null && dialogueView.IsTyping)
+                    {
+                        autoPlayTimer = 0f;
+                    }
+                    else
+                    {
+                        autoPlayTimer += Time.deltaTime;
+                        var delay = fastTextMode ? AutoPlayDelayFast : AutoPlayDelayNormal;
+                        if (autoPlayTimer >= delay)
+                        {
+                            autoPlayTimer = 0f;
+                            HandleAdvanceRequested();
+                        }
+                    }
+                }
+            }
+            else if (autoPlayMode)
+            {
+                SetAutoPlay(false);
+            }
         }
 
         private void Start()
@@ -415,10 +537,12 @@ namespace GalgameFramework
 
         private void HandleAdvanceRequested()
         {
-            if (sessionPaused || storyEnded || waitingForOpening || waitCoroutine != null || waitingForChoice || waitingForHotspot || waitingForInput || waitingForPuzzle)
+            if (sessionPaused || backlogOpen || uiHidden || storyEnded || waitingForOpening || waitCoroutine != null || waitingForChoice || waitingForHotspot || waitingForInput || waitingForPuzzle)
             {
                 return;
             }
+
+            autoPlayTimer = 0f;
 
             if (dialogueView != null && dialogueView.IsTyping)
             {
@@ -437,6 +561,75 @@ namespace GalgameFramework
             {
                 dialogueView.SetSpeedMode(fastTextMode);
             }
+        }
+
+        public void ToggleAutoPlay()
+        {
+            SetAutoPlay(!autoPlayMode);
+        }
+
+        public void SetAutoPlay(bool enabled)
+        {
+            autoPlayMode = enabled;
+            autoPlayTimer = 0f;
+            if (dialogueView != null)
+            {
+                dialogueView.SetAutoMode(autoPlayMode);
+            }
+        }
+
+        public void OpenBacklog()
+        {
+            if (sessionPaused || waitingForOpening || storyEnded || backlogOpen)
+            {
+                return;
+            }
+
+            if (uiHidden) SetUiHidden(false);
+            SetAutoPlay(false);
+            backlogOpen = true;
+            backlogView?.Open(state.History);
+        }
+
+        public void CloseBacklog()
+        {
+            if (!backlogOpen)
+            {
+                return;
+            }
+
+            backlogOpen = false;
+            backlogView?.Close();
+        }
+
+        private void HandleBacklogClosed()
+        {
+            backlogOpen = false;
+        }
+
+        public void ToggleUiHidden()
+        {
+            SetUiHidden(!uiHidden);
+        }
+
+        public void SetUiHidden(bool hidden)
+        {
+            if (hidden && (sessionPaused || backlogOpen || !IsOnDialogueLine))
+            {
+                return;
+            }
+
+            if (uiHidden == hidden)
+            {
+                return;
+            }
+
+            uiHidden = hidden;
+            if (hidden) SetAutoPlay(false);
+            if (dialogueView != null) dialogueView.gameObject.SetActive(!hidden);
+            if (statusView != null) statusView.gameObject.SetActive(!hidden);
+            if (collectionView != null) collectionView.gameObject.SetActive(!hidden);
+            sessionMenu?.SetTriggerVisible(!hidden);
         }
 
         private float GetDialogueLettersPerSecond()
@@ -696,6 +889,7 @@ namespace GalgameFramework
             if (audioService != null)
             {
                 audioService.StopBgm();
+                audioService.StopAmbience();
             }
 
             var sceneName = string.IsNullOrWhiteSpace(returnSceneName) ? "Cover" : returnSceneName;
@@ -714,6 +908,7 @@ namespace GalgameFramework
             if (audioService != null)
             {
                 audioService.StopBgm();
+                audioService.StopAmbience();
             }
 
             if (string.IsNullOrWhiteSpace(sceneName))
@@ -798,6 +993,9 @@ namespace GalgameFramework
 
         private void CancelPendingTransitions()
         {
+            SetAutoPlay(false);
+            if (uiHidden) SetUiHidden(false);
+            if (backlogOpen) CloseBacklog();
             HidePuzzle();
             if (waitCoroutine != null) StopCoroutine(waitCoroutine);
             waitCoroutine = null;
@@ -896,10 +1094,20 @@ namespace GalgameFramework
             if (string.IsNullOrWhiteSpace(state.CurrentBgmKey))
             {
                 audioService.StopBgm();
-                return;
+            }
+            else
+            {
+                audioService.PlayBgm(state.CurrentBgmKey);
             }
 
-            audioService.PlayBgm(state.CurrentBgmKey);
+            if (string.IsNullOrWhiteSpace(state.CurrentAmbienceKey))
+            {
+                audioService.StopAmbience();
+            }
+            else
+            {
+                audioService.PlayAmbience(state.CurrentAmbienceKey);
+            }
         }
 
         private static string ResolveThumbnailResourcePath(GalgameSaveData data)

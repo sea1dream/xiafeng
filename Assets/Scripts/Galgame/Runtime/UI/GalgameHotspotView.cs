@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace GalgameFramework
@@ -106,6 +107,51 @@ namespace GalgameFramework
             button.transition = Selectable.Transition.None;
             button.onClick.RemoveAllListeners();
             button.onClick.AddListener(() => onHotspotSelected?.Invoke(hotspot));
+
+            if (!string.IsNullOrWhiteSpace(hotspot.text))
+            {
+                var badge = CreateHoverBadge(buttonObject.transform, hotspot.text.Trim());
+                var hover = buttonObject.AddComponent<HotspotHoverIndicator>();
+                hover.target = badge;
+            }
+        }
+
+        private static GameObject CreateHoverBadge(Transform parent, string label)
+        {
+            var badge = GalgameMenuUi.Rect("HoverBadge", parent);
+            badge.anchorMin = new Vector2(0.5f, 0.5f);
+            badge.anchorMax = new Vector2(0.5f, 0.5f);
+            badge.pivot = new Vector2(0.5f, 0.5f);
+            badge.anchoredPosition = Vector2.zero;
+            var width = Mathf.Clamp(label.Length * 24f + 44f, 128f, 340f);
+            badge.sizeDelta = new Vector2(width, 44f);
+            var bg = badge.gameObject.AddComponent<Image>();
+            bg.color = new Color(GalgameMenuUi.Paper.r, GalgameMenuUi.Paper.g, GalgameMenuUi.Paper.b, 0.94f);
+            bg.raycastTarget = false;
+            GalgameMenuUi.AddInkBorder(badge.gameObject, GalgameMenuUi.BorderInk, 2f);
+            GalgameMenuUi.Text("Text", badge, label, Vector2.zero, new Vector2(width - 18f, 36f), 20, GalgameMenuUi.Ink);
+            badge.gameObject.SetActive(false);
+            return badge.gameObject;
+        }
+
+        private sealed class HotspotHoverIndicator : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+        {
+            public GameObject target;
+
+            public void OnPointerEnter(PointerEventData eventData)
+            {
+                if (target != null) target.SetActive(true);
+            }
+
+            public void OnPointerExit(PointerEventData eventData)
+            {
+                if (target != null) target.SetActive(false);
+            }
+
+            private void OnDisable()
+            {
+                if (target != null) target.SetActive(false);
+            }
         }
 
         private static void CreateSpriteVisual(Transform parent, Sprite sprite, bool preserveAspect, float alpha, float scale)

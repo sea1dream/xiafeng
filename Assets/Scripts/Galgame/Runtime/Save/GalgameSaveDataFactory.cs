@@ -19,6 +19,7 @@ namespace GalgameFramework
                 backgroundKey = state.CurrentBackgroundKey,
                 cgKey = state.CurrentCgKey,
                 bgmKey = state.CurrentBgmKey,
+                ambienceKey = state.CurrentAmbienceKey,
                 objectiveText = objectiveText ?? string.Empty,
                 progressText = progressText ?? string.Empty
             };

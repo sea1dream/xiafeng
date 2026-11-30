@@ -64,6 +64,7 @@ namespace GalgameFramework
                     case NovelCommandType.Cg:
                         controller.state.CurrentCgKey = command.resourceKey;
                         controller.state.UnlockCg(command.resourceKey);
+                        GalgameGalleryCatalog.RecordCg(command.resourceKey);
                         if (controller.stageView != null)
                         {
                             controller.stageView.ShowCg(command.resourceKey);
@@ -85,6 +86,24 @@ namespace GalgameFramework
                         if (controller.audioService != null)
                         {
                             controller.audioService.StopBgm();
+                        }
+                        controller.currentIndex++;
+                        return CommandExecutionResult.Continue;
+
+                    case NovelCommandType.Ambience:
+                        controller.state.CurrentAmbienceKey = command.resourceKey;
+                        if (controller.audioService != null)
+                        {
+                            controller.audioService.PlayAmbience(command.resourceKey);
+                        }
+                        controller.currentIndex++;
+                        return CommandExecutionResult.Continue;
+
+                    case NovelCommandType.StopAmbience:
+                        controller.state.CurrentAmbienceKey = string.Empty;
+                        if (controller.audioService != null)
+                        {
+                            controller.audioService.StopAmbience();
                         }
                         controller.currentIndex++;
                         return CommandExecutionResult.Continue;
@@ -227,6 +246,10 @@ namespace GalgameFramework
 
                     case NovelCommandType.SetVariable:
                         controller.state.SetVariable(command.variableName, command.variableValue);
+                        if (string.Equals(command.variableValue, "true", System.StringComparison.OrdinalIgnoreCase))
+                        {
+                            GalgameGalleryCatalog.RecordEnding(command.variableName);
+                        }
                         controller.RefreshCollectionView();
                         controller.currentIndex++;
                         return CommandExecutionResult.Continue;

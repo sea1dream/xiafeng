@@ -54,6 +54,8 @@ namespace GalgameFramework
                     case NovelCommandType.Cg:
                     case NovelCommandType.Bgm:
                     case NovelCommandType.StopBgm:
+                    case NovelCommandType.Ambience:
+                    case NovelCommandType.StopAmbience:
                     case NovelCommandType.Sfx:
                         return stageCommands.Execute(command);
 

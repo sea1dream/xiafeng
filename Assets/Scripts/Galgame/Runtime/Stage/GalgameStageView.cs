@@ -20,6 +20,7 @@ namespace GalgameFramework
         private GalgameConfig config;
         private GalgameCharacterPresentationConfig presentationConfig;
         private Coroutine backgroundFadeCoroutine;
+        private Coroutine cgFadeCoroutine;
         private Coroutine endingCardCoroutine;
         private Text endingCardText;
         private Text endingCardSubtitleText;
@@ -301,14 +302,64 @@ namespace GalgameFramework
                 return;
             }
 
+            if (cgFadeCoroutine != null)
+            {
+                StopCoroutine(cgFadeCoroutine);
+                cgFadeCoroutine = null;
+            }
+
             var sprite = LoadSprite(config.cgResourcePath, resourceKey);
             cgImage.sprite = sprite;
-            cgImage.color = sprite != null ? Color.white : Color.clear;
-            cgImage.gameObject.SetActive(sprite != null);
+            if (sprite == null)
+            {
+                cgImage.color = Color.clear;
+                cgImage.gameObject.SetActive(false);
+                return;
+            }
+
+            cgImage.gameObject.SetActive(true);
+            if (!Application.isPlaying || sceneFadeDuration <= 0f)
+            {
+                cgImage.color = Color.white;
+                return;
+            }
+
+            cgImage.color = new Color(1f, 1f, 1f, 0f);
+            cgFadeCoroutine = StartCoroutine(FadeCgIn(Mathf.Min(0.28f, sceneFadeDuration * 0.65f)));
+        }
+
+        private IEnumerator FadeCgIn(float duration)
+        {
+            var elapsed = 0f;
+            var safeDuration = Mathf.Max(0.05f, duration);
+            while (elapsed < safeDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                var alpha = Mathf.Clamp01(elapsed / safeDuration);
+                if (cgImage != null)
+                {
+                    cgImage.color = new Color(1f, 1f, 1f, alpha);
+                }
+
+                yield return null;
+            }
+
+            if (cgImage != null)
+            {
+                cgImage.color = Color.white;
+            }
+
+            cgFadeCoroutine = null;
         }
 
         public void HideCg()
         {
+            if (cgFadeCoroutine != null)
+            {
+                StopCoroutine(cgFadeCoroutine);
+                cgFadeCoroutine = null;
+            }
+
             if (cgImage != null)
             {
                 cgImage.sprite = null;
@@ -420,9 +471,12 @@ namespace GalgameFramework
         public void CancelTransitions()
         {
             if (backgroundFadeCoroutine != null) StopCoroutine(backgroundFadeCoroutine);
+            if (cgFadeCoroutine != null) StopCoroutine(cgFadeCoroutine);
             if (endingCardCoroutine != null) StopCoroutine(endingCardCoroutine);
             backgroundFadeCoroutine = null;
+            cgFadeCoroutine = null;
             endingCardCoroutine = null;
+            if (cgImage != null && cgImage.gameObject.activeSelf && cgImage.sprite != null) cgImage.color = Color.white;
             if (fadeOverlayImage != null) fadeOverlayImage.gameObject.SetActive(false);
             if (endingCardText != null) endingCardText.gameObject.SetActive(false);
             if (endingCardSubtitleText != null) endingCardSubtitleText.gameObject.SetActive(false);
