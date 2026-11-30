@@ -17,7 +17,7 @@ namespace GalgameFramework.Editor
             importer.spriteImportMode = SpriteImportMode.Single;
             importer.alphaIsTransparency = true;
             importer.mipmapEnabled = false;
-            importer.maxTextureSize = 4096;
+            importer.maxTextureSize = 2048;
         }
     }
 }
