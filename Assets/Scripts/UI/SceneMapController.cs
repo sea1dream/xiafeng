@@ -116,8 +116,8 @@ namespace UI
         private Text confirmDialogText;
         private Button confirmYesButton;
         private Button confirmNoButton;
-        [SerializeField, Range(0, 7)] private int initialUnlockedSchoolChapterCount = 2;
         private int unlockedSchoolChapterCount;
+        private RectTransform journeyCard;
         private GameObject memoryChapterRoot;
         private GameObject memoryTextRoot;
         private readonly List<ChapterEntryView> schoolChapterEntries = new List<ChapterEntryView>();
@@ -142,11 +142,52 @@ namespace UI
 
         private void Awake()
         {
-            unlockedSchoolChapterCount = Mathf.Clamp(initialUnlockedSchoolChapterCount, 0, SchoolChapterLabels.Length);
-            canvas = FindObjectOfType<Canvas>();
+            GalgameSession.Remember(GalgameSession.CaptureMap());
+            unlockedSchoolChapterCount = Mathf.Min(GalgameChapterCatalog.CompletedCount(GalgameSession.Current) + 1, SchoolChapterLabels.Length);
+            foreach (CollectibleType type in Enum.GetValues(typeof(CollectibleType)))
+            {
+                if (!GalgameChapterCatalog.HasFlag(GalgameSession.Current, "map_collection_" + type)) continue;
+                collectedItems.Add(type);
+                collectedItemOrder.Add(type);
+            }
+            canvas = FindAnyObjectByType<Canvas>();
             LoadSprites();
             EnsurePopupUi();
+            var service = gameObject.AddComponent<GalgameSaveService>();
+            var saveView = GalgameRuntimeUiFactory.EnsureSaveLoadView(null, null);
+            var menu = GalgameSessionMenu.Create(null, saveView, service);
+            menu.BindMap(OpenMemory);
+            CreateJourneyCard();
+            foreach (var source in FindObjectsByType<AudioSource>())
+                source.gameObject.AddComponent<GalgameSceneMusic>().Bind(source);
+            GalgameSaveService.SaveAutosave(GalgameSession.CaptureMap());
         }
+
+        private void CreateJourneyCard()
+        {
+            journeyCard = GalgameMenuUi.Rect("CampusJourneyCard", canvas.transform);
+            journeyCard.anchorMin = journeyCard.anchorMax = new Vector2(0f, 0f);
+            journeyCard.pivot = Vector2.zero;
+            journeyCard.anchoredPosition = new Vector2(36f, 30f);
+            journeyCard.sizeDelta = new Vector2(700f, 210f);
+            journeyCard.gameObject.AddComponent<Image>().color = new Color(GalgameMenuUi.Paper.r, GalgameMenuUi.Paper.g, GalgameMenuUi.Paper.b, 0.96f);
+            GalgameMenuUi.AddInkBorder(journeyCard.gameObject, GalgameMenuUi.BorderInk, 2.5f);
+            GalgameMenuUi.Text("Title", journeyCard, "夏风经过的地方", new Vector2(0, 65), new Vector2(640, 45), 30, GalgameMenuUi.Ink);
+            var completed = GalgameChapterCatalog.CompletedCount(GalgameSession.Current);
+            var subtitle = completed == 7 ? "校园里的七段记忆已归位。你仍可以翻开手记，重访那些夏天。"
+                : $"已完成 {completed} / 7 章 · {GalgameChapterCatalog.NextChapterName(GalgameSession.Current)}";
+            GalgameMenuUi.Text("Progress", journeyCard, subtitle, new Vector2(0, 19), new Vector2(650, 46), 21, GalgameMenuUi.Muted);
+            var action = GalgameSession.Current.canResumeStory ? "继续刚才的调查" : completed == 7 ? "重访最后的夏天" : "前往下一段记忆";
+            GalgameMenuUi.Button("ContinueJourney", journeyCard, action, new Vector2(-150, -57), new Vector2(325, 58), () => GalgameSession.ResumeFromMap());
+            GalgameMenuUi.Button("ChapterJournal", journeyCard, "翻开章节手记", new Vector2(185, -57), new Vector2(275, 58), OpenMemory);
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) GalgameSaveService.SaveAutosave(GalgameSession.CaptureMap());
+        }
+
+        private void OnApplicationQuit() => GalgameSaveService.SaveAutosave(GalgameSession.CaptureMap());
 
         public void OpenClues()
         {
@@ -243,7 +284,8 @@ namespace UI
 
         private void HandleSchoolChapterSelected(string chapterName)
         {
-            Debug.Log($"TODO: 进入剧情关卡 -> {chapterName}");
+            var chapter = Array.IndexOf(SchoolChapterLabels, chapterName);
+            GalgameSession.EnterChapter(chapter);
         }
 
         private void EnableCollectionAddMode()
@@ -260,6 +302,7 @@ namespace UI
             }
 
             pendingConfirmationCollectible = collectibleType;
+            if (journeyCard != null) journeyCard.gameObject.SetActive(false);
             popupRoot.SetActive(true);
             popupRoot.transform.SetAsLastSibling();
             popupImage.sprite = null;
@@ -291,6 +334,8 @@ namespace UI
                 collectedItems.Add(pendingConfirmationCollectible.Value))
             {
                 collectedItemOrder.Add(pendingConfirmationCollectible.Value);
+                GalgameChapterCatalog.SetFlag(GalgameSession.Current, "map_collection_" + pendingConfirmationCollectible.Value);
+                GalgameSaveService.SaveAutosave(GalgameSession.CaptureMap());
             }
 
             FinishCollectionConfirmation();
@@ -317,6 +362,7 @@ namespace UI
 
             HideMemoryJournal();
             popupRoot.SetActive(false);
+            if (journeyCard != null) journeyCard.gameObject.SetActive(true);
         }
 
         private void LoadSprites()
@@ -419,6 +465,7 @@ namespace UI
 
         private void ShowPopup(Sprite sprite, Rect contentRect, bool showPlus, bool showCollectionItems)
         {
+            if (journeyCard != null) journeyCard.gameObject.SetActive(false);
             if (popupRoot == null || popupImage == null)
             {
                 return;

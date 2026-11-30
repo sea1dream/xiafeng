@@ -223,6 +223,16 @@ namespace GalgameFramework
                     AddInput(tokens, lineNumber, commands, false);
                     break;
 
+                case "puzzle":
+                    AddIfEnough(tokens, 3, () => commands.Add(new NovelCommand
+                    {
+                        type = NovelCommandType.Puzzle,
+                        lineNumber = lineNumber,
+                        resourceKey = tokens[1],
+                        targetLabel = tokens[2]
+                    }));
+                    break;
+
                 case "input_inline":
                 case "inputinline":
                 case "inlineinput":
@@ -487,7 +497,7 @@ namespace GalgameFramework
                 return fallback;
             }
 
-            return float.TryParse(tokens[index], out var value) ? value : fallback;
+            return float.TryParse(tokens[index], NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : fallback;
         }
 
         private static float ReadFloatInvariant(List<string> tokens, int index, float fallback)

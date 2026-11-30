@@ -35,17 +35,18 @@ namespace GalgameFramework
             }
         }
 
-        public void ShowInput(string prompt, Action<string> onSubmitted, bool inlineMode = false)
+        public void ShowInput(string prompt, Action<string> onSubmitted, bool inlineMode = false, int expectedLength = 0)
         {
             submitted = onSubmitted;
             gameObject.SetActive(true);
-            ApplyLayout(inlineMode);
-            inlineModeActive = inlineMode;
+            var useInline = inlineMode && (expectedLength <= 0 || expectedLength == GalgameInlineInputLayout.DigitRects.Length);
+            ApplyLayout(useInline);
+            inlineModeActive = useInline;
 
             if (promptText != null)
             {
                 promptText.text = prompt ?? string.Empty;
-                promptText.gameObject.SetActive(!inlineMode);
+                promptText.gameObject.SetActive(!useInline);
             }
 
             if (inputField != null)
@@ -55,6 +56,25 @@ namespace GalgameFramework
                 inputField.onValueChanged.AddListener(HandleInputValueChanged);
                 UpdateInlineDigits(inputField.text);
                 FocusInputField();
+            }
+        }
+
+        public void DeactivateFocus()
+        {
+            if (focusCoroutine != null)
+            {
+                StopCoroutine(focusCoroutine);
+                focusCoroutine = null;
+            }
+
+            if (inputField != null)
+            {
+                inputField.DeactivateInputField();
+            }
+
+            if (EventSystem.current != null && inputField != null && EventSystem.current.currentSelectedGameObject == inputField.gameObject)
+            {
+                EventSystem.current.SetSelectedGameObject(null);
             }
         }
 
@@ -132,8 +152,14 @@ namespace GalgameFramework
 
             if (panelImage != null)
             {
-                panelImage.color = new Color(0f, 0f, 0f, 0.72f);
+                panelImage.color = GalgameMenuUi.Paper;
                 panelImage.raycastTarget = true;
+                GalgameMenuUi.AddInkBorder(gameObject, GalgameMenuUi.BorderInk, 3f);
+            }
+
+            if (promptText != null)
+            {
+                promptText.color = GalgameMenuUi.Ink;
             }
 
             if (layoutGroup != null)
@@ -159,19 +185,20 @@ namespace GalgameFramework
                 {
                     fieldImage.color = Color.white;
                     fieldImage.raycastTarget = true;
+                    GalgameMenuUi.AddInkBorder(inputField.gameObject, GalgameMenuUi.BorderInk, 2f);
                 }
 
                 if (inputField.textComponent != null)
                 {
                     inputField.textComponent.fontSize = 26;
                     inputField.textComponent.alignment = TextAnchor.MiddleLeft;
-                    inputField.textComponent.color = new Color(0.06f, 0.06f, 0.06f, 1f);
+                    inputField.textComponent.color = GalgameMenuUi.Ink;
                 }
 
                 if (inputField.placeholder is Text placeholder)
                 {
                     placeholder.text = "输入答案";
-                    placeholder.color = new Color(0.45f, 0.45f, 0.45f, 0.8f);
+                    placeholder.color = GalgameMenuUi.Muted;
                 }
             }
 
@@ -182,15 +209,16 @@ namespace GalgameFramework
                 var buttonImage = submitButton.GetComponent<Image>();
                 if (buttonImage != null)
                 {
-                    buttonImage.color = new Color(1f, 1f, 1f, 0.88f);
+                    buttonImage.color = GalgameMenuUi.Ink;
                     buttonImage.raycastTarget = true;
+                    GalgameMenuUi.AddInkBorder(submitButton.gameObject, GalgameMenuUi.BorderInk, 2f);
                 }
 
                 var label = submitButton.GetComponentInChildren<Text>();
                 if (label != null)
                 {
                     label.text = "确认";
-                    label.color = new Color(0.08f, 0.08f, 0.1f, 1f);
+                    label.color = GalgameMenuUi.Paper;
                 }
             }
         }

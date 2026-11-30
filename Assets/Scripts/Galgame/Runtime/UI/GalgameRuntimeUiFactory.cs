@@ -41,13 +41,13 @@ namespace GalgameFramework
                 return current;
             }
 
-            current = Object.FindObjectOfType<GalgameHotspotView>(true);
+            current = Object.FindAnyObjectByType<GalgameHotspotView>(FindObjectsInactive.Include);
             if (current != null)
             {
                 return current;
             }
 
-            var canvas = Object.FindObjectOfType<Canvas>();
+            var canvas = Object.FindAnyObjectByType<Canvas>();
             if (canvas == null)
             {
                 Debug.LogError("GalgameController cannot create hotspots without a Canvas.");
@@ -72,13 +72,13 @@ namespace GalgameFramework
                 return current;
             }
 
-            current = Object.FindObjectOfType<GalgameCollectionView>(true);
+            current = Object.FindAnyObjectByType<GalgameCollectionView>(FindObjectsInactive.Include);
             if (current != null)
             {
                 return current;
             }
 
-            var canvas = Object.FindObjectOfType<Canvas>();
+            var canvas = Object.FindAnyObjectByType<Canvas>();
             if (canvas == null)
             {
                 Debug.LogError("GalgameController cannot create collection view without a Canvas.");
@@ -98,13 +98,13 @@ namespace GalgameFramework
                 return current;
             }
 
-            current = Object.FindObjectOfType<GalgameOpeningAnimationView>(true);
+            current = Object.FindAnyObjectByType<GalgameOpeningAnimationView>(FindObjectsInactive.Include);
             if (current != null)
             {
                 return current;
             }
 
-            var canvas = Object.FindObjectOfType<Canvas>();
+            var canvas = Object.FindAnyObjectByType<Canvas>();
             if (canvas == null)
             {
                 Debug.LogError("GalgameController cannot create opening animation without a Canvas.");
@@ -126,7 +126,7 @@ namespace GalgameFramework
                 return current;
             }
 
-            var canvas = Object.FindObjectOfType<Canvas>();
+            var canvas = Object.FindAnyObjectByType<Canvas>();
             if (canvas == null)
             {
                 return null;
@@ -244,7 +244,7 @@ namespace GalgameFramework
 
         private static Transform FindCanvasTransform()
         {
-            var canvas = Object.FindObjectOfType<Canvas>();
+            var canvas = Object.FindAnyObjectByType<Canvas>();
             return canvas != null ? canvas.transform : null;
         }
 

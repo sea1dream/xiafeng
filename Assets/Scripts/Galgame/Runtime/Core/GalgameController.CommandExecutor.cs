@@ -62,6 +62,7 @@ namespace GalgameFramework
                     case NovelCommandType.Choice:
                     case NovelCommandType.Hotspot:
                     case NovelCommandType.Input:
+                    case NovelCommandType.Puzzle:
                         return modalCommands.Execute(command);
 
                     default:

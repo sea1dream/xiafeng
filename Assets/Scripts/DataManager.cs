@@ -23,7 +23,7 @@ namespace GalgameFramework
                     return instance;
                 }
 
-                instance = FindObjectOfType<DataManager>();
+                instance = FindAnyObjectByType<DataManager>();
                 if (instance != null)
                 {
                     instance.Initialize();
@@ -87,8 +87,8 @@ namespace GalgameFramework
 
             initialized = true;
             DontDestroyOnLoad(gameObject);
-            soundVolume = PlayerPrefs.GetFloat(SoundVolumeKey, DefaultVolume);
-            sfxVolume = PlayerPrefs.GetFloat(SfxVolumeKey, DefaultVolume);
+            soundVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(SoundVolumeKey, DefaultVolume));
+            sfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(SfxVolumeKey, DefaultVolume));
         }
 
         private void SetSoundVolume(float value)

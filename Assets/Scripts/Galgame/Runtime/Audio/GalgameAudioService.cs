@@ -17,8 +17,8 @@ namespace GalgameFramework
         public void Initialize(GalgameConfig runtimeConfig)
         {
             config = runtimeConfig;
-            EnsureSources();
             BindDataManager();
+            EnsureSources();
         }
 
         private void OnDestroy()

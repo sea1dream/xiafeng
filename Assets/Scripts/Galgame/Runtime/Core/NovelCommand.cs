@@ -27,7 +27,8 @@ namespace GalgameFramework
         Wait,
         EndingCard,
         LoadScene,
-        End
+        End,
+        Puzzle
     }
 
     [Serializable]

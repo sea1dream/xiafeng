@@ -24,6 +24,7 @@ namespace UI
         private DataManager dataManager;
         private GalgameSaveLoadView coverLoadView;
         private GalgameSaveService coverSaveService;
+        private GameObject newGameConfirmation;
 
         private readonly Color panelColor = new Color(0.13f, 0.10f, 0.09f, 0.94f);
         private readonly Color borderColor = new Color(0.78f, 0.58f, 0.40f, 0.95f);
@@ -33,14 +34,48 @@ namespace UI
         private void Awake()
         {
             dataManager = DataManager.Instance;
-            canvas = FindObjectOfType<Canvas>();
+            canvas = FindAnyObjectByType<Canvas>();
             EnsureSettingsPanel();
             RefreshSettingsUi();
+            CreateContinueButton();
+            var music = gameObject.AddComponent<GalgameAudioService>();
+            music.Initialize(Resources.Load<GalgameConfig>("Galgame/Config/DefaultGalgameConfig") ?? GalgameConfig.CreateRuntimeDefault());
+            music.PlayBgm("bgm_truth_theme");
         }
 
         public void StartGame()
         {
-            SceneManager.LoadScene(startSceneName);
+            if (!GalgameSaveService.TryLoadAutosave(out _))
+            {
+                GalgameSession.StartNewGame();
+                return;
+            }
+            ShowNewGameConfirmation();
+        }
+
+        private void CreateContinueButton()
+        {
+            if (canvas == null || !GalgameSaveService.TryLoadAutosave(out _)) return;
+            var button = GalgameMenuUi.Button("ContinueJourney", canvas.transform, "继续上次的旅程", new Vector2(-260, 108), new Vector2(380, 72), () => GalgameSession.ContinueGame());
+            var rect = (RectTransform)button.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(1, 0);
+        }
+
+        private void ShowNewGameConfirmation()
+        {
+            if (newGameConfirmation != null) { newGameConfirmation.SetActive(true); newGameConfirmation.transform.SetAsLastSibling(); return; }
+            var overlay = GalgameMenuUi.Rect("NewJourneyConfirmation", canvas.transform);
+            GalgameMenuUi.Stretch(overlay);
+            overlay.gameObject.AddComponent<Image>().color = GalgameMenuUi.Backdrop;
+            newGameConfirmation = overlay.gameObject;
+            var card = GalgameMenuUi.Rect("Card", overlay);
+            card.sizeDelta = new Vector2(820, 390);
+            card.gameObject.AddComponent<Image>().color = GalgameMenuUi.Paper;
+            GalgameMenuUi.AddInkBorder(card.gameObject, GalgameMenuUi.BorderInk, 3f);
+            GalgameMenuUi.Text("Title", card, "再走一次那个夏天？", new Vector2(0, 104), new Vector2(740, 70), 38, GalgameMenuUi.Ink);
+            GalgameMenuUi.Text("Body", card, "重新开始会更新自动进度。\n五个手动存档仍然保留，可以随时读取。", new Vector2(0, 22), new Vector2(740, 90), 25, GalgameMenuUi.Muted);
+            GalgameMenuUi.Button("Cancel", card, "保留当前旅程", new Vector2(-180, -100), new Vector2(320, 64), () => newGameConfirmation.SetActive(false));
+            GalgameMenuUi.Button("Confirm", card, "重新开始", new Vector2(180, -100), new Vector2(320, 64), GalgameSession.StartNewGame);
         }
 
         public void OpenMainMenu()
@@ -123,8 +158,7 @@ namespace UI
                 return;
             }
 
-            GalgamePendingLoadRequest.RequestLoadSlot(safeSlot);
-            SceneManager.LoadScene(startSceneName);
+            if (saveReader.TryLoad(safeSlot, out var data)) GalgameSession.Load(data);
         }
 
         public void OpenSettings()
@@ -185,7 +219,7 @@ namespace UI
                 return;
             }
 
-            coverLoadView = FindObjectOfType<GalgameSaveLoadView>(true);
+            coverLoadView = FindAnyObjectByType<GalgameSaveLoadView>(FindObjectsInactive.Include);
             if (coverLoadView == null)
             {
                 coverLoadView = CreateCoverLoadViewFromPrefab();
@@ -201,7 +235,7 @@ namespace UI
                 return;
             }
 
-            coverLoadView.Bind(null);
+            coverLoadView.BindSession(null, data => GalgameSession.Load(data), EnsureCoverSaveService());
             BindCoverLoadSlots();
         }
 
@@ -214,7 +248,7 @@ namespace UI
 
             if (canvas == null)
             {
-                canvas = FindObjectOfType<Canvas>();
+                canvas = FindAnyObjectByType<Canvas>();
             }
 
             if (canvas == null)
@@ -251,33 +285,7 @@ namespace UI
 
         private void RefreshCoverLoadSlots()
         {
-            if (coverLoadView == null || coverLoadView.slotButtons == null)
-            {
-                return;
-            }
-
-            var saveReader = EnsureCoverSaveService();
-            for (var i = 0; i < coverLoadView.slotButtons.Length; i++)
-            {
-                var hasSave = saveReader != null && saveReader.HasSave(i);
-                var button = coverLoadView.slotButtons[i];
-                if (button != null)
-                {
-                    button.interactable = hasSave;
-                }
-
-                if (coverLoadView.slotTexts != null && i < coverLoadView.slotTexts.Length && coverLoadView.slotTexts[i] != null)
-                {
-                    var state = GetCoverSaveSlotSummary(saveReader, i);
-                    var action = hasSave ? "点击读取" : "不可读取";
-                    coverLoadView.slotTexts[i].text = $"存档 {i + 1}\n{state}\n{action}";
-                }
-
-                if (coverLoadView.slotThumbnailImages != null && i < coverLoadView.slotThumbnailImages.Length && coverLoadView.slotThumbnailImages[i] != null)
-                {
-                    ApplyCoverSaveThumbnail(coverLoadView.slotThumbnailImages[i], LoadCoverSaveSlotThumbnail(saveReader, i));
-                }
-            }
+            coverLoadView?.RefreshSlots();
         }
 
         private GalgameSaveService EnsureCoverSaveService()
@@ -295,39 +303,6 @@ namespace UI
             return coverSaveService;
         }
 
-        private static string GetCoverSaveSlotSummary(GalgameSaveService saveReader, int slot)
-        {
-            if (saveReader == null || !saveReader.HasSave(slot) || !saveReader.TryLoad(slot, out var data))
-            {
-                return "空存档";
-            }
-
-            return string.IsNullOrWhiteSpace(data.savedAt) ? "已有存档" : data.savedAt;
-        }
-
-        private static Sprite LoadCoverSaveSlotThumbnail(GalgameSaveService saveReader, int slot)
-        {
-            if (saveReader == null || !saveReader.HasSave(slot) || !saveReader.TryLoad(slot, out var data))
-            {
-                return null;
-            }
-
-            var path = GalgameSaveDataFactory.ResolveThumbnailResourcePath(data);
-            return string.IsNullOrWhiteSpace(path) ? null : Resources.Load<Sprite>(path);
-        }
-
-        private static void ApplyCoverSaveThumbnail(Image thumbnail, Sprite sprite)
-        {
-            if (thumbnail == null)
-            {
-                return;
-            }
-
-            thumbnail.sprite = sprite;
-            thumbnail.color = sprite == null ? new Color(1f, 0.96f, 0.86f, 0.16f) : Color.white;
-            thumbnail.preserveAspect = true;
-        }
-
         private void EnsureSettingsPanel()
         {
             if (settingsPanel != null)
@@ -337,7 +312,7 @@ namespace UI
 
             if (canvas == null)
             {
-                canvas = FindObjectOfType<Canvas>();
+                canvas = FindAnyObjectByType<Canvas>();
             }
 
             if (canvas == null)

@@ -182,8 +182,13 @@ namespace GalgameFramework
                             }
 
                             controller.SetModalInputBlockerActive(true, controller.inputView.transform);
-                            controller.inputView.ShowInput(command.text, controller.HandleInputSubmitted, command.inlineInput);
+                            var expectedLength = string.IsNullOrWhiteSpace(command.compareValue) ? 0 : command.compareValue.Trim().Length;
+                            controller.inputView.ShowInput(command.text, controller.HandleInputSubmitted, command.inlineInput, expectedLength);
                         }
+                        return CommandExecutionResult.Pause;
+
+                    case NovelCommandType.Puzzle:
+                        controller.StartPuzzle(command);
                         return CommandExecutionResult.Pause;
 
                     default:

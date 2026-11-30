@@ -59,6 +59,15 @@ namespace GalgameFramework
         private static readonly Dictionary<string, Dictionary<string, Texture2D>> RuntimeFolderTextureCache = new Dictionary<string, Dictionary<string, Texture2D>>(StringComparer.Ordinal);
         private static GalgameOpeningAnimationManifest runtimeManifest;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticCaches()
+        {
+            RuntimeSpriteCache.Clear();
+            RuntimeFolderSpriteCache.Clear();
+            RuntimeFolderTextureCache.Clear();
+            runtimeManifest = null;
+        }
+
         private readonly List<GameObject> spawnedLayers = new List<GameObject>();
         private readonly List<GameObject> spawnedDialogueLayers = new List<GameObject>();
 

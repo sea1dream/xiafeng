@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace GalgameFramework
 {
@@ -59,7 +60,8 @@ namespace GalgameFramework
             op = string.IsNullOrWhiteSpace(op) ? "==" : op.Trim();
             expected = expected ?? string.Empty;
 
-            if (float.TryParse(actual, out var actualNumber) && float.TryParse(expected, out var expectedNumber))
+            if (float.TryParse(actual, NumberStyles.Float, CultureInfo.InvariantCulture, out var actualNumber)
+                && float.TryParse(expected, NumberStyles.Float, CultureInfo.InvariantCulture, out var expectedNumber))
             {
                 switch (op)
                 {
@@ -165,19 +167,34 @@ namespace GalgameFramework
             CurrentCgKey = data.cgKey;
             CurrentBgmKey = data.bgmKey;
 
-            foreach (var entry in data.variables)
+            if (data.variables != null)
             {
-                SetVariable(entry.key, entry.value);
+                foreach (var entry in data.variables)
+                {
+                    if (entry != null)
+                    {
+                        SetVariable(entry.key, entry.value);
+                    }
+                }
             }
 
-            foreach (var character in data.characters)
+            if (data.characters != null)
             {
-                SetCharacter(character.actor, character.resourceKey, character.position);
+                foreach (var character in data.characters)
+                {
+                    if (character != null)
+                    {
+                        SetCharacter(character.actor, character.resourceKey, character.position);
+                    }
+                }
             }
 
-            foreach (var cg in data.unlockedCgs)
+            if (data.unlockedCgs != null)
             {
-                UnlockCg(cg);
+                foreach (var cg in data.unlockedCgs)
+                {
+                    UnlockCg(cg);
+                }
             }
         }
     }

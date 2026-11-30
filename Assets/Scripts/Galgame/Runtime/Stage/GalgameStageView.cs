@@ -140,7 +140,7 @@ namespace GalgameFramework
 
             if (endingCardSubtitleText != null)
             {
-                endingCardSubtitleText.text = "敬请期待";
+                endingCardSubtitleText.text = "把记忆收好，回到夏风经过的地方。";
                 endingCardSubtitleText.gameObject.SetActive(true);
             }
 
@@ -415,6 +415,17 @@ namespace GalgameFramework
             {
                 ShowCharacter(character.actor, character.resourceKey, character.position);
             }
+        }
+
+        public void CancelTransitions()
+        {
+            if (backgroundFadeCoroutine != null) StopCoroutine(backgroundFadeCoroutine);
+            if (endingCardCoroutine != null) StopCoroutine(endingCardCoroutine);
+            backgroundFadeCoroutine = null;
+            endingCardCoroutine = null;
+            if (fadeOverlayImage != null) fadeOverlayImage.gameObject.SetActive(false);
+            if (endingCardText != null) endingCardText.gameObject.SetActive(false);
+            if (endingCardSubtitleText != null) endingCardSubtitleText.gameObject.SetActive(false);
         }
 
         private Image GetOrCreateCharacterImage(string actor)

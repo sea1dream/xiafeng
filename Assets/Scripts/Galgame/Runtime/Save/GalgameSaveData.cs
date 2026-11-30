@@ -13,6 +13,12 @@ namespace GalgameFramework
     [Serializable]
     public sealed class GalgameSaveData
     {
+        public int formatVersion;
+        public string sceneName;
+        public string commandLabel;
+        public int commandOffset;
+        public string entryLabel;
+        public bool canResumeStory;
         public string scriptResourcePath;
         public int commandIndex;
         public string backgroundKey;

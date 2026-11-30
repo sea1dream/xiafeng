@@ -24,6 +24,7 @@ namespace GalgameFramework
         public GalgameSaveLoadView saveLoadView;
         public GalgameCollectionView collectionView;
         public GalgameOpeningAnimationView openingAnimationView;
+        public GalgamePuzzleView PuzzleView { get; private set; }
 
         [Header("Services")]
         public GalgameAudioService audioService;
@@ -36,8 +37,12 @@ namespace GalgameFramework
         private bool waitingForChoice;
         private bool waitingForHotspot;
         private bool waitingForInput;
+        private bool waitingForPuzzle;
         private bool fastTextMode;
         private Coroutine waitCoroutine;
+        private bool waitingForOpening;
+        private bool sessionPaused;
+        private GalgameSessionMenu sessionMenu;
         private Image modalInputBlocker;
         private GalgameCharacterPresentationConfig characterPresentationConfig;
         private GalgameHotspotPresentationConfig hotspotPresentationConfig;
@@ -50,6 +55,22 @@ namespace GalgameFramework
         public GalgameRuntimeState State => state;
         public string CurrentScriptResourcePath => scriptResourcePath;
         public int CurrentCommandIndex => currentIndex;
+        public bool CanSaveGame => script != null && !storyEnded && !waitingForOpening && waitCoroutine == null
+            && currentIndex >= 0 && currentIndex < script.Count
+            && (script[currentIndex].type == NovelCommandType.Say || script[currentIndex].type == NovelCommandType.Choice
+                || script[currentIndex].type == NovelCommandType.Hotspot || script[currentIndex].type == NovelCommandType.Input
+                || script[currentIndex].type == NovelCommandType.Puzzle);
+
+        public bool IsSessionPaused => sessionPaused;
+
+        public void SetSessionPaused(bool paused)
+        {
+            sessionPaused = paused;
+            if (paused && inputView != null)
+            {
+                inputView.DeactivateFocus();
+            }
+        }
 
         private void Awake()
         {
@@ -73,10 +94,17 @@ namespace GalgameFramework
             {
                 saveLoadView.Bind(this);
             }
+            EnsureSaveLoadView();
+            sessionMenu = GalgameSessionMenu.Create(this, saveLoadView, saveService);
         }
 
         private void Start()
         {
+            if (GalgameSession.TryConsumeStoryRestore(out var snapshot))
+            {
+                ApplySaveData(snapshot);
+                return;
+            }
             if (GalgamePendingLoadRequest.TryConsumeLoadSlot(out var pendingLoadSlot)
                 && saveService != null
                 && saveService.HasSave(pendingLoadSlot))
@@ -90,6 +118,8 @@ namespace GalgameFramework
 
         public void RestartStory()
         {
+            CancelPendingTransitions();
+            GalgameSession.Remember(GalgameSession.NewSnapshot());
             storyEnded = false;
             waitingForChoice = false;
             waitingForHotspot = false;
@@ -156,19 +186,46 @@ namespace GalgameFramework
                 return;
             }
 
+            ApplySaveData(data);
+        }
+
+        public void ApplySaveData(GalgameSaveData data)
+        {
+            if (data == null) return;
+            if (data.sceneName == GalgameSession.MapScene)
+            {
+                GalgameSession.Load(data);
+                return;
+            }
+            var loadedText = Resources.Load<TextAsset>(data.scriptResourcePath);
+            if (loadedText == null)
+            {
+                Debug.LogWarning("The script for this save is unavailable.");
+                return;
+            }
+            sessionMenu?.Close();
+            CancelPendingTransitions();
+            GalgameSession.MigrateLegacySnapshot(data);
+            GalgameSession.Remember(data);
+
             storyEnded = false;
             waitingForChoice = false;
             waitingForHotspot = false;
             waitingForInput = false;
             scriptResourcePath = data.scriptResourcePath;
-            scriptText = Resources.Load<TextAsset>(scriptResourcePath);
+            scriptText = loadedText;
             script = LoadScript();
             state.LoadFromSave(data);
             RefreshCollectionView();
             currentIndex = Mathf.Clamp(data.commandIndex, 0, Mathf.Max(0, script.Count - 1));
+            if (!string.IsNullOrEmpty(data.entryLabel) && script.TryGetLabelIndex(data.entryLabel, out var entryIndex))
+                currentIndex = entryIndex;
+            else if (!string.IsNullOrEmpty(data.commandLabel) && script.TryGetLabelIndex(data.commandLabel, out var anchorIndex))
+                currentIndex = ResolveAnchoredCommandIndex(anchorIndex, data.commandOffset);
             SetDialogueAdvanceEnabled(true);
             SetModalInputBlockerActive(false, null);
             RestoreStatusFromSave(data);
+            RestoreBgmFromState();
 
             if (stageView != null)
             {
@@ -200,6 +257,7 @@ namespace GalgameFramework
 
         public void OpenSaveMenu()
         {
+            if (sessionMenu != null) { sessionMenu.OpenSave(); return; }
             EnsureSaveLoadView();
             if (saveLoadView != null)
             {
@@ -212,6 +270,7 @@ namespace GalgameFramework
 
         public void OpenLoadMenu()
         {
+            if (sessionMenu != null) { sessionMenu.OpenLoad(); return; }
             EnsureSaveLoadView();
             if (saveLoadView != null)
             {
@@ -253,6 +312,7 @@ namespace GalgameFramework
                 return false;
             }
 
+            CancelPendingTransitions();
             storyEnded = false;
             state.Clear();
             RefreshCollectionView();
@@ -283,6 +343,7 @@ namespace GalgameFramework
                 return false;
             }
 
+            CancelPendingTransitions();
             storyEnded = false;
             currentIndex = index;
             CloseModalViews();
@@ -317,11 +378,34 @@ namespace GalgameFramework
         {
             commandExecutor ??= new GalgameCommandExecutor(this);
             commandExecutor.RunUntilInput();
+            if (CanSaveGame) GalgameSession.Remember(CaptureSaveData());
         }
 
         private NovelScript LoadScript()
         {
             return GalgameScriptLoader.Load(scriptText, scriptResourcePath, config, out scriptText, out scriptResourcePath);
+        }
+
+        private int ResolveAnchoredCommandIndex(int anchorIndex, int offset)
+        {
+            if (script == null || script.Count == 0)
+            {
+                return 0;
+            }
+
+            var safeAnchor = Mathf.Clamp(anchorIndex, 0, script.Count - 1);
+            var safeOffset = Mathf.Max(0, offset);
+            var maxInBlock = script.Count - 1;
+            for (var i = safeAnchor + 1; i < script.Count; i++)
+            {
+                if (script[i].type == NovelCommandType.Label)
+                {
+                    maxInBlock = i - 1;
+                    break;
+                }
+            }
+
+            return Mathf.Clamp(safeAnchor + safeOffset, safeAnchor, Mathf.Max(safeAnchor, maxInBlock));
         }
 
         private int ResolveStartIndex(NovelScript loadedScript)
@@ -331,7 +415,7 @@ namespace GalgameFramework
 
         private void HandleAdvanceRequested()
         {
-            if (storyEnded || waitingForChoice || waitingForHotspot || waitingForInput)
+            if (sessionPaused || storyEnded || waitingForOpening || waitCoroutine != null || waitingForChoice || waitingForHotspot || waitingForInput || waitingForPuzzle)
             {
                 return;
             }
@@ -363,6 +447,11 @@ namespace GalgameFramework
 
         private void HandleChoiceSelected(NovelChoice choice)
         {
+            if (sessionPaused)
+            {
+                return;
+            }
+
             waitingForChoice = false;
             SetDialogueAdvanceEnabled(true);
             SetModalInputBlockerActive(false, null);
@@ -385,6 +474,11 @@ namespace GalgameFramework
 
         private void HandleHotspotSelected(NovelHotspot hotspot)
         {
+            if (sessionPaused)
+            {
+                return;
+            }
+
             waitingForHotspot = false;
             SetDialogueAdvanceEnabled(true);
             SetModalInputBlockerActive(false, null);
@@ -407,6 +501,7 @@ namespace GalgameFramework
 
         private void CloseModalViews()
         {
+            HidePuzzle();
             waitingForChoice = false;
             waitingForHotspot = false;
             waitingForInput = false;
@@ -439,6 +534,7 @@ namespace GalgameFramework
 
         private void StartOpeningAnimation(string resourcePath)
         {
+            waitingForOpening = true;
             EnsureOpeningAnimationView();
             SetDialogueAdvanceEnabled(false);
             HideDialogue();
@@ -481,6 +577,7 @@ namespace GalgameFramework
 
         private void HandleOpeningAnimationCompleted()
         {
+            waitingForOpening = false;
             currentIndex++;
             SetDialogueAdvanceEnabled(true);
             RunUntilInput();
@@ -488,7 +585,7 @@ namespace GalgameFramework
 
         private void HandleInputSubmitted(string value)
         {
-            if (script == null || currentIndex < 0 || currentIndex >= script.Count)
+            if (sessionPaused || script == null || currentIndex < 0 || currentIndex >= script.Count)
             {
                 return;
             }
@@ -580,6 +677,7 @@ namespace GalgameFramework
 
         private void StartWait(float seconds)
         {
+            SetDialogueAdvanceEnabled(false);
             if (waitCoroutine != null)
             {
                 StopCoroutine(waitCoroutine);
@@ -626,6 +724,19 @@ namespace GalgameFramework
 
             try
             {
+                if (sceneName.Trim() == GalgameSession.MapScene)
+                {
+                    GalgameSession.EnterMap(CaptureSaveData(), false);
+                    return;
+                }
+                if (sceneName.Trim() == GalgameSession.TitleScene)
+                {
+                    var completed = CaptureSaveData();
+                    completed.sceneName = GalgameSession.MapScene;
+                    completed.canResumeStory = false;
+                    GalgameSession.ReturnToTitle(completed);
+                    return;
+                }
                 SceneManager.LoadScene(sceneName.Trim());
             }
             catch (System.Exception exception)
@@ -638,6 +749,7 @@ namespace GalgameFramework
         {
             yield return new WaitForSeconds(Mathf.Max(0f, seconds));
             waitCoroutine = null;
+            SetDialogueAdvanceEnabled(true);
             currentIndex++;
             RunUntilInput();
         }
@@ -650,13 +762,83 @@ namespace GalgameFramework
 
         private GalgameSaveData CreateSaveData()
         {
-            return GalgameSaveDataFactory.Create(
+            return CaptureSaveData();
+        }
+
+        public GalgameSaveData CaptureSaveData()
+        {
+            var data = GalgameSaveDataFactory.Create(
                 scriptResourcePath,
                 config,
                 currentIndex,
                 state,
                 statusView != null ? statusView.CurrentObjective : string.Empty,
                 statusView != null ? statusView.CurrentProgress : string.Empty);
+            data.formatVersion = GalgameSession.SaveFormatVersion;
+            data.sceneName = GalgameSession.StoryScene;
+            data.canResumeStory = CanSaveGame;
+            if (script != null)
+            {
+                for (var i = Mathf.Min(currentIndex, script.Count - 1); i >= 0; i--)
+                {
+                    if (script[i].type != NovelCommandType.Label) continue;
+                    data.commandLabel = script[i].label;
+                    data.commandOffset = currentIndex - i;
+                    break;
+                }
+            }
+            return data;
+        }
+
+        public void OpenCampusMap()
+        {
+            if (!CanSaveGame) return;
+            GalgameSession.EnterMap(CaptureSaveData(), true);
+        }
+
+        private void CancelPendingTransitions()
+        {
+            HidePuzzle();
+            if (waitCoroutine != null) StopCoroutine(waitCoroutine);
+            waitCoroutine = null;
+            waitingForOpening = false;
+            if (openingAnimationView != null) openingAnimationView.HideImmediate();
+            if (stageView != null) stageView.CancelTransitions();
+        }
+
+        private void StartPuzzle(NovelCommand command)
+        {
+            CloseModalViews();
+            HideDialogue();
+            SetDialogueAdvanceEnabled(false);
+            waitingForPuzzle = true;
+            if (PuzzleView == null) PuzzleView = GalgamePuzzleView.Create(this);
+            sessionMenu?.SetPuzzleMode(true);
+            PuzzleView.Show(command.resourceKey, state, () =>
+            {
+                if (sessionPaused || !waitingForPuzzle || script[currentIndex] != command) return;
+                HidePuzzle();
+                SetDialogueAdvanceEnabled(true);
+                JumpTo(command.targetLabel);
+                RunUntilInput();
+            }, () => GalgameSession.Remember(CaptureSaveData()));
+        }
+
+        private void HidePuzzle()
+        {
+            waitingForPuzzle = false;
+            if (PuzzleView != null) PuzzleView.Hide();
+            sessionMenu?.SetPuzzleMode(false);
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused && CanSaveGame) GalgameSaveService.SaveAutosave(CaptureSaveData());
+        }
+
+        private void OnApplicationQuit()
+        {
+            if (CanSaveGame) GalgameSaveService.SaveAutosave(CaptureSaveData());
         }
 
         private void RestoreStatusFromSave(GalgameSaveData data)
@@ -806,6 +988,10 @@ namespace GalgameFramework
             if (!string.IsNullOrWhiteSpace(item.clickSetVariableName) || !string.IsNullOrWhiteSpace(item.clickConsumeVariableName))
             {
                 RefreshCollectionView();
+                if (CanSaveGame)
+                {
+                    GalgameSession.Remember(CaptureSaveData());
+                }
             }
 
             if (collectionView != null && !string.IsNullOrWhiteSpace(item.detailResourcePath))
@@ -833,62 +1019,62 @@ namespace GalgameFramework
 
             if (dialogueView == null)
             {
-                dialogueView = FindObjectOfType<GalgameDialogueView>();
+                dialogueView = FindAnyObjectByType<GalgameDialogueView>();
             }
 
             if (choiceView == null)
             {
-                choiceView = FindObjectOfType<GalgameChoiceView>();
+                choiceView = FindAnyObjectByType<GalgameChoiceView>();
             }
 
             if (hotspotView == null)
             {
-                hotspotView = FindObjectOfType<GalgameHotspotView>(true);
+                hotspotView = FindAnyObjectByType<GalgameHotspotView>(FindObjectsInactive.Include);
             }
 
             if (inputView == null)
             {
-                inputView = FindObjectOfType<GalgameInputView>();
+                inputView = FindAnyObjectByType<GalgameInputView>();
             }
 
             if (statusView == null)
             {
-                statusView = FindObjectOfType<GalgameStatusView>();
+                statusView = FindAnyObjectByType<GalgameStatusView>();
             }
 
             if (stageView == null)
             {
-                stageView = FindObjectOfType<GalgameStageView>();
+                stageView = FindAnyObjectByType<GalgameStageView>();
             }
 
             if (quickMenuView == null)
             {
-                quickMenuView = FindObjectOfType<GalgameQuickMenuView>();
+                quickMenuView = FindAnyObjectByType<GalgameQuickMenuView>();
             }
 
             if (saveLoadView == null)
             {
-                saveLoadView = FindObjectOfType<GalgameSaveLoadView>(true);
+                saveLoadView = FindAnyObjectByType<GalgameSaveLoadView>(FindObjectsInactive.Include);
             }
 
             if (collectionView == null)
             {
-                collectionView = FindObjectOfType<GalgameCollectionView>(true);
+                collectionView = FindAnyObjectByType<GalgameCollectionView>(FindObjectsInactive.Include);
             }
 
             if (openingAnimationView == null)
             {
-                openingAnimationView = FindObjectOfType<GalgameOpeningAnimationView>(true);
+                openingAnimationView = FindAnyObjectByType<GalgameOpeningAnimationView>(FindObjectsInactive.Include);
             }
 
             if (audioService == null)
             {
-                audioService = FindObjectOfType<GalgameAudioService>();
+                audioService = FindAnyObjectByType<GalgameAudioService>();
             }
 
             if (saveService == null)
             {
-                saveService = FindObjectOfType<GalgameSaveService>();
+                saveService = FindAnyObjectByType<GalgameSaveService>();
             }
 
             if (audioService == null)

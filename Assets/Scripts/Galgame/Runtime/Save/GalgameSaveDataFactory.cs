@@ -53,6 +53,11 @@ namespace GalgameFramework
                 return string.Empty;
             }
 
+            if (data.sceneName == GalgameSession.MapScene)
+            {
+                return "Galgame/UI/Decryption/campus_journal";
+            }
+
             if (!string.IsNullOrWhiteSpace(data.thumbnailResourcePath))
             {
                 return data.thumbnailResourcePath;
