@@ -32,12 +32,12 @@
 @jump shop_explore
 
 # shop_input
-@objective "输入三层密码后按回车，或点击确认"
-@input "三层密码盒：相遇12、约定7、牺牲17" 12717 shop_unlock shop_wrong
+@objective "根据旧记账本的三个数字输入密码，按回车或点击确认"
+@input "三层密码盒：按旧记账本顺序输入五位数字" 12717 shop_unlock shop_wrong
 
 # shop_wrong
 @sfx metal_lock
-系统: 密码盒的第二层卡住不动了。三个数字按相遇、约定、牺牲连在一起，再核对一遍吧。
+系统: 密码盒的第二层卡住不动了。回柜台翻翻旧记账本吧——把相遇（12）、约定（7）、夏至（17）顺次连在一起。
 @jump shop_explore
 
 # shop_unlock

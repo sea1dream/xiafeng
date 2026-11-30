@@ -46,13 +46,13 @@
 
 # playground_real
 @sfx heartbeat
-系统: 脑海里的杂音骤然退去。地面光斑随夕阳展开七道影子，等待你沿着真实的方向走完。
-@input "影子踩踏顺序：左=1 右=2，左三右四" 1112222 playground_unlock playground_wrong
+系统: 脑海里的杂音骤然退去。地面光斑随夕阳展开七道影子，等待你沿着秋千刻字里的方向走完。
+@input "按秋千刻字顺序踏出七道影子（左=1，右=2）" 1112222 playground_unlock playground_wrong
 
 # playground_wrong
 @sfx electric
-系统: 影子的节奏踩乱了，光斑轻轻散开又重新归位。再核对一遍秋千上的刻字吧。
-@jump playground_enter
+系统: 影子的节奏踩乱了，光斑轻轻散开又重新归位。再核对一遍秋千刻字吧——「左三右四」，左记作 1、右记作 2。
+@jump playground_explore
 
 # playground_unlock
 @progress "第四章 · 奔向你的方向 | 记忆碎片 4/6"
@@ -62,8 +62,8 @@
 系统: 第七道影子落定的瞬间，石板发出一声低沉的轻响，缓缓托起一份泛黄的折页。获得【旧病历单】。
 @cg memory_fragment
 @bgm bgm_library_memory
-系统: 病历单的诊断栏写着一行冰冷的字：罕见记忆自毁症，神经记忆不可逆衰退，目前无药可医。
-系统: 纸页最下方，有人用细黑水笔补了一行小字：唯一解法——完整青春记忆代偿。
+系统: 病历单的诊断栏写着一行冰冷的字：罕见记忆自毁症，急性期神经记忆不可逆衰退，目前尚无根治手段。
+系统: 纸页最下方，有人用细黑水笔补了一行小字：唯一稳态解法——完整青春记忆代偿，可借五年记忆锚点度过急性危险期，期满后仍需长期照护。
 @clear
 @stopamb
 @bg infirmary
