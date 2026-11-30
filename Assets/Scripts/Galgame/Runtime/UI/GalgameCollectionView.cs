@@ -243,7 +243,7 @@ namespace GalgameFramework
             confirmRoot.gameObject.SetActive(false);
 
             var backdrop = rootObject.GetComponent<Image>();
-            backdrop.color = new Color(0f, 0f, 0f, 0.28f);
+            backdrop.color = GalgameMenuUi.Backdrop;
             backdrop.raycastTarget = true;
 
             var panelObject = new GameObject("ConfirmPanel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
@@ -256,15 +256,16 @@ namespace GalgameFramework
             panelRect.sizeDelta = new Vector2(680f, 260f);
 
             var panelImage = panelObject.GetComponent<Image>();
-            panelImage.color = new Color(0.08f, 0.08f, 0.08f, 0.82f);
+            panelImage.color = GalgameMenuUi.Paper;
             panelImage.raycastTarget = true;
+            GalgameMenuUi.AddInkBorder(panelObject, GalgameMenuUi.BorderInk, 3f);
 
             var textObject = new GameObject("ConfirmText", typeof(RectTransform), typeof(Text));
             textObject.transform.SetParent(panelRect, false);
             confirmText = textObject.GetComponent<Text>();
             confirmText.alignment = TextAnchor.MiddleCenter;
-            confirmText.color = Color.white;
-            confirmText.fontSize = 32;
+            confirmText.color = GalgameMenuUi.Ink;
+            confirmText.fontSize = 30;
             confirmText.raycastTarget = false;
             GalgameFontUtility.Apply(confirmText, GalgameFontRole.Bold, 1.15f);
 
@@ -293,7 +294,7 @@ namespace GalgameFramework
             var image = buttonObject.GetComponent<Image>();
             if (choiceButtonSprite == null)
             {
-                choiceButtonSprite = GalgameCollectionUiBuilder.LoadSprite("Galgame/UI/choice_button");
+                choiceButtonSprite = GalgameCollectionUiBuilder.LoadSprite("Galgame/UI/choice_button_warm");
             }
 
             if (choiceButtonSprite != null)
@@ -304,7 +305,8 @@ namespace GalgameFramework
             }
             else
             {
-                image.color = new Color(1f, 1f, 1f, 0.86f);
+                image.color = GalgameMenuUi.PaperWarm;
+                GalgameMenuUi.AddInkBorder(buttonObject, GalgameMenuUi.BorderInk, 2f);
             }
 
             image.raycastTarget = true;
@@ -313,7 +315,7 @@ namespace GalgameFramework
             labelObject.transform.SetParent(rect, false);
             var label = labelObject.GetComponent<Text>();
             label.alignment = TextAnchor.MiddleCenter;
-            label.color = new Color(0.08f, 0.08f, 0.08f, 1f);
+            label.color = GalgameMenuUi.Ink;
             label.fontSize = 26;
             label.raycastTarget = false;
             GalgameFontUtility.Apply(label, GalgameFontRole.Bold, 1.1f);

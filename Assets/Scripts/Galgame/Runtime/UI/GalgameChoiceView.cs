@@ -7,8 +7,8 @@ namespace GalgameFramework
 {
     public sealed class GalgameChoiceView : MonoBehaviour
     {
-        private const string ChoiceButtonResourcePath = "Galgame/UI/choice_button";
-        private static readonly Vector2 ChoiceButtonSize = new Vector2(556f, 64f);
+        private const string ChoiceButtonResourcePath = "Galgame/UI/choice_button_warm";
+        private static readonly Vector2 ChoiceButtonSize = new Vector2(600f, 68f);
 
         public Transform buttonRoot;
         public Button choiceButtonPrefab;
@@ -63,9 +63,9 @@ namespace GalgameFramework
             if (label != null)
             {
                 label.text = choice.text;
-                label.fontSize = 28;
+                label.fontSize = 26;
                 label.alignment = TextAnchor.MiddleCenter;
-                label.color = new Color(0.08f, 0.08f, 0.08f, disabled ? 0.45f : 1f);
+                label.color = new Color(GalgameMenuUi.Ink.r, GalgameMenuUi.Ink.g, GalgameMenuUi.Ink.b, disabled ? 0.45f : 1f);
                 label.raycastTarget = false;
                 GalgameFontUtility.Apply(label, GalgameFontRole.Bold, 1.2f);
             }

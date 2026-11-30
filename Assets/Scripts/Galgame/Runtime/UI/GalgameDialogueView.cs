@@ -137,6 +137,7 @@ namespace GalgameFramework
             if (speedButtonText != null)
             {
                 speedButtonText.text = enabled ? "【倍速×2】" : "【倍速】";
+                speedButtonText.color = enabled ? GalgameMenuUi.Accent : GalgameMenuUi.Muted;
             }
         }
 
@@ -146,6 +147,7 @@ namespace GalgameFramework
             if (autoButtonText != null)
             {
                 autoButtonText.text = enabled ? "【自动·开】" : "【自动】";
+                autoButtonText.color = enabled ? GalgameMenuUi.Accent : GalgameMenuUi.Muted;
             }
         }
 
@@ -215,7 +217,7 @@ namespace GalgameFramework
             }
             else
             {
-                dialoguePanelImage.color = new Color(0f, 0f, 0f, config.fallbackPanelAlpha);
+                dialoguePanelImage.color = new Color(GalgameMenuUi.Paper.r, GalgameMenuUi.Paper.g, GalgameMenuUi.Paper.b, config.fallbackPanelAlpha);
             }
         }
 
@@ -245,7 +247,7 @@ namespace GalgameFramework
             }
             else
             {
-                speakerNamePlateImage.color = new Color(0.16f, 0.16f, 0.16f, 0.72f);
+                speakerNamePlateImage.color = GalgameMenuUi.Ink;
             }
 
             speakerNamePlateImage.raycastTarget = false;
@@ -258,6 +260,7 @@ namespace GalgameFramework
             textRect.offsetMin = new Vector2(config.namePlateTextInsetX, config.namePlateTextInsetY);
             textRect.offsetMax = new Vector2(-config.namePlateTextInsetX, -config.namePlateTextInsetY);
             speakerText.fontSize = config.speakerFontSize;
+            speakerText.color = GalgameMenuUi.Paper;
             speakerText.alignment = TextAnchor.MiddleCenter;
             speakerText.raycastTarget = false;
         }
@@ -316,8 +319,17 @@ namespace GalgameFramework
 
         private void ApplyFonts()
         {
-            GalgameFontUtility.Apply(speakerText, GalgameFontRole.Heavy, 1.15f);
-            GalgameFontUtility.Apply(bodyText, GalgameFontRole.Bold, 1.2f);
+            GalgameFontUtility.Apply(speakerText, GalgameFontRole.Bold, 1.15f);
+            GalgameFontUtility.Apply(bodyText, GalgameFontRole.Regular, 1.32f);
+            if (bodyText != null)
+            {
+                bodyText.color = GalgameMenuUi.Ink;
+                bodyText.fontSize = 30;
+            }
+            if (speakerText != null)
+            {
+                speakerText.color = GalgameMenuUi.Paper;
+            }
             GalgameFontUtility.Apply(speedButtonText, GalgameFontRole.Bold, 1.2f);
             GalgameFontUtility.Apply(autoButtonText, GalgameFontRole.Bold, 1.2f);
             GalgameFontUtility.Apply(backlogButtonText, GalgameFontRole.Bold, 1.2f);
@@ -386,10 +398,15 @@ namespace GalgameFramework
             var image = current.GetComponent<Image>();
             if (image != null)
             {
-                image.color = new Color(1f, 1f, 1f, 0.01f);
+                image.color = new Color(GalgameMenuUi.Apricot.r, GalgameMenuUi.Apricot.g, GalgameMenuUi.Apricot.b, 0.01f);
             }
 
             current.transition = Selectable.Transition.ColorTint;
+            var colors = current.colors;
+            colors.normalColor = new Color(1f, 1f, 1f, 0.01f);
+            colors.highlightedColor = new Color(GalgameMenuUi.Apricot.r, GalgameMenuUi.Apricot.g, GalgameMenuUi.Apricot.b, 0.42f);
+            colors.pressedColor = new Color(GalgameMenuUi.Apricot.r, GalgameMenuUi.Apricot.g, GalgameMenuUi.Apricot.b, 0.65f);
+            current.colors = colors;
 
             if (labelText == null)
             {
@@ -402,11 +419,11 @@ namespace GalgameFramework
             textRect.offsetMin = Vector2.zero;
             textRect.offsetMax = Vector2.zero;
             labelText.alignment = TextAnchor.MiddleCenter;
-            labelText.color = Color.white;
-            labelText.fontSize = 24;
+            labelText.color = GalgameMenuUi.Muted;
+            labelText.fontSize = 22;
             labelText.resizeTextForBestFit = true;
             labelText.resizeTextMinSize = 15;
-            labelText.resizeTextMaxSize = 24;
+            labelText.resizeTextMaxSize = 22;
             labelText.raycastTarget = false;
             if (string.IsNullOrWhiteSpace(labelText.text))
             {

@@ -1,8 +1,8 @@
 {
   "configVersion": "1",
   "startOpen": false,
-  "closedPanelResourcePath": "Galgame/UI/item_collection_closed",
-  "openPanelResourcePath": "Galgame/UI/item_collection_open",
+  "closedPanelResourcePath": "Galgame/UI/item_collection_closed_warm",
+  "openPanelResourcePath": "Galgame/UI/item_collection_open_warm",
   "itemIconResourcePath": "Galgame/Items",
   "closedWidth": 71,
   "openWidth": 223,

@@ -8,22 +8,24 @@ namespace GalgameFramework
         public Text objectiveText;
         public Text progressText;
 
+        private bool styleApplied;
+
         public string CurrentObjective { get; private set; }
         public string CurrentProgress { get; private set; }
 
         private void Awake()
         {
-            ApplyFonts();
+            ApplyStyle();
         }
 
         private void OnEnable()
         {
-            ApplyFonts();
+            ApplyStyle();
         }
 
         public void SetObjective(string objective)
         {
-            ApplyFonts();
+            ApplyStyle();
             CurrentObjective = objective ?? string.Empty;
             if (objectiveText != null)
             {
@@ -33,7 +35,7 @@ namespace GalgameFramework
 
         public void SetProgress(string progress)
         {
-            ApplyFonts();
+            ApplyStyle();
             CurrentProgress = progress ?? string.Empty;
             if (progressText != null)
             {
@@ -53,10 +55,44 @@ namespace GalgameFramework
             SetProgress(string.Empty);
         }
 
-        private void ApplyFonts()
+        private void ApplyStyle()
         {
-            GalgameFontUtility.Apply(objectiveText, GalgameFontRole.Bold, 1.15f);
-            GalgameFontUtility.Apply(progressText, GalgameFontRole.Regular, 1.2f);
+            var panelImage = GetComponent<Image>();
+            if (panelImage != null)
+            {
+                panelImage.color = new Color(GalgameMenuUi.Paper.r, GalgameMenuUi.Paper.g, GalgameMenuUi.Paper.b, 0.94f);
+                GalgameMenuUi.AddInkBorder(gameObject, GalgameMenuUi.BorderInk, 2f);
+            }
+
+            if (!styleApplied)
+            {
+                styleApplied = true;
+                var existing = transform.Find("WarmAccentBar");
+                if (existing == null)
+                {
+                    var bar = GalgameMenuUi.Rect("WarmAccentBar", transform);
+                    bar.anchorMin = new Vector2(0f, 0f);
+                    bar.anchorMax = new Vector2(0f, 1f);
+                    bar.pivot = new Vector2(0f, 0.5f);
+                    bar.anchoredPosition = Vector2.zero;
+                    bar.sizeDelta = new Vector2(7f, 0f);
+                    var barImg = bar.gameObject.AddComponent<Image>();
+                    barImg.color = GalgameMenuUi.Apricot;
+                    barImg.raycastTarget = false;
+                }
+            }
+
+            if (objectiveText != null)
+            {
+                objectiveText.color = GalgameMenuUi.Ink;
+                GalgameFontUtility.Apply(objectiveText, GalgameFontRole.Bold, 1.15f);
+            }
+
+            if (progressText != null)
+            {
+                progressText.color = GalgameMenuUi.Muted;
+                GalgameFontUtility.Apply(progressText, GalgameFontRole.Regular, 1.2f);
+            }
         }
     }
 }
