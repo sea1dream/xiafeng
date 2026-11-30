@@ -50,6 +50,35 @@
    - Assets/Resources/Galgame/Puzzles/photo_02_diagnosis.png (1280x720)：「晓语的诊断书」（参考 infirmary.jpg、memory_contract_full.jpg；医务室木桌上摊开的浅蓝病历夹、红十字标记、波浪抽象笔迹与听诊器，无错字）
    - Assets/Resources/Galgame/Puzzles/photo_07_accident.png (1280x720)：「被改写的车祸」（参考 school_gate.png、游戏封面.png；暮色校门斑马线、远光车灯、飘散空白素描纸与掉落的淡蓝发带，象征性表达且无血腥文字）
 
-三、实机验收截图存档
-- 修改前基线：Docs/phase-two-lamps.png、Docs/phase-two-timeline.png
-- 修改后实机截图（1920x1080 与 1024x768）：Docs/rework/
+三、后续整改新增与升级素材（响应 Docs/GEMINI_FOLLOWUP_BRIEF.md，原 Assets/Arts/ 素材完整保留未覆盖）
+
+7. 苏晓语透明底立绘修复
+   - 路径：Assets/Resources/Galgame/Characters/xiaoyu_surprised.png、xiaoyu_unhappy.png (2097x3686 RGBA)
+   - 参考图：Assets/Resources/Galgame/Characters/xiaoyu_neutral.png、原 Assets/Arts/Player/苏晓语/错愕.jpg 与 疑惑、不满.jpg
+   - 制作方式：基于原图做外缘洪泛透明抠图与边缘去白边，尺寸与脚底基线精确对齐 xiaoyu_neutral.png，移除原运行目录白底 .jpg。
+
+8. 第五章旧小卖部专属背景
+   - 路径：Assets/Resources/Galgame/Backgrounds/old_shop.png (1920x1080)
+   - 参考图：Assets/Resources/Galgame/Backgrounds/library_service.jpg、basement_archive.png、Assets/Resources/Galgame/Puzzles/lamp_icon_1.png
+   - 制作方式：以原画暖光木柜台为笔触底图，无缝重绘「校园小卖部」木牌与「六月 21 · 夏至」手撕日历，融合原风铁皮密码盒、红绳旧记账本与草莓酸奶，暖橘晚夏调光。
+
+9. 遗忘结局专属 CG（AI 参考原图重绘）
+   - 路径：Assets/Resources/Galgame/CG/ending_summer_gate.png (1920x1080)
+   - 实际输入参考图：Assets/Resources/Galgame/Backgrounds/school_gate.png、Assets/Resources/Galgame/Characters/xiaoman_sad.png、xiaoyu_neutral.png
+   - 制作方式：调用参考图驱动的 2D 动漫赛璐璐重绘；还原校门斑马线、橙墙与伸缩栏杆，将两位 22 岁角色改绘为晚夏日常便装（米白短袖/淡蓝针织开衫抱素描本），呈现夕阳微风中温柔擦肩的情绪构图。
+
+10. 真结局极光重逢 CG（冬装调色与雪湖夜景升级）
+   - 路径：Assets/Resources/Galgame/CG/ending_aurora_reunion.png (1920x1080)
+   - 参考图：Assets/Resources/Galgame/Characters/xiaoman_smile.png、xiaoyu_smile.png
+   - 制作方式：保留原画师五官、发丝与衣褶线稿，对外套区域做无损色相重绘（暖驼色与雾霾深灰冬装外套）以呼应二十二岁十二月北方雪湖尾声，叠加雪顶远山、积雪木栈道、暖黄栈桥灯与翠绿淡紫极光湖面倒影。
+   - 说明：本次出图期间图像生成模型触发 429 配额冷却（约 3 小时后重置），因此真结局 CG 未能与遗忘结局 CG 一并调用 AI 整图重绘；待配额恢复后可按同批参考图进一步整图重绘为大衣围巾互动版。
+
+11. 统一暖纸手帐剧情 UI 套件（替代深灰对话框与青蓝侧栏，原 Assets/Arts/ 与旧运行图均未破坏）
+   - Assets/Resources/Galgame/UI/dialogue_frame_warm.png (1680x300 RGBA)：微透米白手帐纸底 + 深棕双线框 + 杏桃顶条 + 暖金底栏分隔线
+   - Assets/Resources/Galgame/UI/name_plate_warm.png (220x56 RGBA)：深棕书签姓名牌 + 暖金内框 + 杏桃左角标
+   - Assets/Resources/Galgame/UI/choice_button_warm.png (600x68 RGBA)：暖米白选项卡片 + 杏桃书签条 + 深棕线框
+   - Assets/Resources/Galgame/UI/item_collection_closed_warm.png (71x1056 RGBA) 与 item_collection_open_warm.png (223x1056 RGBA)：暖米白书签抽屉与 7 格物品口袋，保持原配置尺寸与点击区
+
+四、实机验收截图存档
+- 修改前基线参考与小游戏预览：Docs/phase-two-lamps.png、Docs/phase-two-timeline.png
+- 最新实机验收截图（1920x1080 与 1024x768，含统一暖纸对话界面、两种小游戏、未解锁与全解锁画廊、两个结局、隐藏恢复与读档记录）：Docs/rework/

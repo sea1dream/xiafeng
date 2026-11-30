@@ -85,7 +85,7 @@ Build Settings 中依次保留 `Cover`、`Decryption`、`XiafengDirectorCut` 三
 @hide actor                     隐藏立绘
 @clear                          清空立绘和 CG
 @cg key                         显示 CG 并解锁
-@bgm key                        播放 BGM（带平滑交叉淡变）
+@bgm key                        播放 BGM（单音源平滑淡出切歌再淡入）
 @stopbgm                        停止 BGM（淡出）
 @amb key                        播放循环环境音（amb_cicadas / amb_campus / amb_library）
 @stopamb                        停止环境音（淡出）
@@ -151,7 +151,7 @@ Unity 菜单 `Galgame/Verify Full Story` 会在独立的临时存档目录中运
 
 阅读与存档回归另覆盖逐字显示中反复隐藏／恢复后的自动播放、隐藏期间不跳过对白、对话记录的存读档与跨场景恢复、读档去重、旧存档缺失历史字段，以及仅有备份或备份损坏的栏位。隐藏赏图只隐藏对话框及其点击，不中断当前逐字显示；自动推进保持关闭，直到玩家主动开启。
 
-本轮运行验证见 `Docs/runtime-fixes-verification.txt`；尚待完善的剧情、美术与兼容性问题见 `Docs/GEMINI_FOLLOWUP_BRIEF.md`。
+本轮运行验证见 `Docs/followup-verification.txt`（132/132 PASS）及早期记录 `Docs/runtime-fixes-verification.txt`；整改清单见 `Docs/GEMINI_FOLLOWUP_BRIEF.md`。
 
 单独查看小游戏可使用 `Galgame/Preview Memory Lamps` 与 `Galgame/Preview Photo Timeline`，预览也使用隔离的存档目录。
 

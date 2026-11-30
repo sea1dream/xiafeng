@@ -174,6 +174,121 @@ namespace GalgameFramework.Editor
                 && story.CurrentCommandIndex == expected.commandIndex,
                 "older saves without dialogue history still load and record the resumed line");
             story.ApplySaveData(expected);
+            yield return VerifyFollowupRegressions(story, expected);
+        }
+
+        private IEnumerator VerifyFollowupRegressions(GalgameController story, GalgameSaveData baseline)
+        {
+            // 1. Escape same-frame sequencing: closing Backlog or Hide-UI must NEVER open pause menu on the same frame
+            story.TryJumpToLabel("shop_enter");
+            yield return null;
+            story.OpenBacklog();
+            Check(story.IsBacklogOpen && !story.SessionMenu.IsOpen, "backlog opens while pause menu stays closed");
+            // Case A: menu checks Escape while backlog is still open
+            story.SessionMenu.HandleEscapePressed();
+            Check(!story.SessionMenu.IsOpen, "Escape does not open pause menu before backlog closes");
+            // Case B: controller consumes Escape to close backlog, then menu receives Escape on the SAME frame
+            Check(story.TryConsumeEscape() && !story.IsBacklogOpen, "Escape closes dialogue backlog cleanly");
+            story.SessionMenu.HandleEscapePressed();
+            Check(!story.SessionMenu.IsOpen, "same-frame Escape after closing backlog does not open pause menu");
+
+            story.SetUiHidden(true);
+            Check(story.IsUiHidden && !story.SessionMenu.IsOpen, "hide-UI activates while pause menu stays closed");
+            Check(story.TryConsumeEscape() && !story.IsUiHidden, "Escape exits hide-UI cleanly");
+            story.SessionMenu.HandleEscapePressed();
+            Check(!story.SessionMenu.IsOpen, "same-frame Escape after exiting hide-UI does not open pause menu");
+
+            // 2. Gallery spoiler-free state at 0/2 endings and 0/7 CGs
+            GalgameGalleryCatalog.ClearRuntimeOnlyUnlocks();
+            var freshSession = GalgameSession.NewSnapshot();
+            var savedSession = GalgameSession.Clone(GalgameSession.Current);
+            GalgameSession.Remember(freshSession);
+            story.State.Clear();
+            story.SessionMenu.OpenGallery();
+            yield return null;
+            var gallery = story.SessionMenu.GalleryView;
+            Check(gallery != null && gallery.IsOpen, "memory gallery opens cleanly on fresh progress");
+            var spoilerTerms = new[] { "遗忘", "极光", "重逢", "空白平安", "真结局" };
+            var leaked = false;
+            for (var i = 0; i < GalgameGalleryCatalog.Endings.Length; i++)
+            {
+                var combined = gallery.GetEndingTitleText(i) + " " + gallery.GetEndingSubtitleText(i);
+                foreach (var term in spoilerTerms)
+                {
+                    if (combined.Contains(term)) leaked = true;
+                }
+            }
+            for (var i = 0; i < GalgameGalleryCatalog.CuratedCgs.Length; i++)
+            {
+                var cgLabel = gallery.GetCgTitleText(i);
+                foreach (var term in spoilerTerms)
+                {
+                    if (cgLabel.Contains(term)) leaked = true;
+                }
+            }
+            Check(!leaked && gallery.GetEndingStatusText(0) == "未解锁" && gallery.GetEndingStatusText(1) == "未解锁",
+                "locked memory gallery hides ending names, subtitles, and spoiler CG hints on fresh progress");
+            Capture("16-gallery-locked.png");
+            yield return null;
+            story.SessionMenu.Close();
+            GalgameSession.Remember(savedSession);
+
+            // 3. Old-revision v2 save migration (scriptRevision = 0 before story expansion)
+            GalgameSaveData MakeOldRevSave(string label, int offset)
+            {
+                var copy = GalgameSession.Clone(baseline);
+                copy.formatVersion = GalgameSession.SaveFormatVersion;
+                copy.scriptRevision = 0;
+                copy.entryLabel = string.Empty;
+                copy.commandLabel = label;
+                copy.commandOffset = offset;
+                copy.anchorCommandType = string.Empty;
+                copy.anchorKey = string.Empty;
+                copy.variables.Add(new GalgameVariableEntry { key = "migration_marker", value = "kept" });
+                return copy;
+            }
+
+            story.ApplySaveData(MakeOldRevSave("playground_real", 1));
+            Check(Current(story).type == NovelCommandType.Input && Current(story).compareValue == "1112222"
+                && story.State.GetVariable("migration_marker") == "kept" && story.State.History.Count > 0,
+                "old-revision playground_real offset 1 migrates directly to shadow password input while preserving state");
+
+            story.ApplySaveData(MakeOldRevSave("playground_enter", 7));
+            Check(Current(story).type == NovelCommandType.Hotspot,
+                "old-revision playground_enter choice offset migrates to playground_explore hotspots");
+
+            story.ApplySaveData(MakeOldRevSave("shop_enter", 7));
+            Check(Current(story).type == NovelCommandType.Hotspot,
+                "old-revision shop_enter choice offset migrates to shop_explore hotspots");
+
+            story.ApplySaveData(MakeOldRevSave("shop_input", 2));
+            Check(Current(story).type == NovelCommandType.Input && Current(story).compareValue == "12717",
+                "old-revision shop_input offset migrates directly to five-digit password input");
+
+            story.ApplySaveData(MakeOldRevSave("final_contract", 10));
+            Check(Current(story).type == NovelCommandType.Choice,
+                "old-revision final_contract offset migrates directly to the final ending choice");
+
+            story.ApplySaveData(MakeOldRevSave("basement_unlock", 8));
+            Check(Current(story).type == NovelCommandType.Say && story.State.GetVariable("migration_marker") == "kept",
+                "old-revision expanded prose label safely restarts from label start without losing variables");
+
+            // 4. Unified warm stationery story UI at 1024x768 with clickable action buttons
+            story.ApplySaveData(baseline);
+            story.TryJumpToLabel("shop_enter");
+            yield return new WaitForSecondsRealtime(story.stageView.sceneFadeDuration + 0.1f);
+            story.dialogueView.CompleteTyping();
+            SetVerificationResolution(1024, 768);
+            yield return null;
+            yield return null;
+            Check(CanHit(story.dialogueView.speedButton) && CanHit(story.dialogueView.autoButton)
+                && CanHit(story.dialogueView.backlogButton) && CanHit(story.dialogueView.hideUiButton),
+                "unified warm dialogue action buttons remain clickable at 1024 x 768");
+            Capture("17-story-4x3.png");
+            yield return null;
+            SetVerificationResolution(1920, 1080);
+            yield return null;
+            story.ApplySaveData(baseline);
         }
 
         private static bool HistoryMatches(IReadOnlyList<GalgameHistoryLine> actual, IReadOnlyList<GalgameHistoryLine> expected)

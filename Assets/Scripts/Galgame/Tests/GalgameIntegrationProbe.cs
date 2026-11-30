@@ -259,6 +259,20 @@ namespace GalgameFramework.Editor
             }
             yield return null;
             Check(GalgameChapterCatalog.CompletedCount(GalgameSession.Current) == 7 && GalgameChapterCatalog.HasFlag(GalgameSession.Current, "ending_true"), "all seven chapters and true ending return to map");
+            // Verify single-ending gallery state: true ending revealed, forget ending still hidden without spoilers
+            var singleMenu = FindAnyObjectByType<GalgameSessionMenu>();
+            singleMenu.OpenGallery();
+            yield return null;
+            var singleGallery = singleMenu.GalleryView;
+            Check(singleGallery != null && singleGallery.IsOpen
+                && singleGallery.GetEndingStatusText(0) == "未解锁"
+                && !singleGallery.GetEndingTitleText(0).Contains("遗忘")
+                && !singleGallery.GetEndingSubtitleText(0).Contains("遗忘")
+                && singleGallery.GetEndingStatusText(1) == "已达成"
+                && singleGallery.GetEndingTitleText(1).Contains("夏风里的我们"),
+                "single-ending gallery reveals unlocked true ending while keeping locked forget ending spoiler-free");
+            singleMenu.Close();
+            yield return null;
             forgetEnding = true;
             GalgameSession.EnterChapter(6);
             yield return null;
@@ -596,13 +610,15 @@ namespace GalgameFramework.Editor
             yield return VerifyReadingRegressions(story);
             story = FindAnyObjectByType<GalgameController>();
 
-            // Capture both ending CGs in real Play Mode
+            // Capture both ending CGs in real Play Mode (advancing cleanly past epilogue transition waits)
             story.TryJumpToLabel("true_end");
-            for (var step = 0; step < 25 && story.State.CurrentCgKey != "ending_aurora_reunion"; step++)
+            Time.timeScale = 60f;
+            for (var step = 0; step < 60 && story.State.CurrentCgKey != "ending_aurora_reunion"; step++)
             {
                 Advance(story);
                 yield return null;
             }
+            Time.timeScale = 1f;
             yield return new WaitForSecondsRealtime(0.45f);
             story.dialogueView.CompleteTyping();
             Check(story.State.CurrentCgKey == "ending_aurora_reunion", "true ending displays aurora reunion CG");
@@ -610,11 +626,13 @@ namespace GalgameFramework.Editor
             yield return null;
 
             story.TryJumpToLabel("forget_end");
-            for (var step = 0; step < 20 && story.State.CurrentCgKey != "ending_summer_gate"; step++)
+            Time.timeScale = 60f;
+            for (var step = 0; step < 40 && story.State.CurrentCgKey != "ending_summer_gate"; step++)
             {
                 Advance(story);
                 yield return null;
             }
+            Time.timeScale = 1f;
             yield return new WaitForSecondsRealtime(0.45f);
             story.dialogueView.CompleteTyping();
             Check(story.State.CurrentCgKey == "ending_summer_gate", "forget ending displays summer gate sunset CG");
