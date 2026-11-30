@@ -33,7 +33,7 @@
 @bg blackboard_code
 @sfx blackboard_rub
 系统: 值日生表被反复擦过，右下角只剩 12 号和 17 号。
-系统: 12 岁相遇，17 岁捐献。数字像被刻进了你的掌心。
+系统: 12 和 17。你用指尖描过这两个数字，像摸到一段没有名字的熟悉。
 @set c1_blackboard true
 @jump classroom_hub
 
@@ -76,7 +76,7 @@
 @bg classroom_plant_3
 系统: 便利贴纸角被阳光烤得发脆，字迹却还清楚。
 系统: 便利贴上写着：我们的学号，是打开一切的开始。
-小满: 这是五年前的我，写给现在的我留的活路。
+小满: 是我的字。过去的我，知道我会忘记吗？
 @set c1_note true
 @objective "已发现绿萝便签，点击左侧箭头返回走廊"
 @hotspot "返回走廊" 0.02 0.42 0.10 0.18 -> c1_plant_back_corridor_from_note
@@ -113,7 +113,7 @@
 @jump c1_password
 
 # c1_unlock
-@progress "记忆值 55/60 | 记忆碎片 1/3 | 归位进度 33%"
+@progress "第一章 · 留在课桌里的名字 | 记忆碎片 1/6"
 @objective "点击密码箱内的素描本、便签和记忆碎片"
 @sfx keypad_01
 @sfx keypad_02
@@ -154,7 +154,8 @@
 # c1_box_note
 @cg sticky_note_truth
 @sfx sticky_note
-系统: 抽屉内侧刻着：我叫林小满，我在 17 岁那年，卖掉了自己的青春，换她活着。
+系统: 便签背面写着：如果有一天你忘了，就从我们一起画过的第一片天空找起。
+小满: “我们”……原来，我从来不是一个人。
 @set c1_box_note true
 @jump c1_box_open_hub
 
@@ -162,7 +163,7 @@
 @cg memory_fragment
 @sfx electric
 系统: 记忆碎片贴回胸口时，空白处终于有了疼痛的形状。
-系统: 你确定这不是车祸后的遗忘，而是你亲手交换出去的青春。
+系统: 画面里的女生替你擦掉脸颊上的颜料。你看不清她，却记得自己笑得很开心。
 @sfx collect
 @set c1_box_fragment true
 @jump c1_box_open_hub
@@ -170,5 +171,10 @@
 # c1_box_all_done
 @clear
 @bg desk_alt
+@set chapter_1_complete true
+@objective "沿着素描本里的借阅记录，前往图书馆"
+系统: 素描本最后一页夹着借阅凭条。书名是《小王子》，借阅人一栏有两个名字。
+小满: 林小满，苏晓语。下一次，我想把这两个名字一起念出来。
 @choice "去图书馆，追查苏晓语" -> library_enter
+@choice "先回到校园，把线索收进手记" -> chapter_return_map
 

@@ -1,37 +1,57 @@
-﻿# shop_enter
-@progress "记忆值 35/60 | 记忆碎片 4/6 | 归位进度 64%"
-@objective "用零食账单推导三层密码盒"
+# shop_enter
+@clear
+@bgm bgm_library_memory
+@progress "第五章 · 夏至那天的收据 | 记忆碎片 4/6"
+@objective "用零食记账本推导三层密码盒"
 @bg desk_alt
 @cg password_box
-系统: 小卖部收银台上有一个三层密码盒。
-系统: 记账本：草莓酸奶 12 元，橘子糖 7 元，极光贴纸 17 元。
-系统: 墙上日历：6 月 21 日，夏至。
-@choice "分析三个数字的意义" -> shop_hint
-@choice "输入三层密码" -> shop_input
+系统: 校门旁的小卖部早已拉下半截卷帘门，收银台被夕阳染成暖橘色。
+系统: 玻璃柜上摆着一只三层铁皮密码盒，旁边压着一本写满铅笔字的旧记账本。
+系统: 翻开夹着红绳的那一页，只记着三样东西：草莓酸奶 12 元，橘子糖 7 元，极光贴纸 17 元。
+系统: 抬头望去，墙上的日历被风吹得沙沙响，页面永远停在「6 月 21 日 · 夏至」。
+@choice "翻看记账本边缘的批注" -> shop_hint
+@choice "拨动锁轮，输入三层密码" -> shop_input
 
 # shop_hint
-系统: 12 是相遇，7 是约定，17 是牺牲。它们不是价格，是时间。
+@sfx page_turn
+系统: 账单空白处写着一行极轻的铅笔字，像是少女之间才懂的暗号：
+系统: 「12 是十二岁相遇，7 是七年的极光约定，17 是十七岁夏至。」
+小满: 这根本不是零食的价格……阿姨替我们把三个最重要的数字，藏进了日常的账本里。
 @jump shop_enter
 
 # shop_input
-@cg password_box_blank
-@objective "输入密码后按回车，或点击右侧锁轮确认"
-@input_inline "三层密码盒：相遇12、约定7、牺牲17" 12717 shop_unlock shop_wrong
+@cg password_box_focus
+@objective "输入三层密码后按回车，或点击确认"
+@input "三层密码盒：相遇12、约定7、牺牲17" 12717 shop_unlock shop_wrong
 
 # shop_wrong
-系统: 密码盒第二层卡住。你漏掉了那个七年的约定。
+@sfx metal_lock
+系统: 密码盒的第二层卡住不动了。三个数字按相遇、约定、牺牲连在一起，再核对一遍吧。
 @jump shop_enter
 
 # shop_unlock
-@progress "记忆值 35/60 | 记忆碎片 5/6 | 归位进度 80%"
+@progress "第五章 · 夏至那天的收据 | 记忆碎片 5/6"
 @objective "把契约残页与走廊公告栏的照片拼回真实时间线"
 @set memory_5 true
-系统: 密码盒打开。获得【记忆捐献契约残页】。
+@sfx key_metal
+@sfx collect
+系统: 咔嗒三声轻响，三层密码盒逐一弹开。丝绒垫上放着【记忆捐献契约残页】。
 @cg password_box_focus
-系统: 签名是林小满，但最后一笔像是晓语帮她扶着手写完的。
+系统: 纸角被反复摩挲得起了毛边。最底部的捐献人签名是「林小满」——可再往下看半寸，你的呼吸猛地停住了。
+@sfx suspense
 @clear
 @cg memory_contract_full
-系统: 这不是一份冷冰冰的合同，而是两个人一起承担的秘密。
+系统: 紧挨着你名字的空白处，竟多出了一行后来补上去的、力道发颤却无比倔强的字迹：
+@sfx tear_drop
+系统: 「反向补充：苏晓语已知悉全部真相。别再一个人承担——如果五年后你回来，换我替你记着每一天。」
+@char xiaoman xiaoman_sad left
+小满: 晓语……她根本不是一无所知。
+小满: 我以为只要自己背负遗忘，就能换她毫无负担地活下去……可从她醒来的第一天起，她就知道我拿什么换了她的命。
+小满: 所以这五年，她才会每天来图书馆、来操场，不敢认我，又舍不得离我太远。
+@hide xiaoman
 @clear
-@choice "前往走廊公告栏" -> corridor_enter
-
+@set chapter_5_complete true
+系统: 契约残页背面夹着半张被撕开的班级合影，照片边角粘着浅粉色和纸胶带。
+系统: 其余散落的旧照片，就留在教学楼二楼走廊的公告栏下。
+@choice "前往走廊公告栏，拼回那个夏天" -> corridor_enter
+@choice "回到校园手记，把日期记下来" -> chapter_return_map

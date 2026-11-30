@@ -1,61 +1,80 @@
-﻿# basement_enter
-@set library_key_consumed true
-@endingcard "未完待续" 3.5 Cover
+# basement_enter
+@clear
 @bgm bgm_basement
-@progress "记忆值 45/60 | 记忆碎片 2/3 | 归位进度 66%"
-@objective "点亮六格灯阵，打开时光胶囊"
+@progress "第三章 · 被封存的夏天 | 记忆碎片 2/6"
+@objective "按共同经历的顺序，点亮六格灯阵"
 @set library_key_consumed true
-@bg memory_space
+@bg basement_archive
 @sfx key_metal
 @wait 0.2
 @sfx door_creak
-@wait 0.35
-@sfx electric
-系统: 钥匙插入地下室铁门。门开的瞬间，时光倒流五年。
+系统: 褪色的蓝线从钥匙柄上松开。厚重的铁门缓缓推开，时光仿佛被硬生生倒回五年前。
+系统: 地下档案室里没有霉味，也没有灰尘。高窗斜射下的光柱停在夏至傍晚，连浮尘都像是凝固的。
+系统: 靠窗的木桌中央，安静放着一只旧铜色铁盒。
 @char watchman watchman_cold center
-守夜人: 这里是你亲手封存、亲手埋葬记忆的地方。
+守夜人: 你还是走下来了。
+小满: 你是谁？管理员说，你是「记忆守夜人」。
+守夜人: 我们负责封存会带来痛苦的记忆。每一段被取走的人生，都会被安放在旧物里，直到归还之日。
+守夜人: 现在把门关上，你还能回到阳光底下，做一个没有缺口的高二学生。没有人会责怪一个不愿想起的人。
+@char xiaoman xiaoman_sad left
+小满: 可心里空出来的那块地方，一直在替我疼。
+小满: 而且那些替我藏起真相的人，已经等了我很久了。
+守夜人: ……那就照你们走过的路，把铁盒上的灯点亮吧。
 @hide watchman
-系统: 墙上海报：蝴蝶、画笔、酸奶、星星、胶囊、风。
-系统: 地面粉笔字：相遇——陪伴——日常——约定——牺牲——封印——等待。
-@choice "查看人生轨迹线索" -> basement_hint
-@choice "输入灯阵顺序" -> basement_input
+@hide xiaoman
+@jump basement_hub
+
+# basement_hub
+@objective "读懂六枚灯牌，把共同经历连成一条路"
+系统: 铁盒盖面上嵌着六枚手绘灯牌——画笔、蝴蝶、酸奶、星星、胶囊与夏风。它们像被按了暂停键，等着重新亮起。
+@choice "读一读铁盒背面的刻字" -> basement_hint
+@choice "伸出手，点亮记忆灯阵" -> basement_input
+@choice "先回校园，整理已经找到的线索" -> chapter_return_map
 
 # basement_hint
-@sfx pen_write
-系统: 相遇是画笔，陪伴是蝴蝶，日常是酸奶，约定是星星，封印是胶囊，最后是夏风。
-小满: 这些不是谜题，是我和她活过的顺序。
-@jump basement_enter
+@sfx page_turn
+系统: 铁盒背面刻着两行极细的字，笔迹带着你熟悉的顿笔：
+系统: 「画笔让我们相遇，蝴蝶陪在身旁；酸奶是放学的日常，星星记着七年之约。」
+系统: 「胶囊替我们收好秘密，夏风替不能赴约的人继续等待。」
+小满: 原来打开它的从来不是冰冷的密码。是我们真的一起活过的顺序。
+@jump basement_hub
 
 # basement_input
-@input "灯阵顺序：1画笔 2蝴蝶 3酸奶 4星星 5胶囊 6风" 123456 basement_unlock basement_wrong
+@puzzle lamps basement_unlock
 
 # basement_wrong
 @sfx electric
-系统: 灯阵亮到一半又全部熄灭。你把“封印”和“等待”的顺序弄错了。
-@jump basement_enter
+系统: 灯光轻轻暗了下去。铁盒没有催促你，只留下可以重来的空白。
+小满: 慢一点。先是相遇，然后才有一起走过的日子。
+@jump basement_hub
 
 # basement_unlock
-@progress "记忆值 45/60 | 记忆碎片 3/3 | 归位进度 100%"
-@objective "确认契约存在，然后返回主界面"
 @set memory_3 true
-@sfx keypad_01
-@sfx keypad_02
-@sfx keypad_03
-@sfx keypad_04
-@sfx metal_lock
-系统: 六灯全亮，中央铁盒缓缓打开。
+@progress "第三章 · 被封存的夏天 | 记忆碎片 3/6"
 @sfx collect
-系统: 获得【时光胶囊（未开封）】。
+系统: 六盏灯依次点亮。暖金色的微光顺着铜框流淌，铁盒内部传来一声轻响，卡扣松开了。
+系统: 盒子里没有沉重的机器，只有一张时光胶囊的旧封签——上面写着「封存地点：校门口」——以及一张被仔细折起的签字页。
 @cg memory_contract_full
 @bgm bgm_truth_theme
 @sfx pen_write
-系统: 契约编号：MEM-14-SUMMER。
-系统: 缔约人：林小满。秘密缔约人：苏晓语。执行人：记忆守夜人。
-系统: 自愿献祭：12-17 岁与苏晓语的全部记忆、未来 7 年情感感知力、部分生命刻度。
-@sfx impact
-小满: 我不是被夺走的。我是签字的人。
+系统: 刺目的白光在眼前一闪而过。你听见五年前自己的声音，平静得令人发抖：
+小满: 「我愿意。用我十二岁到十七岁关于她和校园的全部记忆，换她醒来。」
+@sfx suspense
+系统: 签字页的最上方写着四个字：记忆代偿。捐赠人一栏，签着「林小满」。
+@char xiaoman xiaoman_afraid left
+@sfx heartbeat
+小满: 不是别人偷走的……也不是车祸撞坏的……是我亲手签的字？
+小满: 校医、同学、所有人都在骗我！他们为什么要编一场车祸出来？
+@char watchman watchman_surprised center
+守夜人: 你比五年前，更不肯放过自己。
+@char watchman watchman_cold center
+守夜人: 谎言不是为了囚禁你，是为了让你不必再次承受那一天。
+守夜人: 签字只是答案的一半。另一半，是你为什么宁可抹掉整个青春，也要冲向她。
+小满: 她那时候……是不是快要活不下去了？
+守夜人: 去操场吧。秋千架下的石板，还记得你最后一次奔向她的方向。
 @clear
-系统: 第三记忆碎片收集完成，真相裂缝彻底打开。
-@wait 1.2
-@loadscene Cover
-
+@set chapter_3_complete true
+@objective "前往操场，寻找被改写的那一天"
+系统: 你把签字页和旧封签小心地折好收进衣袋。指尖还在发抖，心里那块冰冷的空白却第一次裂开了缝。
+@choice "走向操场，追寻那天的真相" -> playground_enter
+@choice "回到校园手记，歇一会儿" -> chapter_return_map

@@ -1,35 +1,57 @@
-﻿# corridor_enter
-@progress "记忆值 30/60 | 记忆碎片 5/6 | 归位进度 80%"
-@objective "完成九宫格时间线拼图"
+# corridor_enter
+@clear
+@bgm bgm_basement
+@progress "第六章 · 照片背面的真相 | 记忆碎片 5/6"
+@objective "在走廊公告栏完成九宫格时间线拼图"
 @bg corridor
-系统: 公告栏照片被撕成九块。旁边写着：按真实时间线拼回去。
-系统: 小学合影、晓语确诊、寻找守夜人、签字、晓语痊愈、小满昏迷、伪造车祸、暗中守护、夏至等待。
-@choice "查看时间线提示" -> corridor_hint
-@choice "输入九宫格顺序" -> corridor_input
+系统: 教学楼二楼的走廊空无一人，晚风卷着窗外绿叶的影子，在暖橙色护墙板和地板上轻轻摇晃。
+系统: 靠墙的木框公告栏下，散落着九张贴着彩色胶带的拍立得照片。
+系统: 每一张背面都留着苏晓语亲手写下的句子——像有人怕你走过五年空白后会迷路，提前替你放好的路标。
+@char xiaoman xiaoman_talk left
+小满: 他们告诉我的故事，是从一场车祸开始的。
+小满: 可我和她的故事，明明从十二岁那年的第一张画就开始了。
+@hide xiaoman
+@choice "读一读公告栏边缘的提示" -> corridor_hint
+@choice "铺开照片，亲手拼回那个夏天" -> corridor_input
 
 # corridor_hint
-系统: 真实时间线不是车祸开始，而是两个人从相遇开始，一步步走向契约。
+@sfx page_turn
+系统: 公告栏角贴着一张小纸条：
+系统: 「真相比谎言开始得更早。先找回最初的画、病历与契约，再看清是谁先醒来、谁才陷入沉睡——车祸只是最后盖上去的布。」
 @jump corridor_enter
 
 # corridor_input
-@input "九宫格顺序：从上到下从左到右输入1-9" 123456789 corridor_unlock corridor_wrong
+@puzzle timeline corridor_unlock
 
 # corridor_wrong
-系统: 照片第三块的位置错了。守夜人的影子在玻璃上晃了一下。
+@sfx electric
+系统: 照片的先后顺序还没对齐。守夜人的影子在走廊玻璃上轻轻晃了一下。
 @jump corridor_enter
 
 # corridor_unlock
-@progress "记忆值 30/60 | 记忆碎片 6/6 | 归位进度 96%"
-@objective "前往校门口，打开终局机关"
+@progress "第六章 · 照片背面的真相 | 记忆碎片 6/6"
+@objective "前往校门口，打开封存五年的时光胶囊"
 @set memory_6 true
-系统: 完整班级照复原。第六记忆碎片归位。
+@sfx collect
+系统: 最后一张照片归位。九张旧照在软木板上连成了一条完整的时间线——起点是同桌的第一张画，终点是夏至那天等你的校门。
 @cg memory_fragment
-系统: 车祸是假的。小满不是被撞失忆，而是主动忘记。
+@bgm bgm_truth_theme
+系统: 温热的光流涌回脑海。你终于看见了十七岁夏至真正的最后一幕：
+系统: 清晨的阳光照进病房，晓语睁开眼，虚弱却清晰地叫出了你的名字。你确认她已经安全，才在走廊尽头闭上眼睛，让守夜人带走了那五年滚烫的青春。
+@sfx tear_drop
+小满: 所谓车祸，从来不是伤害我的意外……是所有人为了替我盖住伤口，一起编织的梦。
 @clear
+@bg corridor
 @char watchman watchman_cold right
-守夜人: 你已经知道得太多了。
-小满: 还不够。我要知道全部。
-守夜人: 那就去校门口。那里有你不该打开的时光胶囊。
+守夜人: 六枚碎片全部归位。你已经把整个谎言拆穿了。
+@char xiaoman xiaoman_talk left
+小满: 还差最后一步。我要亲手打开那只时光胶囊，当面叫出她的名字。
+守夜人: 五年的仪式期限就在今夜结束。门外的雾快散了。
+@char watchman watchman_smile right
+守夜人: 去校门口吧。这一次，没有谁再替你做决定了。
 @hide watchman
-@choice "前往校门口" -> gate_enter
-
+@hide xiaoman
+@set chapter_6_complete true
+系统: 六枚记忆碎片终于拼成同一个夏天。风穿过空荡的走廊，吹向亮起晨光的校门口。
+@choice "走向校门口，迎接最终的答案" -> gate_enter
+@choice "在校园手记里，再看一眼走过的路" -> chapter_return_map

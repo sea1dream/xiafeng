@@ -1,6 +1,7 @@
 ﻿# library_enter
+@clear
 @bgm bgm_library_memory
-@progress "记忆值 50/60 | 记忆碎片 1/3 | 归位进度 33%"
+@progress "第二章 · 书页之间的约定 | 记忆碎片 1/6"
 @objective "进入图书馆，和前台管理员交谈"
 @bg library_entrance
 @sfx door_creak
@@ -180,7 +181,7 @@
 @jump library_5
 
 # lib_unlock
-@progress "记忆值 50/60 | 记忆碎片 2/3 | 归位进度 66%"
+@progress "第二章 · 书页之间的约定 | 记忆碎片 2/6"
 @objective "点击发光的书架，取得地下室钥匙"
 @bg library_7
 @sfx page_turn
@@ -190,10 +191,18 @@
 @sfx key_metal
 @set memory_2 true
 @sfx collect
-系统: 发光的书脊后方弹出一把旧钥匙。获得【图书馆地下室钥匙】。
-@choice "进入图书馆地下室" -> library_to_be_continued
+系统: 发光的书脊后方轻轻弹出一格暗屉。一把系着褪色蓝线的旧钥匙落在你掌心。
+系统: 钥匙旁夹着一根细长的黑发，书格内壁一尘不染——这五年，有人一直在悄悄替你擦拭这里。
+@sfx tear_drop
+系统: 记忆碎片闪回：天台、夏夜的晚风、头顶一整片旋转的星空。
+苏晓语: 小满，我们说好，七年之后，十九岁那年，一起去看北极光。
+小满: 我忘了她的脸，却还记得那晚她眼里的星星。
+@set chapter_2_complete true
+系统: 获得【图书馆地下室钥匙】。旧纸条贴在暗格内壁：门后的铁盒，只认我们一起走过的路。
+系统: 书架尽头的旋转楼梯下吹来一阵温热的晚风。这一次，你可以决定何时推开那扇门。
+@choice "把约定收进手记，回到校园" -> library_to_be_continued
+@choice "握紧钥匙，走进地下室" -> basement_enter
 
 # library_to_be_continued
-@set library_key_consumed true
-@endingcard "第一章目已结束" 3.5 Decryption
+@endingcard "书页合上，约定还在" 2.5 Decryption
 

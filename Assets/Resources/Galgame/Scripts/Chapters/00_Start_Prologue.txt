@@ -4,7 +4,7 @@
 # start
 @opening Galgame/OpeningAnimation
 @bgm bgm_prologue_thinking
-@progress "记忆值 60/60 | 记忆碎片 0/3 | 归位进度 0%"
+@progress "序章 · 夏至的空白 | 记忆碎片 0/6"
 @objective "醒来，确认自己为什么在校医务室"
 @jump infirmary_wake
 
@@ -57,10 +57,11 @@
 @choice "离开医务室" -> classroom_enter
 
 # classroom_enter
+@clear
 @hide doctor
 @bgm bgm_classroom
 @bg classroom
-@progress "记忆值 55/60 | 记忆碎片 0/3 | 归位进度 0%"
+@progress "第一章 · 留在课桌里的名字 | 记忆碎片 0/6"
 @sfx door_creak
 系统: 一进门，心脏猛地一缩。身体比记忆更早认出了这里。
 小满: 我一定在这里，活过一整段滚烫的青春。
