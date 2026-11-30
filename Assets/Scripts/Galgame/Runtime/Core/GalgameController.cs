@@ -45,6 +45,7 @@ namespace GalgameFramework
         private bool uiHidden;
         private bool backlogOpen;
         private bool restoringCurrentDialogue;
+        private int lastEscapeConsumedFrame = -1;
         private Coroutine waitCoroutine;
         private bool waitingForOpening;
         private bool sessionPaused;
@@ -77,6 +78,26 @@ namespace GalgameFramework
                 || script[currentIndex].type == NovelCommandType.Puzzle);
 
         public bool IsSessionPaused => sessionPaused;
+        public bool ConsumedEscapeThisFrame => lastEscapeConsumedFrame == Time.frameCount;
+
+        public bool TryConsumeEscape()
+        {
+            if (backlogOpen)
+            {
+                CloseBacklog();
+                lastEscapeConsumedFrame = Time.frameCount;
+                return true;
+            }
+
+            if (uiHidden)
+            {
+                SetUiHidden(false);
+                lastEscapeConsumedFrame = Time.frameCount;
+                return true;
+            }
+
+            return false;
+        }
 
         public void SetSessionPaused(bool paused)
         {
@@ -134,7 +155,11 @@ namespace GalgameFramework
 
             if (backlogOpen)
             {
-                if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.L))
+                if (Input.GetKeyDown(KeyCode.Escape))
+                {
+                    TryConsumeEscape();
+                }
+                else if (Input.GetKeyDown(KeyCode.L))
                 {
                     CloseBacklog();
                 }
@@ -144,8 +169,12 @@ namespace GalgameFramework
 
             if (uiHidden)
             {
-                if (Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1)
-                    || Input.GetKeyDown(KeyCode.H) || Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Space))
+                if (Input.GetKeyDown(KeyCode.Escape))
+                {
+                    TryConsumeEscape();
+                }
+                else if (Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1)
+                    || Input.GetKeyDown(KeyCode.H) || Input.GetKeyDown(KeyCode.Space))
                 {
                     SetUiHidden(false);
                 }
@@ -340,11 +369,7 @@ namespace GalgameFramework
             script = LoadScript();
             state.LoadFromSave(data, config.maxHistoryLines);
             RefreshCollectionView();
-            currentIndex = Mathf.Clamp(data.commandIndex, 0, Mathf.Max(0, script.Count - 1));
-            if (!string.IsNullOrEmpty(data.entryLabel) && script.TryGetLabelIndex(data.entryLabel, out var entryIndex))
-                currentIndex = entryIndex;
-            else if (!string.IsNullOrEmpty(data.commandLabel) && script.TryGetLabelIndex(data.commandLabel, out var anchorIndex))
-                currentIndex = ResolveAnchoredCommandIndex(anchorIndex, data.commandOffset);
+            currentIndex = ResolveSaveRestoreIndex(data);
             SetDialogueAdvanceEnabled(true);
             SetModalInputBlockerActive(false, null);
             RestoreStatusFromSave(data);
@@ -520,15 +545,143 @@ namespace GalgameFramework
             return GalgameScriptLoader.Load(scriptText, scriptResourcePath, config, out scriptText, out scriptResourcePath);
         }
 
-        private int ResolveAnchoredCommandIndex(int anchorIndex, int offset)
+        private int ResolveSaveRestoreIndex(GalgameSaveData data)
         {
             if (script == null || script.Count == 0)
             {
                 return 0;
             }
 
-            var safeAnchor = Mathf.Clamp(anchorIndex, 0, script.Count - 1);
-            var safeOffset = Mathf.Max(0, offset);
+            if (data == null)
+            {
+                return ResolveStartIndex(script);
+            }
+
+            if (!string.IsNullOrEmpty(data.entryLabel) && script.TryGetLabelIndex(data.entryLabel, out var entryIndex))
+            {
+                return entryIndex;
+            }
+
+            if (!string.IsNullOrEmpty(data.commandLabel) && script.TryGetLabelIndex(data.commandLabel, out var anchorIndex))
+            {
+                if (data.scriptRevision >= GalgameSession.CurrentScriptRevision)
+                {
+                    return ResolveAnchoredCommandIndex(anchorIndex, data.commandOffset);
+                }
+
+                // Older v2 save created before the current script revision: migrate shifted interaction anchors
+                // explicitly, then try typed anchor matching, and otherwise resume safely at the owning label start.
+                if (TryMigrateOlderRevisionAnchor(data.commandLabel, data.commandOffset, anchorIndex, out var migratedIndex))
+                {
+                    return migratedIndex;
+                }
+
+                if (!string.IsNullOrWhiteSpace(data.anchorCommandType)
+                    && System.Enum.TryParse(data.anchorCommandType, true, out NovelCommandType savedType)
+                    && TryFindCommandInLabelBlock(anchorIndex, savedType, data.anchorKey, out var typedIndex))
+                {
+                    return typedIndex;
+                }
+
+                return anchorIndex;
+            }
+
+            return Mathf.Clamp(data.commandIndex, 0, script.Count - 1);
+        }
+
+        private bool TryMigrateOlderRevisionAnchor(string label, int offset, int anchorIndex, out int resolvedIndex)
+        {
+            resolvedIndex = anchorIndex;
+            if (offset <= 0 || string.IsNullOrWhiteSpace(label))
+            {
+                return false;
+            }
+
+            switch (label)
+            {
+                case "basement_input":
+                case "corridor_input":
+                    return TryFindCommandInLabelBlock(anchorIndex, NovelCommandType.Puzzle, null, out resolvedIndex);
+
+                case "playground_real":
+                case "shop_input":
+                    return TryFindCommandInLabelBlock(anchorIndex, NovelCommandType.Input, null, out resolvedIndex);
+
+                case "playground_enter":
+                    if (offset >= 6 && script.TryGetLabelIndex("playground_explore", out var pgExplore))
+                    {
+                        return TryFindCommandInLabelBlock(pgExplore, NovelCommandType.Hotspot, null, out resolvedIndex);
+                    }
+                    return false;
+
+                case "shop_enter":
+                    if (offset >= 6 && script.TryGetLabelIndex("shop_explore", out var shopExplore))
+                    {
+                        return TryFindCommandInLabelBlock(shopExplore, NovelCommandType.Hotspot, null, out resolvedIndex);
+                    }
+                    return false;
+
+                case "gate_enter":
+                    if (offset >= 5)
+                    {
+                        return TryFindCommandInLabelBlock(anchorIndex, NovelCommandType.Input, null, out resolvedIndex);
+                    }
+                    return false;
+
+                case "gate_left":
+                    if (offset >= 2)
+                    {
+                        return TryFindCommandInLabelBlock(anchorIndex, NovelCommandType.Input, null, out resolvedIndex);
+                    }
+                    return false;
+
+                case "final_contract":
+                    if (offset >= 6)
+                    {
+                        return TryFindCommandInLabelBlock(anchorIndex, NovelCommandType.Choice, null, out resolvedIndex);
+                    }
+                    return false;
+
+                default:
+                    return false;
+            }
+        }
+
+        private bool TryFindCommandInLabelBlock(int anchorIndex, NovelCommandType expectedType, string expectedKey, out int matchedIndex)
+        {
+            matchedIndex = anchorIndex;
+            if (script == null || script.Count == 0)
+            {
+                return false;
+            }
+
+            var start = Mathf.Clamp(anchorIndex, 0, script.Count - 1);
+            var end = GetLabelBlockEndIndex(start);
+            var firstTypeMatch = -1;
+            for (var i = start + 1; i <= end; i++)
+            {
+                var cmd = script[i];
+                if (cmd.type != expectedType) continue;
+                if (firstTypeMatch < 0) firstTypeMatch = i;
+                if (!string.IsNullOrWhiteSpace(expectedKey)
+                    && string.Equals(ExtractAnchorKey(cmd), expectedKey, System.StringComparison.Ordinal))
+                {
+                    matchedIndex = i;
+                    return true;
+                }
+            }
+
+            if (firstTypeMatch >= 0 && (string.IsNullOrWhiteSpace(expectedKey) || expectedType != NovelCommandType.Say))
+            {
+                matchedIndex = firstTypeMatch;
+                return true;
+            }
+
+            return false;
+        }
+
+        private int GetLabelBlockEndIndex(int safeAnchor)
+        {
             var maxInBlock = script.Count - 1;
             for (var i = safeAnchor + 1; i < script.Count; i++)
             {
@@ -539,7 +692,40 @@ namespace GalgameFramework
                 }
             }
 
-            return Mathf.Clamp(safeAnchor + safeOffset, safeAnchor, Mathf.Max(safeAnchor, maxInBlock));
+            return Mathf.Max(safeAnchor, maxInBlock);
+        }
+
+        private static string ExtractAnchorKey(NovelCommand command)
+        {
+            if (command == null) return string.Empty;
+            switch (command.type)
+            {
+                case NovelCommandType.Puzzle:
+                    return command.resourceKey ?? string.Empty;
+                case NovelCommandType.Input:
+                    return command.compareValue ?? string.Empty;
+                case NovelCommandType.Say:
+                    return command.text ?? string.Empty;
+                case NovelCommandType.Hotspot:
+                    return command.hotspots.Count > 0 ? (command.hotspots[0].targetLabel ?? string.Empty) : string.Empty;
+                case NovelCommandType.Choice:
+                    return command.choices.Count > 0 ? (command.choices[0].targetLabel ?? string.Empty) : string.Empty;
+                default:
+                    return string.Empty;
+            }
+        }
+
+        private int ResolveAnchoredCommandIndex(int anchorIndex, int offset)
+        {
+            if (script == null || script.Count == 0)
+            {
+                return 0;
+            }
+
+            var safeAnchor = Mathf.Clamp(anchorIndex, 0, script.Count - 1);
+            var safeOffset = Mathf.Max(0, offset);
+            var maxInBlock = GetLabelBlockEndIndex(safeAnchor);
+            return Mathf.Clamp(safeAnchor + safeOffset, safeAnchor, maxInBlock);
         }
 
         private int ResolveStartIndex(NovelScript loadedScript)
@@ -982,15 +1168,20 @@ namespace GalgameFramework
                 statusView != null ? statusView.CurrentObjective : string.Empty,
                 statusView != null ? statusView.CurrentProgress : string.Empty);
             data.formatVersion = GalgameSession.SaveFormatVersion;
+            data.scriptRevision = GalgameSession.CurrentScriptRevision;
             data.sceneName = GalgameSession.StoryScene;
             data.canResumeStory = CanSaveGame;
-            if (script != null)
+            if (script != null && script.Count > 0)
             {
-                for (var i = Mathf.Min(currentIndex, script.Count - 1); i >= 0; i--)
+                var clamped = Mathf.Clamp(currentIndex, 0, script.Count - 1);
+                var currentCmd = script[clamped];
+                data.anchorCommandType = currentCmd.type.ToString();
+                data.anchorKey = ExtractAnchorKey(currentCmd);
+                for (var i = clamped; i >= 0; i--)
                 {
                     if (script[i].type != NovelCommandType.Label) continue;
                     data.commandLabel = script[i].label;
-                    data.commandOffset = currentIndex - i;
+                    data.commandOffset = clamped - i;
                     break;
                 }
             }

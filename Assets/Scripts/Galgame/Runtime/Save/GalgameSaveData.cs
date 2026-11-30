@@ -14,9 +14,12 @@ namespace GalgameFramework
     public sealed class GalgameSaveData
     {
         public int formatVersion;
+        public int scriptRevision;
         public string sceneName;
         public string commandLabel;
         public int commandOffset;
+        public string anchorCommandType;
+        public string anchorKey;
         public string entryLabel;
         public bool canResumeStory;
         public string scriptResourcePath;

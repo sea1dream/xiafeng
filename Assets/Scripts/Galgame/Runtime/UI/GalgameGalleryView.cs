@@ -16,6 +16,7 @@ namespace GalgameFramework
             public string title;
             public string caption;
             public string chapter;
+            public string lockedHint;
         }
 
         public sealed class GalleryEndingItem
@@ -41,13 +42,13 @@ namespace GalgameFramework
 
         public static readonly GalleryCgItem[] CuratedCgs =
         {
-            new GalleryCgItem { key = "sketchbook_page", title = "画室里的素描残页", caption = "教室密码箱中尘封的画作，笔触还留着十二岁夏天的光。", chapter = "第一章 · 教室" },
-            new GalleryCgItem { key = "sticky_note_truth", title = "折角便签上的字迹", caption = "被藏在密码箱底层的一句叮嘱，揭开失忆的第一个缺口。", chapter = "第一章 · 教室" },
-            new GalleryCgItem { key = "password_box_open", title = "开启的铁皮密码箱", caption = "咔嗒一声落锁解开，五年前的物件静静躺在箱底。", chapter = "第一章 · 教室" },
-            new GalleryCgItem { key = "memory_fragment", title = "苏醒的记忆碎片", caption = "微光聚拢的瞬间，夏风与少女的声音重新回到耳畔。", chapter = "主线回忆" },
-            new GalleryCgItem { key = "memory_contract_full", title = "记忆代偿契约", caption = "捐献人林小满，背面还有苏晓语后来偷偷补下的字迹。", chapter = "第三 / 五 / 七章" },
-            new GalleryCgItem { key = "ending_summer_gate", title = "空白平安 · 校门晚风", caption = "有些名字风替你记得。你在晚霞里平安走远，她在原地微笑目送。", chapter = "结局 · 遗忘" },
-            new GalleryCgItem { key = "ending_aurora_reunion", title = "夏风里的我们 · 极光之约", caption = "迟到了三年的北极光，终于由二十二岁的两人牵着手一起看见。", chapter = "真结局 · 重逢" }
+            new GalleryCgItem { key = "sketchbook_page", title = "画室里的素描残页", caption = "教室密码箱中尘封的画作，笔触还留着十二岁夏天的光。", chapter = "第一章 · 教室", lockedHint = "回忆插画 01" },
+            new GalleryCgItem { key = "sticky_note_truth", title = "折角便签上的字迹", caption = "被藏在密码箱底层的一句叮嘱，揭开失忆的第一个缺口。", chapter = "第一章 · 教室", lockedHint = "回忆插画 02" },
+            new GalleryCgItem { key = "password_box_open", title = "开启的铁皮密码箱", caption = "咔嗒一声落锁解开，五年前的物件静静躺在箱底。", chapter = "第一章 · 教室", lockedHint = "回忆插画 03" },
+            new GalleryCgItem { key = "memory_fragment", title = "苏醒的记忆碎片", caption = "微光聚拢的瞬间，夏风与少女的声音重新回到耳畔。", chapter = "主线回忆", lockedHint = "回忆插画 04" },
+            new GalleryCgItem { key = "memory_contract_full", title = "记忆代偿契约", caption = "捐献人林小满，背面还有苏晓语后来偷偷补下的字迹。", chapter = "主线关键回忆", lockedHint = "回忆插画 05" },
+            new GalleryCgItem { key = "ending_summer_gate", title = "空白平安 · 校门晚风", caption = "有些名字风替你记得。你在晚霞里平安走远，她在原地微笑目送。", chapter = "终章回忆 A", lockedHint = "终章插画 01" },
+            new GalleryCgItem { key = "ending_aurora_reunion", title = "夏风里的我们 · 极光之约", caption = "同年深冬，二十二岁的两人带着写满日常的手记本，在雪湖边赴约。", chapter = "终章回忆 B", lockedHint = "终章插画 02" }
         };
 
         public static readonly GalleryEndingItem[] Endings =
@@ -63,7 +64,7 @@ namespace GalgameFramework
             {
                 variableKey = "ending_true",
                 title = "真结局 · 夏风里的我们",
-                subtitle = "找回全部记忆，奔赴迟到三年的极光之约",
+                subtitle = "共同承担余症，奔赴迟到三年的极光之约",
                 cgKey = "ending_aurora_reunion"
             }
         };
@@ -170,6 +171,8 @@ namespace GalgameFramework
         private GameObject panelRoot;
         private Text summaryText;
         private readonly List<Image> endingBadges = new List<Image>();
+        private readonly List<Text> endingTitleTexts = new List<Text>();
+        private readonly List<Text> endingSubtitleTexts = new List<Text>();
         private readonly List<Text> endingStatusTexts = new List<Text>();
         private readonly List<Button> cgButtons = new List<Button>();
         private readonly List<Image> cgThumbnails = new List<Image>();
@@ -182,6 +185,12 @@ namespace GalgameFramework
         private Action onClose;
 
         public bool IsOpen => panelRoot != null && panelRoot.activeSelf;
+        public bool IsLightboxOpen => lightboxRoot != null && lightboxRoot.activeSelf;
+
+        public string GetEndingTitleText(int index) => index >= 0 && index < endingTitleTexts.Count ? endingTitleTexts[index].text : string.Empty;
+        public string GetEndingSubtitleText(int index) => index >= 0 && index < endingSubtitleTexts.Count ? endingSubtitleTexts[index].text : string.Empty;
+        public string GetEndingStatusText(int index) => index >= 0 && index < endingStatusTexts.Count ? endingStatusTexts[index].text : string.Empty;
+        public string GetCgTitleText(int index) => index >= 0 && index < cgTitles.Count ? cgTitles[index].text : string.Empty;
 
         public static GalgameGalleryView Create(Transform parent, Action closeAction)
         {
@@ -212,10 +221,9 @@ namespace GalgameFramework
             GalgameMenuUi.Text("Title", card, "留给夏风的相册", new Vector2(0f, 330f), new Vector2(900f, 66f), 36, GalgameMenuUi.Ink);
             summaryText = GalgameMenuUi.Text("Summary", card, "", new Vector2(0f, 282f), new Vector2(1060f, 36f), 20, GalgameMenuUi.Muted);
 
-            // Dual ending seal cards
+            // Dual ending seal cards — initialized with neutral spoiler-free placeholders until Refresh() confirms unlock
             for (var i = 0; i < GalgameGalleryCatalog.Endings.Length; i++)
             {
-                var ending = GalgameGalleryCatalog.Endings[i];
                 var x = i == 0 ? -315f : 315f;
                 var seal = GalgameMenuUi.Rect("EndingSeal_" + i, card);
                 seal.anchoredPosition = new Vector2(x, 212f);
@@ -225,9 +233,11 @@ namespace GalgameFramework
                 GalgameMenuUi.AddInkBorder(seal.gameObject, GalgameMenuUi.BorderInk, 2f);
                 endingBadges.Add(sealImg);
 
-                GalgameMenuUi.Text("Title", seal, ending.title, new Vector2(-58f, 18f), new Vector2(440f, 34f), 23, GalgameMenuUi.Ink, TextAnchor.MiddleLeft);
-                GalgameMenuUi.Text("Sub", seal, ending.subtitle, new Vector2(-58f, -18f), new Vector2(440f, 28f), 17, GalgameMenuUi.Muted, TextAnchor.MiddleLeft);
-                var status = GalgameMenuUi.Text("Status", seal, "未达成", new Vector2(226f, 0f), new Vector2(124f, 38f), 19, GalgameMenuUi.Accent, TextAnchor.MiddleCenter);
+                var titleText = GalgameMenuUi.Text("Title", seal, $"未解锁结局 {i + 1}", new Vector2(-58f, 18f), new Vector2(440f, 34f), 23, GalgameMenuUi.Muted, TextAnchor.MiddleLeft);
+                var subText = GalgameMenuUi.Text("Sub", seal, "沿着夏风走完旅程，即可点亮这枚结局印章", new Vector2(-58f, -18f), new Vector2(440f, 28f), 17, GalgameMenuUi.Muted, TextAnchor.MiddleLeft);
+                var status = GalgameMenuUi.Text("Status", seal, "未解锁", new Vector2(226f, 0f), new Vector2(124f, 38f), 19, GalgameMenuUi.Muted, TextAnchor.MiddleCenter);
+                endingTitleTexts.Add(titleText);
+                endingSubtitleTexts.Add(subText);
                 endingStatusTexts.Add(status);
             }
 
@@ -278,7 +288,7 @@ namespace GalgameFramework
                 var lockBadge = GalgameMenuUi.Text("Badge", thumbFrame, "尚未唤醒", Vector2.zero, new Vector2(220f, 40f), 20, GalgameMenuUi.Muted);
                 cgBadges.Add(lockBadge);
 
-                var title = GalgameMenuUi.Text("Label", slot, item.title, new Vector2(0f, -78f), new Vector2(cardW - 18f, 36f), 19, GalgameMenuUi.Ink);
+                var title = GalgameMenuUi.Text("Label", slot, "？？？ · " + item.lockedHint, new Vector2(0f, -78f), new Vector2(cardW - 18f, 36f), 19, GalgameMenuUi.Muted);
                 cgTitles.Add(title);
             }
 
@@ -314,7 +324,7 @@ namespace GalgameFramework
             captionCard.gameObject.AddComponent<Image>().color = new Color(GalgameMenuUi.Paper.r, GalgameMenuUi.Paper.g, GalgameMenuUi.Paper.b, 0.95f);
             GalgameMenuUi.AddInkBorder(captionCard.gameObject, GalgameMenuUi.BorderInk, 2f);
 
-            lightboxTitle = GalgameMenuUi.Text("Title", captionCard, "", new Vector2(0f, 22f), new Vector2(1180f, 38f), 26, GalgameMenuUi.Ink);
+            lightboxTitle = GalgameMenuUi.Text("Title", captionCard, "", new Vector2(0f, 22f), new Vector2(1180f, 40f), 26, GalgameMenuUi.Ink);
             lightboxCaption = GalgameMenuUi.Text("Caption", captionCard, "", new Vector2(0f, -18f), new Vector2(1240f, 38f), 20, GalgameMenuUi.Muted);
 
             lightboxRoot = lb.gameObject;
@@ -335,6 +345,13 @@ namespace GalgameFramework
             if (panelRoot != null) panelRoot.SetActive(false);
         }
 
+        public bool TryCloseLightbox()
+        {
+            if (!IsLightboxOpen) return false;
+            CloseLightbox();
+            return true;
+        }
+
         private void Close()
         {
             Hide();
@@ -350,7 +367,10 @@ namespace GalgameFramework
                 var unlocked = GalgameGalleryCatalog.IsEndingUnlocked(ending.variableKey, liveState, sessionSnapshot);
                 if (unlocked) unlockedEndings++;
                 endingBadges[i].color = unlocked ? new Color(0.98f, 0.91f, 0.78f) : GalgameMenuUi.PaperWarm;
-                endingStatusTexts[i].text = unlocked ? "已达成" : "未达成";
+                endingTitleTexts[i].text = unlocked ? ending.title : $"未解锁结局 {i + 1}";
+                endingTitleTexts[i].color = unlocked ? GalgameMenuUi.Ink : GalgameMenuUi.Muted;
+                endingSubtitleTexts[i].text = unlocked ? ending.subtitle : "沿着夏风走完旅程，即可点亮这枚结局印章";
+                endingStatusTexts[i].text = unlocked ? "已达成" : "未解锁";
                 endingStatusTexts[i].color = unlocked ? new Color(0.68f, 0.30f, 0.22f) : GalgameMenuUi.Muted;
             }
 
@@ -364,7 +384,7 @@ namespace GalgameFramework
                 cgThumbnails[i].sprite = sprite;
                 cgThumbnails[i].color = sprite != null ? Color.white : Color.clear;
                 cgBadges[i].gameObject.SetActive(sprite == null);
-                cgTitles[i].text = unlocked ? item.title : "？？？ · " + item.chapter;
+                cgTitles[i].text = unlocked ? item.title : "？？？ · " + item.lockedHint;
                 cgTitles[i].color = unlocked ? GalgameMenuUi.Ink : GalgameMenuUi.Muted;
                 cgButtons[i].interactable = unlocked && sprite != null;
             }
@@ -380,7 +400,7 @@ namespace GalgameFramework
             if (sprite == null) return;
             lightboxImage.sprite = sprite;
             lightboxTitle.text = item.title + "  ·  " + item.chapter;
-            lightboxCaption.text = item.caption + "  （点击任意位置返回画廊）";
+            lightboxCaption.text = item.caption + "  （点击任意位置或按 Esc 返回画廊）";
             lightboxRoot.SetActive(true);
             lightboxRoot.transform.SetAsLastSibling();
         }

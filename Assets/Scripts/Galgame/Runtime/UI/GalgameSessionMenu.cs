@@ -259,15 +259,42 @@ namespace GalgameFramework
         {
             if (Input.GetKeyDown(KeyCode.Escape))
             {
-                if (controller != null && (controller.IsUiHidden || controller.IsBacklogOpen))
-                {
-                    return;
-                }
-
-                if (open) Close();
-                else Open();
+                HandleEscapePressed();
             }
             if (Screen.safeArea != lastSafeArea || Screen.width != lastWidth || Screen.height != lastHeight) RefreshSafeArea();
+        }
+
+        public void HandleEscapePressed()
+        {
+            if (controller != null && (controller.IsUiHidden || controller.IsBacklogOpen || controller.ConsumedEscapeThisFrame))
+            {
+                return;
+            }
+
+            if (!open)
+            {
+                Open();
+                return;
+            }
+
+            if (galleryView != null && galleryView.TryCloseLightbox())
+            {
+                return;
+            }
+
+            if (galleryView != null && galleryView.IsOpen)
+            {
+                Open();
+                return;
+            }
+
+            if (settingsPanel != null && settingsPanel.activeSelf)
+            {
+                Open();
+                return;
+            }
+
+            Close();
         }
 
         private void RefreshSafeArea()

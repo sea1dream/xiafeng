@@ -8,6 +8,7 @@ namespace GalgameFramework
     public static class GalgameSession
     {
         public const int SaveFormatVersion = 2;
+        public const int CurrentScriptRevision = 2;
         public const string StoryScene = "XiafengDirectorCut";
         public const string MapScene = "Decryption";
         public const string TitleScene = "Cover";
@@ -30,6 +31,7 @@ namespace GalgameFramework
             return new GalgameSaveData
             {
                 formatVersion = SaveFormatVersion,
+                scriptRevision = CurrentScriptRevision,
                 sceneName = StoryScene,
                 scriptResourcePath = StoryPath,
                 entryLabel = "start",
