@@ -151,10 +151,10 @@ Unity 菜单 `Galgame/Verify Full Story` 会在独立的临时存档目录中运
 
 阅读与存档回归另覆盖逐字显示中反复隐藏／恢复后的自动播放、隐藏期间不跳过对白、对话记录的存读档与跨场景恢复、读档去重、旧存档缺失历史字段，以及仅有备份或备份损坏的栏位。隐藏赏图只隐藏对话框及其点击，不中断当前逐字显示；自动推进保持关闭，直到玩家主动开启。
 
-本轮运行验证见 `Docs/followup-verification.txt`（132/132 PASS）及早期记录 `Docs/runtime-fixes-verification.txt`；整改清单见 `Docs/GEMINI_FOLLOWUP_BRIEF.md`。
+本轮运行验证见 `Docs/followup-verification.txt`（132/132 PASS）、性能优化与独立包实测见 `Docs/profiling-and-standalone-verification.txt`（含 Unity Profiler 优化前后对比、Windows64 包体对比与 `Xiafeng.exe` 实机 22/22 PASS 及零报错日志），早期记录见 `Docs/runtime-fixes-verification.txt`；整改清单见 `Docs/GEMINI_FOLLOWUP_BRIEF.md`。
 
-单独查看小游戏可使用 `Galgame/Preview Memory Lamps` 与 `Galgame/Preview Photo Timeline`，预览也使用隔离的存档目录。
+单独查看小游戏可使用 `Galgame/Preview Memory Lamps` 与 `Galgame/Preview Photo Timeline`，预览也使用隔离的存档目录。性能采点可使用 Unity 菜单 `Galgame/Profile Runtime`。
 
 一键打包 Windows 64 位独立可执行文件可使用 Unity 菜单 `Galgame/Build Windows Player`（默认输出至 `Builds/Windows64/Xiafeng.exe`，可通过环境变量 `XIAFENG_BUILD_OUTPUT` 自定义路径）。
 
-测试入口仅在 Unity Editor 中编译，不进入 Player。
+Editor 集成测试与 Profiler 仅在 Unity Editor 中编译；独立包内置严格按需启用的命令行自检入口 `--xiafeng-standalone-check=<输出目录>`，正常游玩时不激活、零额外开销且不改动玩家存档或 PlayerPrefs。

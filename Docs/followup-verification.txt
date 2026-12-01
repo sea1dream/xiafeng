@@ -1,32 +1,3 @@
-夏风里的我们 · 后续整改完整验证记录（响应 GEMINI_FOLLOWUP_BRIEF.md）
-验证日期：2026-11-30
-引擎：Unity 6000.6.11f1
-代码基线：9929b7e（Codex 阅读/记录/备份修复基线）+ 本轮整改提交
-
-一、验证范围与结果（严格区分自动回归、独立构建与人工验收）
-1. Unity Editor 实机场景自动回归（GalgameIntegrationProbe.RunBatch）：
-   - 结果：132/132 PASS（ExitCode 0），在 Codex 115 项基线上新增 17 项检查；日志 0 C# 编译错误/警告，0 未预期运行时异常。
-   - 保留并复验全部 Codex 24 项阅读/记录/备份检查（CanvasGroup 隐藏保活逐字显示、存读档/跨场景历史保存去重、.bak 恢复）。
-   - 新增检查覆盖：
-     * Esc 同帧时序保护（关闭记录或退出隐藏界面同帧不触发暂停菜单，先后顺序均验证）。
-     * 记忆画廊三态防剧透（0/2 全新进度零剧透、1/2 单结局仅显示真结局并隐藏遗忘结局、2/2 全解锁完整展示；画廊 PlayerPrefs 全程隔离）。
-     * 旧版本 v2 存档精确定位迁移（scriptRevision = 0 下 playground_real / playground_enter / shop_enter / shop_input / final_contract 精确落位，扩展对白节点安全回退至所属标签起点并保留全部变量与历史）。
-     * 统一暖纸剧情 UI（1920×1080 与 1024×768 对话栏 7 按钮可点击命中、无重要裁切）及两张更新后的结局 CG 实机显示。
-2. Windows 64 位独立版构建（Galgame/Build Windows Player）：
-   - 原始结果：BUILD RESULT: Succeeded size=587426957 errors=0 warnings=0 path=d:\xiafeng\Builds\Windows64\Xiafeng.exe
-   - 仅确认构建成功与产物完整；**尚未执行独立 .exe 内的正常语速人工双结局通关**，亦尚未进行 Unity Profiler 实机性能/内存采样（留作下一步人工试玩验收）。
-3. 静态脚本与资产检查：
-   - 剧本展开校验：916 行 / 795 条命令 / 119 个标签，0 错误。
-   - Assets/ 全目录 .meta 1:1 完整，0 缺失、0 孤立。
-
-二、本轮实机截图索引（Docs/rework/）
-- 统一暖纸剧情对话界面（1920×1080 / 1024×768）：11-story-shop_enter.png、17-story-4x3.png、14-hide-ui-restored.png
-- 两种可视化小游戏（1920×1080 / 1024×768）：05-lamps-in-progress.png、07a-timeline-default.png、09-lamps-4x3.png、10-timeline-4x3.png
-- 两个结局实机画面：11-story-true_end.png、11-story-forget_end.png
-- 未解锁与全解锁记忆画廊：16-gallery-locked.png、13-memory-gallery.png
-- 对话回看手记与菜单：15-backlog-after-continue.png、03-journey-menu.png、04-completed-map.png
-
-三、逐项自动回归原始输出（132/132 PASS）
 every script jump resolves
 every chapter has a script entry
 every story image and audio reference loads in Unity

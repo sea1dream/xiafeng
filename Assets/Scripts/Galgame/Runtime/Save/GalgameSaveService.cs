@@ -9,17 +9,13 @@ namespace GalgameFramework
         private const string SaveFileName = "galgame_save_slot_{0}.json";
         private const string AutosaveFileName = "galgame_autosave.json";
 
-#if UNITY_EDITOR
         public static string TestSaveDirectory { get; set; }
-#endif
 
         private static string SaveDirectory
         {
             get
             {
-#if UNITY_EDITOR
                 if (!string.IsNullOrEmpty(TestSaveDirectory)) return TestSaveDirectory;
-#endif
                 return Application.persistentDataPath;
             }
         }
