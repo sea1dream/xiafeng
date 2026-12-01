@@ -62,10 +62,27 @@ namespace GalgameFramework
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticCaches()
         {
+            if (Application.isPlaying)
+            {
+                foreach (var sprite in RuntimeSpriteCache.Values)
+                {
+                    if (sprite != null)
+                    {
+                        Destroy(sprite);
+                    }
+                }
+            }
+
             RuntimeSpriteCache.Clear();
             RuntimeFolderSpriteCache.Clear();
             RuntimeFolderTextureCache.Clear();
             runtimeManifest = null;
+        }
+
+        private void OnDestroy()
+        {
+            ClearLayers();
+            ResetStaticCaches();
         }
 
         private readonly List<GameObject> spawnedLayers = new List<GameObject>();
@@ -102,6 +119,7 @@ namespace GalgameFramework
             }
 
             ClearLayers();
+            ResetStaticCaches();
             SetSubtitle(string.Empty);
             if (rootGroup != null)
             {
@@ -159,6 +177,7 @@ namespace GalgameFramework
 
             playCoroutine = null;
             ClearLayers();
+            ResetStaticCaches();
             SetSubtitle(string.Empty);
             gameObject.SetActive(false);
             if (rootGroup != null)
@@ -166,6 +185,7 @@ namespace GalgameFramework
                 rootGroup.alpha = 1f;
             }
 
+            Resources.UnloadUnusedAssets();
             onComplete?.Invoke();
         }
 

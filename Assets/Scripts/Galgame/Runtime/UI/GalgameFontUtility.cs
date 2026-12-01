@@ -14,18 +14,15 @@ namespace GalgameFramework
     {
         private const string RegularFontPath = "Galgame/Fonts/dialogue_regular";
         private const string BoldFontPath = "Galgame/Fonts/dialogue_bold";
-        private const string HeavyFontPath = "Galgame/Fonts/dialogue_heavy";
 
         private static Font regularFont;
         private static Font boldFont;
-        private static Font heavyFont;
 
         public static Font GetFont(GalgameFontRole role)
         {
             switch (role)
             {
                 case GalgameFontRole.Heavy:
-                    return heavyFont != null ? heavyFont : heavyFont = LoadFont(HeavyFontPath);
                 case GalgameFontRole.Bold:
                     return boldFont != null ? boldFont : boldFont = LoadFont(BoldFontPath);
                 default:

@@ -18,6 +18,7 @@ namespace GalgameFramework.Editor
             importer.alphaIsTransparency = true;
             importer.mipmapEnabled = false;
             importer.maxTextureSize = 2048;
+            importer.textureCompression = TextureImporterCompression.Compressed;
         }
     }
 }

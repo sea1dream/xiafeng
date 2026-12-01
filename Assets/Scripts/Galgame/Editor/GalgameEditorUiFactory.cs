@@ -115,13 +115,9 @@ namespace GalgameFramework.Editor
         private static Font LoadFontForRole(GalgameFontRole role)
         {
             var path = "Assets/Resources/Galgame/Fonts/dialogue_regular.otf";
-            if (role == GalgameFontRole.Bold)
+            if (role == GalgameFontRole.Bold || role == GalgameFontRole.Heavy)
             {
                 path = "Assets/Resources/Galgame/Fonts/dialogue_bold.otf";
-            }
-            else if (role == GalgameFontRole.Heavy)
-            {
-                path = "Assets/Resources/Galgame/Fonts/dialogue_heavy.otf";
             }
 
             var font = AssetDatabase.LoadAssetAtPath<Font>(path);
